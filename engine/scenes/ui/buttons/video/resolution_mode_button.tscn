@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://w4q42rdi1m5e"]
+
+[ext_resource type="PackedScene" uid="uid://b4m5neaeayqrl" path="res://engine/scenes/ui/buttons/default_button.tscn" id="1_f2x5c"]
+[ext_resource type="Script" uid="uid://b0c0hxnene1rk" path="res://engine/scenes/ui/buttons/video/resolution_mode_button.gd" id="2_75ws8"]
+
+
+
+
+[node name="ResolutionModeButton" instance=ExtResource("1_f2x5c")]
+script = ExtResource("2_75ws8")
+
+[node name="Label" parent="ButtonContainer" index="0"]
+text = "Resolution"

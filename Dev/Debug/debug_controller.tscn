@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://tcjaxibd2f0p"]
+
+[ext_resource type="Script" uid="uid://cc5y6mi3gdivk" path="res://Dev/Debug/debug_controller.gd" id="1_3ovxs"]
+
+
+[node name="DebugController" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_3ovxs")
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 23.0
+text = "DEBUG INFORMATION"

@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://txwq5c3ulmb"]
+
+[ext_resource type="TileSet" uid="uid://qgy5w3udlxy6" path="res://data/tilesets/_test_unsorted/walls.tres" id="1_aip71"]
+
+
+[node name="Walls" type="TileMap"]
+tile_set = ExtResource("1_aip71")
+format = 2

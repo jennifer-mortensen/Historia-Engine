@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://bqbcv1v75u3ba"]
+
+[ext_resource type="Script" uid="uid://b0o62y1aermyt" path="res://engine/scenes/actions/action.gd" id="1_ftp4i"]
+[ext_resource type="Script" uid="uid://b3rr4hgdcjwvg" path="res://engine/scenes/actions/types/action_move_up.gd" id="2_c523j"]
+
+
+[node name="Action, Move Up" type="Node"]
+script = ExtResource("1_ftp4i")
+action_script = ExtResource("2_c523j")
+action_type = 4

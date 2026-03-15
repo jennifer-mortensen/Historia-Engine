@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://bhpsojki727j8"]
+
+[ext_resource type="PackedScene" uid="uid://bb21uxriswd6n" path="res://engine/scenes/ui/buttons/audio/default_audio_slider.tscn" id="1_kqjyv"]
+
+
+
+
+[node name="MusicAudioSlider" instance=ExtResource("1_kqjyv")]
+bus_name = "Music"
+
+[node name="VolumeLabel" parent="ButtonContainer/SliderContainer" index="0"]
+text = "Music"

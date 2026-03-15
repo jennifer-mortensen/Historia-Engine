@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://b4yisqhqwhoxq"]
+
+[ext_resource type="Script" uid="uid://c384mjh0tp8rn" path="res://engine/components/transition_agent.gd" id="1_3kjq1"]
+
+[node name="TransitionAgent" type="Area2D" unique_id=1878535708]
+script = ExtResource("1_3kjq1")
+
+[node name="TransitionShape" type="CollisionShape2D" parent="." unique_id=938338843]
+visible = false
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

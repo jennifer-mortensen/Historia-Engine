@@ -1,0 +1,133 @@
+[gd_scene format=3 uid="uid://c3lya7m2xujg1"]
+
+[ext_resource type="PackedScene" uid="uid://bmcqc6vt1kgp3" path="res://engine/scenes/ui/buttons/video/window_mode_button.tscn" id="1_ehi0n"]
+[ext_resource type="Script" uid="uid://untc3dbir5a3" path="res://engine/scenes/ui/menus/settings_menu.gd" id="1_rmmnf"]
+[ext_resource type="PackedScene" uid="uid://w4q42rdi1m5e" path="res://engine/scenes/ui/buttons/video/resolution_mode_button.tscn" id="2_oox4g"]
+[ext_resource type="PackedScene" uid="uid://dgurllmjmxfdo" path="res://engine/scenes/ui/buttons/audio/master_audio_slider.tscn" id="4_8t1yj"]
+[ext_resource type="PackedScene" uid="uid://bhpsojki727j8" path="res://engine/scenes/ui/buttons/audio/music_audio_slider.tscn" id="5_sl46a"]
+[ext_resource type="PackedScene" uid="uid://wcm37025r7cj" path="res://engine/scenes/ui/buttons/audio/sound_effect_audio_button.tscn" id="6_hngdd"]
+
+
+
+[node name="SettingsMenu" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_rmmnf")
+
+[node name="SettingButtons" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -68.0
+offset_right = 68.0
+offset_bottom = 36.0
+grow_horizontal = 2
+
+[node name="GroupButtonContainer" type="HBoxContainer" parent="SettingButtons"]
+layout_mode = 2
+
+[node name="VideoButton" type="Button" parent="SettingButtons/GroupButtonContainer"]
+layout_mode = 2
+text = "Video
+"
+
+[node name="AudioButton" type="Button" parent="SettingButtons/GroupButtonContainer"]
+layout_mode = 2
+text = "Audio"
+
+[node name="SettingGroups" type="Control" parent="."]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="VideoSettings" type="Control" parent="SettingGroups"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="SettingGroups/VideoSettings"]
+layout_mode = 1
+offset_bottom = 96.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="SettingGroups/VideoSettings/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 96
+
+[node name="WindowModeButton" parent="SettingGroups/VideoSettings/MarginContainer/VBoxContainer" instance=ExtResource("1_ehi0n")]
+layout_mode = 2
+
+[node name="ResolutionModeButton" parent="SettingGroups/VideoSettings/MarginContainer/VBoxContainer" instance=ExtResource("2_oox4g")]
+layout_mode = 2
+
+[node name="AudioSettings" type="Control" parent="SettingGroups"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="SettingGroups/AudioSettings"]
+layout_mode = 1
+offset_right = 179.0
+offset_bottom = 96.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="SettingGroups/AudioSettings/MarginContainer"]
+layout_mode = 2
+
+[node name="VolumeLabel" type="Label" parent="SettingGroups/AudioSettings/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Volume"
+
+[node name="Volume" type="VBoxContainer" parent="SettingGroups/AudioSettings/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 96
+
+[node name="MasterAudioSlider" parent="SettingGroups/AudioSettings/MarginContainer/VBoxContainer/Volume" instance=ExtResource("4_8t1yj")]
+layout_mode = 2
+
+[node name="MusicAudioSlider" parent="SettingGroups/AudioSettings/MarginContainer/VBoxContainer/Volume" instance=ExtResource("5_sl46a")]
+layout_mode = 2
+
+[node name="SoundEffectAudioButton" parent="SettingGroups/AudioSettings/MarginContainer/VBoxContainer/Volume" instance=ExtResource("6_hngdd")]
+layout_mode = 2
+
+[node name="Return" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -38.0
+offset_top = -40.0
+offset_right = 38.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="ReturnButton" type="Button" parent="Return"]
+layout_mode = 2
+text = "Return"
+
+[connection signal="pressed" from="SettingButtons/GroupButtonContainer/VideoButton" to="." method="_on_video_button_pressed"]
+[connection signal="pressed" from="SettingButtons/GroupButtonContainer/AudioButton" to="." method="_on_audio_button_pressed"]
+[connection signal="pressed" from="Return/ReturnButton" to="." method="_on_return_button_pressed"]

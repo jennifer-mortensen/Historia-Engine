@@ -1,0 +1,2 @@
+class_name EntitySprite
+extends Sprite2D

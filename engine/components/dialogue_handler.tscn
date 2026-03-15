@@ -1,0 +1,73 @@
+[gd_scene format=3 uid="uid://b31lahjxb0rsl"]
+
+[sub_resource type="GDScript" id="GDScript_u0nvg"]
+script/source = "#/:://////////////////////////////////////////////
+#/:: DialogueHandler
+#/:://////////////////////////////////////////////
+# Handler for entity dialogue, which allows
+# a player to conduct conversation with the
+# object.
+#/:://////////////////////////////////////////////
+
+class_name DialogueHandler
+extends Node
+
+#//////////////////////////////////////////////////////////////////////
+# DEPENDENCIES
+#//////////////////////////////////////////////////////////////////////
+
+#//////////////////////////////////////////////////////////////////////
+# EXPORT VARIABLES
+#//////////////////////////////////////////////////////////////////////
+
+@export var entity_dialogue : DialogueResource
+@export var balloon_type : Dialogue.BalloonType
+@export var face_speaker : bool = true
+@export var voice : AudioStream
+
+#//////////////////////////////////////////////////////////////////////
+# CONSTANT DEFINITIONS
+#//////////////////////////////////////////////////////////////////////
+
+signal face_target(player : Player)
+
+#//////////////////////////////////////////////////////////////////////
+# CUSTOM FUNCTIONS
+#//////////////////////////////////////////////////////////////////////
+
+#/:://////////////////////////////////////////////
+#/:: StartDialogue
+#/:://////////////////////////////////////////////
+#	Begins dialogue with the given player.
+#/:://////////////////////////////////////////////
+	
+func start_dialogue(player : Player) -> void:
+	var dialogueScene : Node = load_dialogue_scene(balloon_type)
+	
+	if(dialogueScene == null):
+		print(\"WARNING: Attempted to load invalid dialogue scene.\")
+		return	
+	if(face_speaker):
+		face_target.emit(player)
+	player.get_tree().current_scene.add_child(dialogueScene)
+	GameEvents.dialogue_started(entity_dialogue, player)
+	dialogueScene.start(entity_dialogue, Dialogue.DIALOGUE_START_TAG)
+		
+#/:://////////////////////////////////////////////
+#/:: LoadDialogueScene
+#/:://////////////////////////////////////////////
+#	Returns an instantiated version of the
+#   dialogue scene correlated with the given
+#   type.
+#/:://////////////////////////////////////////////	
+func load_dialogue_scene(balloonType : Dialogue.BalloonType) -> Node:
+	match balloonType:
+		Dialogue.BalloonType.Default:
+			return Dialogue.DIALOGUE_BALLOON_DEFAULT.instantiate()
+	return null
+"
+
+[node name="DialogueHandler" type="Node" unique_id=1881510377]
+script = SubResource("GDScript_u0nvg")
+
+[node name="Voice" type="AudioStreamPlayer2D" parent="." unique_id=1023482694]

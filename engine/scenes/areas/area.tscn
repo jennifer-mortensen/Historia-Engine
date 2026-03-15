@@ -1,0 +1,73 @@
+[gd_scene format=3 uid="uid://biixyngkgqyxe"]
+
+[ext_resource type="Script" uid="uid://bckhxwtla5apr" path="res://engine/scenes/areas/area.gd" id="1_w3jjw"]
+[ext_resource type="PackedScene" uid="uid://yppdt8alatv1" path="res://data/tile_themes/_test_unsorted/ground.tscn" id="2_ofoer"]
+[ext_resource type="PackedScene" uid="uid://b5rrd3nrgu7ul" path="res://data/tile_themes/_test_unsorted/elevation.tscn" id="3_lek6h"]
+[ext_resource type="PackedScene" uid="uid://vjh0gvimh0sb" path="res://data/tile_themes/_test_unsorted/terrain.tscn" id="4_wx5i8"]
+[ext_resource type="PackedScene" uid="uid://bjvuuxx7qmpbh" path="res://data/tile_themes/_test_unsorted/objects.tscn" id="5_kd541"]
+[ext_resource type="PackedScene" uid="uid://d3wvkoyovfj1f" path="res://data/tile_themes/_test_unsorted/shadows.tscn" id="6_kk2gj"]
+
+
+[node name="Area" type="Node"]
+script = ExtResource("1_w3jjw")
+
+[node name="Audio" type="Node" parent="."]
+
+[node name="AmbientSound" type="Node" parent="Audio"]
+
+[node name="AmbientSoundDay" type="AudioStreamPlayer" parent="Audio/AmbientSound"]
+
+[node name="AmbientSoundNight" type="AudioStreamPlayer" parent="Audio/AmbientSound"]
+
+[node name="Music" type="Node" parent="Audio"]
+
+[node name="MusicDay" type="AudioStreamPlayer" parent="Audio/Music"]
+
+[node name="MusicNight" type="AudioStreamPlayer" parent="Audio/Music"]
+
+[node name="Visual" type="Node" parent="."]
+
+[node name="AreaLight" type="Node" parent="Visual"]
+
+[node name="Shadows" type="CanvasModulate" parent="Visual/AreaLight"]
+color = Color(0.0745098, 0.0941176, 0.384314, 1)
+
+[node name="AmbientLightDay" type="DirectionalLight2D" parent="Visual/AreaLight"]
+blend_mode = 2
+
+[node name="AmbientLightNight" type="DirectionalLight2D" parent="Visual/AreaLight"]
+visible = false
+color = Color(0.180392, 0.266667, 0.509804, 1)
+blend_mode = 2
+
+[node name="Tilemaps" type="Node" parent="."]
+
+[node name="Ground" parent="Tilemaps" instance=ExtResource("2_ofoer")]
+
+[node name="Elevation" parent="Tilemaps" instance=ExtResource("3_lek6h")]
+
+[node name="Terrain" parent="Tilemaps" instance=ExtResource("4_wx5i8")]
+
+[node name="Objects" parent="Tilemaps" instance=ExtResource("5_kd541")]
+
+[node name="Shadows" parent="Tilemaps" instance=ExtResource("6_kk2gj")]
+
+[node name="Contents" type="Node" parent="."]
+
+[node name="Characters" type="Node" parent="Contents"]
+
+[node name="Doors" type="Node" parent="Contents"]
+
+[node name="Encounters" type="Node" parent="Contents"]
+
+[node name="Lights" type="Node" parent="Contents"]
+
+[node name="Merchants" type="Node" parent="Contents"]
+
+[node name="Objects" type="Node" parent="Contents"]
+
+[node name="Sounds" type="Node" parent="Contents"]
+
+[node name="Triggers" type="Node" parent="Contents"]
+
+[node name="Waypoints" type="Node" parent="Contents"]

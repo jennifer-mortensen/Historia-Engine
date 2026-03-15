@@ -1,0 +1,235 @@
+[gd_scene format=3 uid="uid://cq45fxudnrqau"]
+
+[ext_resource type="Script" uid="uid://bsn3bp4t5qoyq" path="res://engine/scenes/entities/entity.gd" id="1_wgnpw"]
+[ext_resource type="Resource" uid="uid://cn4rcplx0esn7" path="res://data/behaviors/entities/configs/entity_default_event_data.tres" id="2_32kg2"]
+[ext_resource type="Script" uid="uid://bdwtwjegbe722" path="res://engine/resources/data_containers/object_data.gd" id="2_kwgf6"]
+[ext_resource type="Script" uid="uid://xaq2mfplqge6" path="res://engine/resources/data_containers/appearance_data.gd" id="3_vmwy6"]
+[ext_resource type="Script" uid="uid://cdrr37u3vb7cg" path="res://engine/resources/data_containers/movement_data.gd" id="4_nt7q6"]
+[ext_resource type="Script" uid="uid://8qqyb2nnkf0i" path="res://engine/resources/data_containers/dialogue_data.gd" id="5_ffctb"]
+[ext_resource type="Script" uid="uid://dhrvmtnexhybt" path="res://engine/resources/data_containers/interaction_data.gd" id="6_8ublk"]
+[ext_resource type="Texture2D" uid="uid://dfbrbutohenbp" path="res://assets/textures/world/characters/_test_unsorted/x_dw4nes_spirit001.png" id="8_qx55f"]
+[ext_resource type="PackedScene" uid="uid://cilno4furjavj" path="res://engine/scenes/ground_shadows/ground_shadow.tscn" id="9_ba84v"]
+[ext_resource type="PackedScene" uid="uid://bweobckk61r2c" path="res://engine/components/movement_agent.tscn" id="9_obxa7"]
+[ext_resource type="PackedScene" uid="uid://dus47rgw2x2uq" path="res://engine/components/interactable.tscn" id="11_7w61r"]
+
+[sub_resource type="Resource" id="Resource_5w2kg"]
+resource_local_to_scene = true
+script = ExtResource("2_kwgf6")
+
+[sub_resource type="Resource" id="Resource_0qel3"]
+resource_local_to_scene = true
+script = ExtResource("3_vmwy6")
+appearance = ExtResource("8_qx55f")
+
+[sub_resource type="Resource" id="Resource_8rbo8"]
+resource_local_to_scene = true
+script = ExtResource("4_nt7q6")
+
+[sub_resource type="Resource" id="Resource_dk24e"]
+resource_local_to_scene = true
+script = ExtResource("5_ffctb")
+
+[sub_resource type="Resource" id="Resource_fwopn"]
+resource_local_to_scene = true
+script = ExtResource("6_8ublk")
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_0mfdd"]
+radius = 8.0
+
+[sub_resource type="Animation" id="Animation_ttv61"]
+resource_name = "IdleDown"
+loop_mode = 1
+step = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [2, 3]
+}
+
+[sub_resource type="Animation" id="Animation_gftpo"]
+resource_name = "IdleLeft"
+loop_mode = 1
+step = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [4, 5]
+}
+
+[sub_resource type="Animation" id="Animation_1x73k"]
+resource_name = "IdleRight"
+loop_mode = 1
+step = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [6, 7]
+}
+
+[sub_resource type="Animation" id="Animation_jjags"]
+resource_name = "IdleUp"
+loop_mode = 1
+step = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [0, 1]
+}
+
+[sub_resource type="Animation" id="Animation_okuas"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="Animation" id="Animation_x0a4u"]
+resource_name = "WalkDown"
+length = 0.5
+loop_mode = 1
+step = 0.25
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [2, 3]
+}
+
+[sub_resource type="Animation" id="Animation_6q6yb"]
+resource_name = "WalkLeft"
+length = 0.5
+loop_mode = 1
+step = 0.25
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [4, 5]
+}
+
+[sub_resource type="Animation" id="Animation_ywv02"]
+resource_name = "WalkRight"
+length = 0.5
+loop_mode = 1
+step = 0.25
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [6, 7]
+}
+
+[sub_resource type="Animation" id="Animation_p6i51"]
+resource_name = "WalkUp"
+length = 0.5
+loop_mode = 1
+step = 0.25
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [0, 1]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_43b5s"]
+_data = {
+&"IdleDown": SubResource("Animation_ttv61"),
+&"IdleLeft": SubResource("Animation_gftpo"),
+&"IdleRight": SubResource("Animation_1x73k"),
+&"IdleUp": SubResource("Animation_jjags"),
+&"RESET": SubResource("Animation_okuas"),
+&"WalkDown": SubResource("Animation_x0a4u"),
+&"WalkLeft": SubResource("Animation_6q6yb"),
+&"WalkRight": SubResource("Animation_ywv02"),
+&"WalkUp": SubResource("Animation_p6i51")
+}
+
+[node name="Entity" type="CharacterBody2D" unique_id=621066607]
+script = ExtResource("1_wgnpw")
+object_data = SubResource("Resource_5w2kg")
+appearance_data = SubResource("Resource_0qel3")
+movement_data = SubResource("Resource_8rbo8")
+dialogue_data = SubResource("Resource_dk24e")
+interaction_data = SubResource("Resource_fwopn")
+entity_event_data = ExtResource("2_32kg2")
+
+[node name="MovementAgent" parent="." unique_id=2104119058 instance=ExtResource("9_obxa7")]
+
+[node name="Hitbox" type="CollisionShape2D" parent="." unique_id=668803377]
+visible = false
+shape = SubResource("CircleShape2D_0mfdd")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=213209119]
+texture = ExtResource("8_qx55f")
+hframes = 2
+vframes = 4
+metadata/_edit_lock_ = true
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Sprite2D" unique_id=514513272]
+root_node = NodePath("../..")
+libraries/ = SubResource("AnimationLibrary_43b5s")
+autoplay = &"IdleDown"
+
+[node name="GroundShadow" parent="." unique_id=1140924494 instance=ExtResource("9_ba84v")]
+
+[node name="Interactable" parent="." unique_id=1616906106 instance=ExtResource("11_7w61r")]

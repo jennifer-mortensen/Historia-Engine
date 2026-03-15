@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://23swh2yjlahh"]
+
+[ext_resource type="Texture2D" uid="uid://dy5qudyuhy20g" path="res://assets/textures/world/envfx/2d_lights_and_shadows_neutral_point_light.webp" id="1_nejwt"]
+
+
+[node name="StaticLight" type="Node2D"]
+
+[node name="SpriteLight" type="PointLight2D" parent="."]
+color = Color(0.980392, 0.862745, 0.776471, 0.603922)
+texture = ExtResource("1_nejwt")
+texture_scale = 0.3
+
+[node name="ShadowLight" type="PointLight2D" parent="."]
+color = Color(0.980392, 0.862745, 0.776471, 0.603922)
+range_item_cull_mask = 2
+shadow_enabled = true
+texture = ExtResource("1_nejwt")
+texture_scale = 0.3

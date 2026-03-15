@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://d3wvkoyovfj1f"]
+
+[ext_resource type="TileSet" uid="uid://cdrn0650bqe6b" path="res://data/tilesets/_test_unsorted/shadows.tres" id="1_smjwi"]
+
+
+
+[node name="Shadows" type="TileMap"]
+tile_set = ExtResource("1_smjwi")
+rendering_quadrant_size = 8
+format = 2
+layer_0/z_index = 2

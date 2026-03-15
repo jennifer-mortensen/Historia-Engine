@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://wcm37025r7cj"]
+
+[ext_resource type="PackedScene" uid="uid://bb21uxriswd6n" path="res://engine/scenes/ui/buttons/audio/default_audio_slider.tscn" id="1_t45mc"]
+
+
+
+
+[node name="SoundEffectAudioButton" instance=ExtResource("1_t45mc")]
+bus_name = "Sound Effects"
+
+[node name="VolumeLabel" parent="ButtonContainer/SliderContainer" index="0"]
+text = "Sound Effects"

@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://lp6fgcmyl8iv"]
+
+[ext_resource type="Script" uid="uid://bidivyvobf3po" path="res://engine/scenes/transitions/area_transition.gd" id="1_okbln"]
+[ext_resource type="PackedScene" uid="uid://b4yisqhqwhoxq" path="res://engine/components/transition_agent.tscn" id="2_llefv"]
+
+[node name="AreaTransition" type="Area2D" unique_id=299410090]
+script = ExtResource("1_okbln")
+
+[node name="DoorSprite" type="Sprite2D" parent="." unique_id=600191954]
+
+[node name="DoorCollisionShape" type="CollisionShape2D" parent="." unique_id=2009883476]
+visible = false
+
+[node name="TransitionAgent" parent="." unique_id=304279186 instance=ExtResource("2_llefv")]
+
+[editable path="TransitionAgent"]

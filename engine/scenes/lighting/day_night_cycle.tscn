@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://cyydgdv0hhvjd"]
+
+[ext_resource type="Script" uid="uid://d3hnufpoi604c" path="res://engine/scenes/lighting/day_night_cycle.gd" id="1_ayiej"]
+[ext_resource type="Texture2D" uid="uid://b35wik5y3h6d0" path="res://assets/textures/world/envfx/daynightcycle-gradient-texture.tres" id="2_wmtne"]
+
+[node name="DayNightCycle" type="CanvasModulate" unique_id=1291772863]
+script = ExtResource("1_ayiej")
+gradient = ExtResource("2_wmtne")
