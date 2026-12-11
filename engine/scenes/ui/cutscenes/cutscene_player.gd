@@ -30,19 +30,27 @@ signal _advance_pressed
 @onready var text_window: Control = %TextWindow
 @onready var text_label: RichTextLabel = %TextLabel
 @onready var continue_prompt: Label = %ContinuePrompt
+@onready var continue_arrow: Polygon2D = %ContinueArrow
 #endregion
 
 #region Constant Definitions
 ## The manual pause tag, as written in dialogue files: [pause=1.5]
 const PAUSE_TAG: String = "[pause="
-## How far to fast-forward a reveal when the player skips it.
-const SKIP_SECONDS: float = 999.0
+## How many times faster a page (and its continue indicator) appears while the
+## advance button is held.
+const FAST_FORWARD_SPEED: float = 8.0
+## Space between the bottom of the page's text and the top of the continue arrow.
+const ARROW_GAP_PIXELS: float = 8.0
 #endregion
 
 #region Member Variables
 var _is_waiting_for_input: bool = false
 var _beat_effect: BeatTextEffect = BeatTextEffect.new()
 var _reveal_tween: Tween = null
+## Waits, then fades the continue indicator in.
+var _indicator_tween: Tween = null
+## True while the advance button is held down after a press inside the cutscene.
+var _is_holding: bool = false
 #endregion
 
 #region Primary Functions
@@ -54,6 +62,7 @@ func _ready() -> void:
 	text_label.install_effect(_beat_effect)	
 	screen.modulate.a = 0.0
 	continue_prompt.modulate.a = 0.0
+	continue_arrow.modulate.a = 0.0
 	text_label.text = ""
 	if autoplay_dialogue != null:
 		play(autoplay_dialogue, autoplay_title)
@@ -61,13 +70,24 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	# While a cutscene is on screen, it keeps all input for itself.
 	get_viewport().set_input_as_handled()
+	if event.is_action_released(advance_action):
+		_is_holding = false
+		return
 	if not event.is_action_pressed(advance_action):
 		return
-	if _reveal_tween != null and _reveal_tween.is_running():
-		_reveal_tween.custom_step(SKIP_SECONDS)
-	elif _is_waiting_for_input:
+	# Only presses made inside the cutscene count as a hold, so the press that
+	# started it (talking to an NPC, say) doesn't fast-forward the first page.
+	_is_holding = true
+	if _is_waiting_for_input:
 		_is_waiting_for_input = false
 		_advance_pressed.emit()
+
+## While the advance button is held, the page and its indicator run fast.
+func _process(_delta: float) -> void:
+	var speed: float = FAST_FORWARD_SPEED if _is_holding else 1.0
+	for tween: Tween in [_reveal_tween, _indicator_tween]:
+		if tween != null and tween.is_valid():
+			tween.set_speed_scale(speed)
 #endregion
 
 #region Custom Functions
@@ -80,8 +100,8 @@ func play(dialogue: DialogueResource, title: String = Dialogue.DIALOGUE_START_TA
 	var line: DialogueLine = await DialogueManager.get_next_dialogue_line(dialogue, title, [self])
 	while line != null:
 		if not line.text.is_empty():
-			await show_section(line.text)
-			await wait_for_advance()
+			await show_section(line.text, line.get_tag_value("mode") == "scroll")
+			await wait_for_advance(_is_last_page(dialogue, line))
 			await hide_section()
 		line = await DialogueManager.get_next_dialogue_line(dialogue, line.next_id, [self])
 
@@ -89,21 +109,95 @@ func play(dialogue: DialogueResource, title: String = Dialogue.DIALOGUE_START_TA
 	finished.emit()
 	queue_free()
 
-## Waits until the player presses the advance action, showing the continue
-## prompt (if the style has one) while waiting.
-func wait_for_advance() -> void:
-	var prompt_tween: Tween = null
-	if not style.continue_prompt_text.is_empty():
-		prompt_tween = create_tween()
-		prompt_tween.tween_interval(style.continue_prompt_delay_seconds)
-		prompt_tween.tween_property(continue_prompt, "modulate:a", 1.0, style.beat_fade_seconds)
+## Waits until the player presses the advance action, showing the style's
+## continue indicator (text prompt or arrow) while waiting.
+func wait_for_advance(is_last_page: bool = false) -> void:
+	var indicator: CanvasItem = _prepare_indicator(is_last_page)
+	var bob_tween: Tween = null
+	if indicator != null:
+		_indicator_tween = create_tween()
+		_indicator_tween.tween_interval(style.continue_prompt_delay_seconds)
+		_indicator_tween.tween_property(indicator, "modulate:a", 1.0, style.beat_fade_seconds)
+		if indicator == continue_arrow:
+			bob_tween = _start_arrow_bob()
 
 	_is_waiting_for_input = true
 	await _advance_pressed
 
-	if prompt_tween != null:
-		prompt_tween.kill()
+	for tween: Tween in [_indicator_tween, bob_tween]:
+		if tween != null:
+			tween.kill()
+	_indicator_tween = null
 	continue_prompt.modulate.a = 0.0
+	continue_arrow.modulate.a = 0.0
+
+## Sets up whichever indicator the style uses and returns it, or returns null if
+## nothing should be shown (the arrow on the last page, or an empty text prompt).
+func _prepare_indicator(is_last_page: bool) -> CanvasItem:
+	if style.continue_indicator == CutsceneStyle.ContinueIndicator.Arrow:
+		if is_last_page:
+			return null
+		continue_arrow.position = _get_arrow_position()
+		return continue_arrow
+
+	var prompt_text: String = style.exit_prompt_text if is_last_page else style.continue_prompt_text
+	if prompt_text.is_empty():
+		return null
+	var key_name: String = InputLabels.get_key_name(advance_action)
+	continue_prompt.text = prompt_text.replace("{key}", key_name)
+	return continue_prompt
+
+## Returns where the arrow goes: just below the bottom-right corner of the page's
+## text, with the arrow's right edge lined up with the text's right edge.
+func _get_arrow_position() -> Vector2:
+	# Where the text's right edge sits inside the label, which depends on alignment.
+	var label_width: float = text_label.size.x
+	var content_width: float = text_label.get_content_width()
+	var text_right: float = content_width
+	match style.text_alignment:
+		HORIZONTAL_ALIGNMENT_CENTER:
+			text_right = (label_width + content_width) / 2.0
+		HORIZONTAL_ALIGNMENT_RIGHT:
+			text_right = label_width
+
+	# The arrow's size is 20 x 10 at scale 1, centered on its position.
+	var half_arrow: Vector2 = Vector2(10.0, 5.0) * style.continue_arrow_scale
+	var text_bottom_right: Vector2 = text_window.position + text_label.position + Vector2(text_right, text_label.size.y)
+	return text_bottom_right + Vector2(-half_arrow.x, half_arrow.y + ARROW_GAP_PIXELS)
+
+## Starts the arrow bobbing up and down, forever, until the returned tween is killed.
+func _start_arrow_bob() -> Tween:
+	var rest_y: float = continue_arrow.position.y
+	var bob_tween: Tween = create_tween().set_loops()
+	bob_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	bob_tween.tween_property(continue_arrow, "position:y", rest_y - style.continue_arrow_bob_pixels, 0.5)
+	bob_tween.tween_property(continue_arrow, "position:y", rest_y, 0.5)
+	return bob_tween
+
+## Returns true if no further page can follow the given line, by looking ahead
+## in the dialogue file without running anything. Jumps, titles and "do" lines
+## are skipped over. Anything uncertain (such as a condition) counts as "not last",
+## so at worst the prompt says "continue" on the final page.
+func _is_last_page(dialogue: DialogueResource, line: DialogueLine) -> bool:
+	# A next_id looks like "resource@line_id", optionally followed by "|..." when
+	# Dialogue Manager has somewhere to return to afterwards.
+	var parts: PackedStringArray = line.next_id.split("|")
+	if parts.size() > 1 and not parts[1].is_empty():
+		return false
+	var next_id: String = parts[0].get_slice("@", 1) if "@" in parts[0] else parts[0]
+
+	# The limit stops a looping dialogue file from looping here forever.
+	var end_ids: Array[String] = [String(DMConstants.ID_END), String(DMConstants.ID_END_CONVERSATION), ""]
+	var skipped_types: Array[String] = [String(DMConstants.TYPE_GOTO), String(DMConstants.TYPE_TITLE), String(DMConstants.TYPE_MUTATION)]
+	for _step in 100:
+		if next_id in end_ids:
+			return true
+		var data: Dictionary = dialogue.lines.get(next_id, {})
+		if str(data.get("type", "")) in skipped_types:
+			next_id = str(data.get("next_id", ""))
+		else:
+			return false
+	return false
 
 ## Applies a style's background, text appearance and window layout.
 func apply_style(new_style: CutsceneStyle) -> void:
@@ -125,15 +219,18 @@ func apply_style(new_style: CutsceneStyle) -> void:
 
 	# The prompt is centered in the space between the text window and the
 	# bottom of the screen, using the same font settings as the page text.
-	continue_prompt.text = style.continue_prompt_text
 	continue_prompt.offset_top = -style.window_margin_bottom
 	continue_prompt.add_theme_color_override("font_color", style.font_color)
 	continue_prompt.add_theme_font_size_override("font_size", style.font_size)
 	if style.font != null:
 		continue_prompt.add_theme_font_override("font", style.font)
 
-## Shows a page of text, centered in the text window, revealing it beat by beat.
-func show_section(text: String) -> void:
+	continue_arrow.color = style.font_color
+	continue_arrow.scale = Vector2.ONE * style.continue_arrow_scale
+
+## Shows a page of text, revealing it beat by beat, or scrolling it into view if
+## asked to or if it's too tall for the text window.
+func show_section(text: String, force_scroll: bool = false) -> void:
 	var beats: Array = _split_into_beats(text)
 
 	# Wrap each beat in its own [beat] tag, starting invisible.
@@ -149,16 +246,39 @@ func show_section(text: String) -> void:
 	text_label.size.y = 0.0
 	# Wait one frame so the label can resize itself to fit the new text.
 	await get_tree().process_frame
-	text_label.position.y = (text_window.size.y - text_label.size.y) / 2.0
 	text_label.position.x = _get_block_offset()
 
-	# One tween reveals every beat in order: wait, fade in, wait, fade in...
+	var window_height: float = text_window.size.y
+	var text_height: float = text_label.size.y
+	var centered_y: float = (window_height - text_height) / 2.0
+
+	if force_scroll or text_height > window_height:
+		# Stop centered if the page fits, or with its last line at the bottom if not.
+		await _scroll_section(minf(centered_y, window_height - text_height))
+	else:
+		text_label.position.y = centered_y
+		await _reveal_beats(beats)
+
+## Reveals a page's beats in order: wait, fade in, wait, fade in...
+func _reveal_beats(beats: Array) -> void:
 	_reveal_tween = create_tween()
 	for i in beats.size():
 		var delay: float = beats[i][1]
 		if delay > 0.0:
 			_reveal_tween.tween_interval(delay)
 		_reveal_tween.tween_method(_set_beat_alpha.bind(i), 0.0, 1.0, style.beat_fade_seconds)
+	await _reveal_tween.finished
+	_reveal_tween = null
+
+## Scrolls the page up from below the text window until it reaches end_y.
+func _scroll_section(end_y: float) -> void:
+	# The scroll is the reveal, so every beat is visible from the start.
+	_beat_effect.alphas.fill(1.0)
+	text_label.position.y = text_window.size.y
+
+	var distance: float = text_label.position.y - end_y
+	_reveal_tween = create_tween()
+	_reveal_tween.tween_property(text_label, "position:y", end_y, distance / style.scroll_speed)
 	await _reveal_tween.finished
 	_reveal_tween = null
 

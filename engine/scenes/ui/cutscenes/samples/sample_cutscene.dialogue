@@ -9,4 +9,5 @@ For a pause of your own, write [lb]pause=2[rb] where you want it.[pause=2] Like 
 Pauses can be any length.[pause=0.5] Short,[pause=3] or long.
 A manual pause right after an em dash replaces the automatic one—[pause=2] see?
 To make your own cutscene, create a .dialogue file in your campaign\nand give it to the cutscene player.
-=> END
+Some pages scroll instead of fading in, for longer passages.\nTag a page with [lb]#mode=scroll[rb] at the end to make it scroll.\nA page too tall for the window will always scroll, so nothing is ever cut off. [#mode=scroll]
+=> END 

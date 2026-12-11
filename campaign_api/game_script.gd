@@ -47,24 +47,21 @@ static func clear_all_actions(object: Node) -> void:
 	action_queue.clear()
 
 ## Calls the script without parameters. View the executed_script.gd script
-## in templates for a standardized receiver script.
+## in templates for a standardized receiver script. Await it to wait for
+## scripts that pause partway through.
 static func execute_script(object_self: Node, script: Script) -> Variant:
-	if(script == null):
-		return null
-	return script.main(object_self)
+	return await Scripting.execute(object_self, script)
 
-## Calls the script with the given parameters. View the
-## executed_script_args.gd scrpt in templates for a standardized receiver
-## script.
-static func execute_script_with_args(object_self: Node, script: Script, args: Array) -> Variant:
-	if(script == null):
-		return null	
-	return script.main(object_self, args)
+## Calls the script with the given parameters. View the w        
+## executed_script_args.gd script in templates for a standardized receiver 
+## script. Await it to wait for scripts that pause partway through.
+static func execute_script_with_args(object_self: Node, script: Script, args: Array) -> Variant:  
+	return await Scripting.execute_with_args(object_self, script, args)
 	
 ## Commands the given object to face the target.
 static func face_target(object: Node2D, target: Node2D) -> void:
 	set_orientation(object, Math.angle_to_vector_cardinal(get_angle_between(object, target)))
-	
+	 
 ## Finds a child of the given parent by the given object type.
 static func find_child_by_type(parent: Node, type: Variant) -> Variant:
 	for child: Node in parent.get_children():
@@ -213,8 +210,14 @@ static func move_action_to_vector(move_action: Action) -> Vector2:
 		Action.ActionType.MoveRight:
 			return Vector2.RIGHT
 		Action.ActionType.MoveUp:
+			
 			return Vector2.UP
 	return Vector2.ZERO
+
+## Plays a cutscene over the current game, pausing the world underneath.
+## Await it to wait until the cutscene has ended.
+static func play_cutscene(dialogue: DialogueResource, title: String = Dialogue.DIALOGUE_START_TAG, style: CutsceneStyle = null) -> void:
+	await Cutscene.play(dialogue, title, style)
 
 ## Saves the game.
 static func save_game() -> void:

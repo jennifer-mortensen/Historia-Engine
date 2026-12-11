@@ -4,6 +4,7 @@
 [ext_resource type="Resource" uid="uid://b17o6j6grmjot" path="res://data/ui/cutscene_styles/cutscene_style_classic.tres" id="2_akcia"]
 
 [node name="CutscenePlayer" type="CanvasLayer" unique_id=1136647242]
+process_mode = 3
 layer = 10
 script = ExtResource("1_14bk6")
 style = ExtResource("2_akcia")
@@ -79,3 +80,7 @@ mouse_filter = 2
 text = "[Press ACTION to continue.]"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ContinueArrow" type="Polygon2D" parent="Screen"]
+unique_name_in_owner = true
+polygon = PackedVector2Array(-10, -5, 0, 5, 10, -5)

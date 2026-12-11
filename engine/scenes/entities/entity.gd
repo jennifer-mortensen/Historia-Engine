@@ -49,9 +49,9 @@ func _ready() -> void:
 ## Entity. Calls the Entity's OnAction script.
 func _on_interactable_execute_action() -> void:
 	if(interaction_data.get_interaction_flag(gamescript.get_side_of(self, gamescript.get_last_actor()))):
-		gamescript.execute_script(self, entity_event_data.on_action)
+		Scripting.execute(self, entity_event_data.on_action)
 	else:
-		gamescript.execute_script(self, entity_event_data.on_action_failed)
+		Scripting.execute(self, entity_event_data.on_action_failed)
 
 ## Synchronizes appearance data with the entity's sprite. Will also set the
 ## Entity's children to editable if it is not already.

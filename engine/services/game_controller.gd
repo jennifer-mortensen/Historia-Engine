@@ -20,18 +20,19 @@ var menu_functions: MenuFunctions
 func _ready() -> void:
 	pass
 
-## Runs every delta
-func _process(_delta: float) -> void:
+## Handles game-wide keys. Uses _unhandled_input so that anything on top (such
+## as a cutscene) can block these keys by marking the input as handled.
+func _unhandled_input(event: InputEvent) -> void:
 	# Open / Close Pause menu
-	if Input.is_action_just_pressed("ESC"):
+	if event.is_action_pressed("ESC"):
 		if game_scene.get_tree().paused == false:
 			MenuFunctions.open_menu(game_scene, pause_menu, true)
 		else:
 			if pause_menu_buttons.visible == true:
 				MenuFunctions.open_menu(game_scene, pause_menu, false)
-	
+
 	# Toggle time on / off
-	if Input.is_action_just_pressed("toggle_time"):
+	elif event.is_action_pressed("toggle_time"):
 		if GameTime.game_time_active != 0:
 			GameTime.freeze_time(true)
 		else:

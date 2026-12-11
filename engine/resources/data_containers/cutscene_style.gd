@@ -2,6 +2,16 @@ class_name CutsceneStyle
 extends Resource
 ## Visual parameters for a cutscene: background, text appearance, and timing.
 
+#region Constant Definitions
+## What is shown while a page waits for the player.
+enum ContinueIndicator {
+	## A written prompt, such as "[Press Enter to continue]".
+	Text,
+	## A small bobbing arrow, like the dialogue balloon's. Nothing on the last page.
+	Arrow,
+}
+#endregion
+
 #region Export Variables
 @export_group("Background")
 ## Solid color drawn behind everything.
@@ -36,7 +46,7 @@ extends Resource
 @export var fade_in_seconds: float = 1.5
 ## Pause after the cutscene has faded in, before the first page appears.
 ## Gives the player a moment to settle their eyes.
-@export var opening_delay_seconds: float = 1.0
+@export var opening_delay_seconds: float = 0.5
 @export var fade_out_seconds: float = 0.5
 ## How fast scrolling text moves, in pixels per second.
 @export var scroll_speed: float = 24.0
@@ -48,10 +58,19 @@ extends Resource
 @export var reading_seconds_per_character: float = 0.025
 
 @export_group("Continue Prompt")
-## Shown below the text window once a page has fully appeared, while waiting for
-## the player. Leave empty to show no prompt.
-@export var continue_prompt_text: String = "[Press ACTION to continue.]"
-## How long to wait after a page has fully appeared before the prompt fades in.
+## What is shown below the text window once a page has fully appeared.
+@export var continue_indicator: ContinueIndicator = ContinueIndicator.Arrow
+## Size of the arrow, as a multiple of its base size of 20 x 10 pixels.
+@export var continue_arrow_scale: float = 1.5
+## How far the arrow bobs up and down, in pixels.
+@export var continue_arrow_bob_pixels: float = 6.0
+## Text indicator only. {key} is replaced with the name of the key that continues.
+## Leave empty to show no prompt.
+@export var continue_prompt_text: String = "[Press {key} to continue]"
+## Text indicator only. Shown in place of the continue prompt on the last page,
+## since continuing ends the cutscene. {key} works the same way.
+@export var exit_prompt_text: String = "[Press {key} to exit]"
+## How long to wait after a page has fully appeared before the prompt or arrow fades in.
 @export var continue_prompt_delay_seconds: float = 1.5
 
 @export_group("Pauses")

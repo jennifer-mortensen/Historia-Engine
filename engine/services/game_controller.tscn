@@ -1,47 +1,7 @@
 [gd_scene format=3 uid="uid://dc0wf328f0afo"]
 
-[sub_resource type="GDScript" id="GDScript_62d4m"]
-script/source = "class_name GameController2
-extends Node
-## Main Game Controller
-
-#region Dependencies
-var game_time: GameTime
-var menu_functions: MenuFunctions
-
-# Parent nodes
-@onready var game_scene: Node2D = $\"../\"
-@onready var pause_menu: PauseMenu = game_scene.find_child(\"PauseMenu\")
-@onready var pause_menu_buttons: MarginContainer = pause_menu.find_child(\"MenuButtonContainer\")
-
-# Main node
-@onready var game_controller: GameController2 = $\".\"
-#endregion
-
-#region Primary Functions
-## Runs on initialization
-func _ready() -> void:
-	pass
-
-## Runs every delta
-func _process(_delta: float) -> void:
-	# Open / Close Pause menu
-	if Input.is_action_just_pressed(\"ESC\"):
-		if game_scene.get_tree().paused == false:
-			MenuFunctions.open_menu(game_scene, pause_menu, true)
-		else:
-			if pause_menu_buttons.visible == true:
-				MenuFunctions.open_menu(game_scene, pause_menu, false)
-	
-	# Toggle time on / off
-	if Input.is_action_just_pressed(\"toggle_time\"):
-		if GameTime.game_time_active != 0:
-			GameTime.freeze_time(true)
-		else:
-			GameTime.freeze_time(false)
-#endregion
-"
+[ext_resource type="Script" uid="uid://dxwnj37mmuv3l" path="res://engine/services/game_controller.gd" id="1_gc"]
 
 [node name="GameController" type="Node" unique_id=301205548]
 process_mode = 3
-script = SubResource("GDScript_62d4m")
+script = ExtResource("1_gc")
