@@ -133,7 +133,11 @@ static func get_dialogue_file(object: Node) -> DialogueResource:
 ## facing after dialogue.
 static func get_dialogue_restore_facing_flag(object: Node2D) -> bool:
 	return Data.get_resource_data(object, Data.RESOURCE_DIALOGUE, Data.RESOURCE_MEMBER_DIALOGUE_RESTORE_FACING, false)
-	
+
+## Returns the soundscape the object's dialogue plays with, or null if it has none.
+static func get_dialogue_soundscape(object: Node) -> SoundscapeData:
+	return Data.get_resource_data(object, Data.RESOURCE_DIALOGUE, Data.RESOURCE_MEMBER_DIALOGUE_SOUNDSCAPE, null)
+
 ## Returns the entity's voice file for dialogue.
 static func get_dialogue_voice(object: Node) -> AudioStream:
 	return Data.get_resource_data(object, Data.RESOURCE_DIALOGUE, Data.RESOURCE_MEMBER_DIALOGUE_VOICE, null)
@@ -215,9 +219,10 @@ static func move_action_to_vector(move_action: Action) -> Vector2:
 	return Vector2.ZERO
 
 ## Plays a cutscene over the current game, pausing the world underneath.
-## Await it to wait until the cutscene has ended.
-static func play_cutscene(dialogue: DialogueResource, title: String = Dialogue.DIALOGUE_START_TAG, style: CutsceneStyle = null) -> void:
-	await Cutscene.play(dialogue, title, style)
+## Await it to wait until the cutscene has ended. A soundscape, if given, plays
+## for the cutscene's duration.
+static func play_cutscene(dialogue: DialogueResource, title: String = Dialogue.DIALOGUE_START_TAG, style: CutsceneStyle = null, soundscape: SoundscapeData = null) -> void:
+	await Cutscene.play(dialogue, title, style, soundscape)
 
 ## Saves the game.
 static func save_game() -> void:

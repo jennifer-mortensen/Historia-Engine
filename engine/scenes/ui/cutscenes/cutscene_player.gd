@@ -31,6 +31,7 @@ signal _advance_pressed
 @onready var text_label: RichTextLabel = %TextLabel
 @onready var continue_prompt: Label = %ContinuePrompt
 @onready var continue_arrow: Polygon2D = %ContinueArrow
+@onready var page_turn_sound: AudioStreamPlayer = %PageTurnSound
 #endregion
 
 #region Constant Definitions
@@ -123,6 +124,9 @@ func wait_for_advance(is_last_page: bool = false) -> void:
 
 	_is_waiting_for_input = true
 	await _advance_pressed
+	# No sound on the last page: the press ends the cutscene rather than turning a page.
+	if not is_last_page and page_turn_sound.stream != null:
+		page_turn_sound.play()
 
 	for tween: Tween in [_indicator_tween, bob_tween]:
 		if tween != null:
@@ -227,6 +231,9 @@ func apply_style(new_style: CutsceneStyle) -> void:
 
 	continue_arrow.color = style.font_color
 	continue_arrow.scale = Vector2.ONE * style.continue_arrow_scale
+
+	page_turn_sound.stream = style.page_turn_sound
+	page_turn_sound.volume_db = style.page_turn_volume_db
 
 ## Shows a page of text, revealing it beat by beat, or scrolling it into view if
 ## asked to or if it's too tall for the text window.

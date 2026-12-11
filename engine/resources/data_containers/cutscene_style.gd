@@ -73,6 +73,12 @@ enum ContinueIndicator {
 ## How long to wait after a page has fully appeared before the prompt or arrow fades in.
 @export var continue_prompt_delay_seconds: float = 1.5
 
+@export_group("Sound")
+## Played when the player turns to the next page. Not played on the last page,
+## where the press ends the cutscene. Leave empty for no sound.
+@export var page_turn_sound: AudioStream
+@export_range(-40.0, 6.0, 0.5, "suffix:dB") var page_turn_volume_db: float = 0.0
+
 @export_group("Pauses")
 ## Characters that add an automatic pause after them. A manual [pause=N] right after one overrides it.
 @export var pause_characters: String = "—…"

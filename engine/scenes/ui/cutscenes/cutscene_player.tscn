@@ -84,3 +84,7 @@ vertical_alignment = 1
 [node name="ContinueArrow" type="Polygon2D" parent="Screen"]
 unique_name_in_owner = true
 polygon = PackedVector2Array(-10, -5, 0, 5, 10, -5)
+
+[node name="PageTurnSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+bus = &"Sound Effects"

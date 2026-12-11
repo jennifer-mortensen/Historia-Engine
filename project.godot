@@ -21,7 +21,7 @@ config/icon="res://assets/textures/ui/icons/icon.svg"
 
 [audio]
 
-buses/default_bus_layout="res://assets/audio/default_bus_layout.tres"
+buses/default_bus_layout="uid://x4dqedkys5m5"
 
 [autoload]
 
@@ -31,6 +31,7 @@ GameEvents="*res://engine/services/events/game_events.gd"
 ScreenFunctions="*res://engine/core/libraries/screen_functions.gd"
 PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"
 DialogueManager="*uid://c3rodes2l3gxb"
+Soundscape="*uid://cku6m222ecys5"
 
 [debug]
 

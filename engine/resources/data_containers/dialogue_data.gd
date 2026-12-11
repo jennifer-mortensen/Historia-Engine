@@ -13,6 +13,9 @@ extends Resource
 @export var restore_facing: bool = true
 ## The audio file used for dialogue blips.
 @export var voice: AudioStream
+## Optional. What plays while this dialogue runs, as a conversation or as a
+## cutscene. Leave empty to keep the current sound.
+@export var soundscape: SoundscapeData
 #endregion
 
 #region Member Variables

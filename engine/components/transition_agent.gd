@@ -5,17 +5,9 @@ extends Area2D
 ## Defines a TransitionAgent Node.
 
 #region Member Variables
-@export var target_scene: PackedScene:
-	set(value):
-		if value != null:
-			if Data.get_class_name(value) != "Area":
-			#if target_inherited_script == null || target_inherited_script.get_global_name() != "Area":
-				printerr("ERROR: Selected PackedScene is not of Type: Area. Please select an appropriate PackedScene or change the Type of the selected PackedScene to Area.")
-			else:
-				target_scene = value
-		else:
-			target_scene = value
-
+## The area this leads to. A path, not a loaded scene, so two areas can lead to
+## each other: the target is only loaded when someone walks through.
+@export_file("*.tscn") var target_area: String
 @export var destination_tag: String
 #endregion
 
@@ -24,13 +16,13 @@ func _find_destination_tag(scene: Node, tag: String) -> void:
 	for i in scene.get_children():
 		print(i)
 
+## Swaps the current area for the target area. Godot frees the old area.
+## Deferred to the end of the frame, because this runs during the physics update.
 func _transition_scene() -> void:
-	var current_scene: Node2D = get_tree().current_scene
-	print(current_scene)
-	var target_scene_instance: Node = target_scene.instantiate()
-	get_tree().root.call_deferred("add_child", target_scene_instance)
-	get_tree().root.call_deferred("remove_child", current_scene)
-	print("area transitioned.")
+	if target_area.is_empty():
+		push_error("%s leads nowhere: its Target Area isn't set." % get_parent().name)
+		return
+	get_tree().call_deferred("change_scene_to_file", target_area)
 #endregion
 
 #region Signal Functions

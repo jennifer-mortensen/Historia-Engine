@@ -11,20 +11,6 @@
 [node name="Area" type="Node"]
 script = ExtResource("1_w3jjw")
 
-[node name="Audio" type="Node" parent="."]
-
-[node name="AmbientSound" type="Node" parent="Audio"]
-
-[node name="AmbientSoundDay" type="AudioStreamPlayer" parent="Audio/AmbientSound"]
-
-[node name="AmbientSoundNight" type="AudioStreamPlayer" parent="Audio/AmbientSound"]
-
-[node name="Music" type="Node" parent="Audio"]
-
-[node name="MusicDay" type="AudioStreamPlayer" parent="Audio/Music"]
-
-[node name="MusicNight" type="AudioStreamPlayer" parent="Audio/Music"]
-
 [node name="Visual" type="Node" parent="."]
 
 [node name="AreaLight" type="Node" parent="Visual"]
