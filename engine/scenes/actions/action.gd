@@ -1,28 +1,19 @@
-#/:://////////////////////////////////////////////
-#/:: Action Node
-#/:://////////////////////////////////////////////
-# 	Defines behavior for an Action node, which
-#	can be added to an object's action queue
-#	to define upcoming behavior for the object.
-#/:://////////////////////////////////////////////
-
 class_name Action
 extends Node
+## Defines behavior for an Action node, which can be added to an object's
+## action queue to define upcoming behavior for the object.
 
-#//////////////////////////////////////////////////////////////////////
-# EXPORT VARIABLES
-#//////////////////////////////////////////////////////////////////////
+#region Signals
+signal action_complete(action: Action)
+#endregion
 
+#region Export Variables
 @export var args: Array
 @export var action_script: Script
 @export var action_type: ActionType
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# CONSTANT DEFINITIONS
-#//////////////////////////////////////////////////////////////////////
-
-signal action_complete(action: Action)
-
+#region Constant Definitions
 enum ActionType {
 	None,
 	MoveDown,
@@ -31,25 +22,16 @@ enum ActionType {
 	MoveUp,
 	Interact
 	}
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# MEMBER VARIABLES
-#//////////////////////////////////////////////////////////////////////
-
+#region Member Variables
 var is_active: bool = false
 var parent: Variant = null
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# CUSTOM FUNCTIONS
-#//////////////////////////////////////////////////////////////////////
-
-#/:://////////////////////////////////////////////
-#/:: Create
-#/:://////////////////////////////////////////////
-# 	Instantiates and returns an action of
-#	the given type. Returns an action of type
-#	none on error.
-#/:://////////////////////////////////////////////	
+#region Custom Functions
+## Instantiates and returns an action of the given type. Returns an action
+## of type none on error.
 static func create(type: ActionType) -> Action:
 	var resource: String = "uid://c421660iymtbi" #action_none.tscn
 	match(type):
@@ -65,15 +47,9 @@ static func create(type: ActionType) -> Action:
 			resource = "uid://bqbcv1v75u3ba"
 	return load(resource).instantiate()
 
-#/:://////////////////////////////////////////////
-#/:: Execute
-#/:://////////////////////////////////////////////
-# 	Flags the action as active and executes its
-#	behavior. Note that complete() must be called
-#	at the end of the action behavior script,
-#	or the action will never be removed from
-#	the queue.
-#/:://////////////////////////////////////////////
+## Flags the action as active and executes its behavior. Note that
+## complete() must be called at the end of the action behavior script, or
+## the action will never be removed from the queue.
 func execute() -> void:
 	if(is_active):
 		return
@@ -85,3 +61,4 @@ func execute() -> void:
 		print_debug("Attempted to initiative action but the parent was null.")
 		return
 	action_script.main(parent, self, args)	
+#endregion

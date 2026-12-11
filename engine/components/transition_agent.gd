@@ -1,22 +1,10 @@
-#/:://////////////////////////////////////////////
-#/:: TransitionAgent Node
-#/:://////////////////////////////////////////////
-# 	Defines a TransitionAgent Node.
-#/:://////////////////////////////////////////////
-
 #@tool
 
 class_name TransitionAgent
 extends Area2D
+## Defines a TransitionAgent Node.
 
-#//////////////////////////////////////////////////////////////////////
-# CONSTANT DEFINITIONS
-#//////////////////////////////////////////////////////////////////////
-
-#//////////////////////////////////////////////////////////////////////
-# MEMBER VARIABLES
-#//////////////////////////////////////////////////////////////////////
-
+#region Member Variables
 @export var target_scene: PackedScene:
 	set(value):
 		if value != null:
@@ -29,11 +17,9 @@ extends Area2D
 			target_scene = value
 
 @export var destination_tag: String
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# CUSTOM FUNCTIONS
-#//////////////////////////////////////////////////////////////////////
-
+#region Custom Functions
 func _find_destination_tag(scene: Node, tag: String) -> void:
 	for i in scene.get_children():
 		print(i)
@@ -41,16 +27,14 @@ func _find_destination_tag(scene: Node, tag: String) -> void:
 func _transition_scene() -> void:
 	var current_scene: Node2D = get_tree().current_scene
 	print(current_scene)
-ddd	var target_scene_instance: Node = target_scene.instantiate()
+	var target_scene_instance: Node = target_scene.instantiate()
 	get_tree().root.call_deferred("add_child", target_scene_instance)
 	get_tree().root.call_deferred("remove_child", current_scene)
 	print("area transitioned.")
+#endregion
 
-
-#//////////////////////////////////////////////////////////////////////
-# SIGNAL FUNCTIONS
-#//////////////////////////////////////////////////////////////////////
-
+#region Signal Functions
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("Player"):
 		_transition_scene()
+#endregion

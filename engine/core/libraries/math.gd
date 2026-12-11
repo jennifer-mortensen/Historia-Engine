@@ -1,22 +1,9 @@
-#/:://////////////////////////////////////////////
-#/:: Math
-#/:///////////////////////////////////////////////
-#	 Contains math helper functions.
-#/::///////////////////////////////////////////////
-
 class_name Math
 extends Node
+## Contains math helper functions.
 
-#//////////////////////////////////////////////////////////////////////
-# CUSTOM FUNCTIONS
-#//////////////////////////////////////////////////////////////////////
-
-#/:://////////////////////////////////////////////
-#/:: AngleToVectorCardinal
-#/:///////////////////////////////////////////////
-#	 Converts an angle into a cardinal vector.
-#    (i.e. N, S, E, W).
-#/::///////////////////////////////////////////////
+#region Custom Functions
+## Converts an angle into a cardinal vector. (i.e. N, S, E, W).
 static func angle_to_vector_cardinal(angle: float) -> Vector2:
 	if(angle >= 45 && angle < 135):
 		return Vector2.DOWN
@@ -26,11 +13,7 @@ static func angle_to_vector_cardinal(angle: float) -> Vector2:
 		return Vector2.UP
 	return Vector2.RIGHT
 	
-#/:://////////////////////////////////////////////
-#/:: ClampAngle
-#/:://////////////////////////////////////////////
-#	Clamps an angle within the bounds of 0-360.
-#/:://////////////////////////////////////////////	
+## Clamps an angle within the bounds of 0-360.
 static func clamp_angle(angle: float) -> float:
 	if(angle > 360.0):
 		return clamp_angle(angle - 360.0)
@@ -38,11 +21,7 @@ static func clamp_angle(angle: float) -> float:
 		return clamp_angle(angle + 360.0)
 	return angle
 	
-#/:://////////////////////////////////////////////
-#/:: VectorToAngle
-#/:://////////////////////////////////////////////
-#	Converts an vector into an angle.
-#/:://////////////////////////////////////////////
+## Converts an vector into an angle.
 static func vector_to_angle(vector: Vector2) -> float:
 	match(vector):
 		Vector2.UP:
@@ -55,11 +34,7 @@ static func vector_to_angle(vector: Vector2) -> float:
 			return 270.0
 	return 0.0
 	
-#/:://////////////////////////////////////////////
-#/:: OrientationToString
-#/:://////////////////////////////////////////////
-#	Returns the name of a vector.
-#/:://////////////////////////////////////////////
+## Returns the name of a vector.
 static func vector_to_string(vector: Vector2) -> String:
 	match(vector):
 		Vector2.UP:
@@ -71,3 +46,4 @@ static func vector_to_string(vector: Vector2) -> String:
 		Vector2.RIGHT:
 			return "Right"
 	return "Zero"
+#endregion

@@ -1,48 +1,32 @@
-#/:://////////////////////////////////////////////
-#/:: GameTime
-#/:://////////////////////////////////////////////
-# Singleton to control the in game time
-#/:://////////////////////////////////////////////
-
 extends Node
+## Singleton to control the in game time
 
-#//////////////////////////////////////////////////////////////////////
-# DEPENDENCIES
-#//////////////////////////////////////////////////////////////////////
+#region Signals
+signal time_tick(day:int, hour:int, minute:int)
+#endregion
 
+#region Dependencies
 var minutes_per_hour: int = TimeConstants.MINUTES_PER_HOUR
 var minutes_per_day: int = TimeConstants.MINUTES_PER_DAY
 
 var in_game_to_real_minute_duration: float = TimeConstants.IN_GAME_TO_REAL_MINUTE_DURATION 
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# EXPORT VARIABLES
-#//////////////////////////////////////////////////////////////////////
-
+#region Export Variables
 @export var in_game_speed: float = 10.0
 @export var initial_hour: int = 24:
 	set(h):
 		initial_hour = h
 		time = in_game_to_real_minute_duration * initial_hour * minutes_per_hour
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# CONSTANT DEFINITIONS
-#//////////////////////////////////////////////////////////////////////
-
-signal time_tick(day:int, hour:int, minute:int)
-
-#//////////////////////////////////////////////////////////////////////
-# MEMBER VARIABLES
-#//////////////////////////////////////////////////////////////////////
-
+#region Member Variables
 var game_time_active: int = 1
 var time: float = 0.0
 var last_message_sent: int = -1
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# PRIMARY FUNCTIONS
-#//////////////////////////////////////////////////////////////////////
-
+#region Primary Functions
 func _ready() -> void:
 	time = in_game_to_real_minute_duration * initial_hour * minutes_per_hour
 
@@ -50,19 +34,17 @@ func _process(delta: float) -> void:
 	time += delta * in_game_to_real_minute_duration * in_game_speed * game_time_active
 	
 	_calculate_time()
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# CUSTOM FUNCTIONS
-#//////////////////////////////////////////////////////////////////////
-
-# Function to freeze time
+#region Custom Functions
+## Function to freeze time
 func freeze_time(freeze: bool) -> void:
 	if freeze:
 		game_time_active = 0
 	else:
 		game_time_active = 1
 
-# Function to calculate the current in game time in days, hours, minutes
+## Function to calculate the current in game time in days, hours, minutes
 func _calculate_time() -> void:
 	
 	var total_minutes: int = int(time / in_game_to_real_minute_duration)
@@ -75,3 +57,4 @@ func _calculate_time() -> void:
 	if last_message_sent != minute:
 		last_message_sent = minute
 		time_tick.emit(day, hour, minute)
+#endregion

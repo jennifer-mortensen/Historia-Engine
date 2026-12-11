@@ -1,37 +1,24 @@
-#/:://////////////////////////////////////////////
-#/::
-#/:://////////////////////////////////////////////
-# 
-#/:://////////////////////////////////////////////
-
 class_name DebugController
 extends Control
 
-#//////////////////////////////////////////////////////////////////////
-# DEPENDENCIES
-#//////////////////////////////////////////////////////////////////////
-
-# MAIN NODE
+#region Dependencies
+## MAIN NODE
 @onready var debug_controller: Control = $"."
 
-# CHILDREN NODES
+## CHILDREN NODES
 @onready var label: Label = $Label
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# MEMBER VARIABLES
-#//////////////////////////////////////////////////////////////////////
-
+#region Member Variables
 var debug_info: Array = []
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# PRIMARY FUNCTIONS
-#//////////////////////////////////////////////////////////////////////
-
+#region Primary Functions
 func _ready() -> void:
 	label.text = print_debug_info()
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
+## Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("DEBUG"):
 		if label.visible == true:
@@ -40,18 +27,16 @@ func _process(_delta: float) -> void:
 			label.show()
 
 	label.text = print_debug_info()
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# CUSTOM FUNCTIONS
-#//////////////////////////////////////////////////////////////////////
-
-# Print debug information
+#region Custom Functions
+## Print debug information
 func print_debug_info() -> String:
 	var debug_string: String = " Current viewport size: %.0v\n Current window size: %.0v\n Scaling factor: %.2f\n Current fps: %s"
 
 	return debug_string % get_debug_info()
 
-# Get debug information
+## Get debug information
 func get_debug_info() -> Array:
 	var viewport_size: Vector2i = get_viewport_rect().size
 	var window_size: Vector2i = get_window().get_size()
@@ -59,3 +44,4 @@ func get_debug_info() -> Array:
 	var fps: float = Engine.get_frames_per_second()
 
 	return [viewport_size,window_size,scaling_factor,fps]
+#endregion

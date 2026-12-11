@@ -1,39 +1,29 @@
 [gd_scene format=3 uid="uid://dc0wf328f0afo"]
 
 [sub_resource type="GDScript" id="GDScript_62d4m"]
-script/source = "#/:://////////////////////////////////////////////
-#/:: GameController
-#/:://////////////////////////////////////////////
-# Main Game Controller
-#/:://////////////////////////////////////////////
-
-class_name GameController2
+script/source = "class_name GameController2
 extends Node
+## Main Game Controller
 
-#//////////////////////////////////////////////////////////////////////
-# DEPENDENCIES
-#//////////////////////////////////////////////////////////////////////
-
+#region Dependencies
 var game_time: GameTime
 var menu_functions: MenuFunctions
 
-# PARENT NODES
+# Parent nodes
 @onready var game_scene: Node2D = $\"../\"
 @onready var pause_menu: PauseMenu = game_scene.find_child(\"PauseMenu\")
 @onready var pause_menu_buttons: MarginContainer = pause_menu.find_child(\"MenuButtonContainer\")
 
-# MAIN NODE
+# Main node
 @onready var game_controller: GameController2 = $\".\"
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# PRIMARY FUNCTIONS
-#//////////////////////////////////////////////////////////////////////
-
-# Runs on initialization
+#region Primary Functions
+## Runs on initialization
 func _ready() -> void:
 	pass
 
-# Runs every delta
+## Runs every delta
 func _process(_delta: float) -> void:
 	# Open / Close Pause menu
 	if Input.is_action_just_pressed(\"ESC\"):
@@ -49,6 +39,7 @@ func _process(_delta: float) -> void:
 			GameTime.freeze_time(true)
 		else:
 			GameTime.freeze_time(false)
+#endregion
 "
 
 [node name="GameController" type="Node" unique_id=301205548]

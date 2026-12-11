@@ -1,39 +1,20 @@
-#/:://////////////////////////////////////////////
-#/:: ActionQueue Node
-#/:://////////////////////////////////////////////
-#	Defines an ActionQueue, which manages actions
-#	queued to an object.
-#/:://////////////////////////////////////////////
-
 class_name ActionQueue
 extends Node
+## Defines an ActionQueue, which manages actions queued to an object.
 
-#//////////////////////////////////////////////////////////////////////
-# MEMBER VARIABLES
-#//////////////////////////////////////////////////////////////////////
-
+#region Member Variables
 var actions: Array[Action] = []
 var parent: Node = null
 var queue_locked: bool = false
 var queue_frozen: bool = false
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# CUSTOM FUNCTIONS
-#//////////////////////////////////////////////////////////////////////
-
-#/:://////////////////////////////////////////////
-#/:: OnActionComplete
-#/:://////////////////////////////////////////////
-#	Deletes the action once it is finished.
-#/:://////////////////////////////////////////////	
+#region Custom Functions
+## Deletes the action once it is finished.
 func _on_action_complete(action: Action) -> void:
 	actions.erase(action)
 
-#/:://////////////////////////////////////////////
-#/:: Add
-#/:://////////////////////////////////////////////
-#	Adds the given action to the action queue.
-#/:://////////////////////////////////////////////
+## Adds the given action to the action queue.
 func add(action: Action, bypass_lock: bool = false) -> void:
 	if(parent == null):
 		print_debug("WARNING: Could not assign action to an action queue due to null parent.")
@@ -44,13 +25,8 @@ func add(action: Action, bypass_lock: bool = false) -> void:
 	action.action_complete.connect(_on_action_complete)
 	actions.append(action)
 
-#/:://////////////////////////////////////////////
-#/:: Clear
-#/:://////////////////////////////////////////////
-#	Clears all actions from the action queue.
-#	If bypass_active_check is not set to TRUE,
-#	then active actions will not be cleared.
-#/:://////////////////////////////////////////////	
+## Clears all actions from the action queue. If bypass_active_check is not
+## set to TRUE, then active actions will not be cleared.
 func clear(bypass_lock: bool = false, bypass_active_check: bool = false) -> void:
 	if(queue_locked && !bypass_lock):
 		return
@@ -61,20 +37,11 @@ func clear(bypass_lock: bool = false, bypass_active_check: bool = false) -> void
 			if(action.is_active == false):
 				actions.erase(action)
 	
-#/:://////////////////////////////////////////////
-#/:: FreezeQueue
-#/:://////////////////////////////////////////////
-#	Freezes the queue so that actions will not
-#	be processed.
-#/:://////////////////////////////////////////////
+## Freezes the queue so that actions will not be processed.
 func freeze_queue(frozen: bool) -> void:
 	queue_frozen = frozen	
 
-#/:://////////////////////////////////////////////
-#/:: GetActiveAction
-#/:://////////////////////////////////////////////
-#	Gets the action being processed if it exists.
-#/:://////////////////////////////////////////////
+## Gets the action being processed if it exists.
 func get_active_action() -> Action:
 	if(actions.size() == 0):
 		return
@@ -82,12 +49,8 @@ func get_active_action() -> Action:
 		return actions.front()
 	return null
 
-#/:://////////////////////////////////////////////
-#/:: GetAction
-#/:://////////////////////////////////////////////
-#	Returns the action at the specififed position
-#	in queue. Returns null on error.
-#/:://////////////////////////////////////////////
+## Returns the action at the specififed position in queue. Returns null on
+## error.
 func get_action(queue_position: int, include_active: bool = false) -> Action:
 	if(actions.size() == 0):
 		return null
@@ -97,49 +60,26 @@ func get_action(queue_position: int, include_active: bool = false) -> Action:
 		return null
 	return actions[queue_position]
 
-#/:://////////////////////////////////////////////
-#/:: Initialize
-#/:://////////////////////////////////////////////
-#	Initializes the queue so that it is prepared
-#	to take actions.
-#/:://////////////////////////////////////////////	
+## Initializes the queue so that it is prepared to take actions.
 func initialize(p_parent: Node) -> void:
 	parent = p_parent	
 
-#/:://////////////////////////////////////////////
-#/:: IsFrozen
-#/:://////////////////////////////////////////////
-#	Returns TRUE if the action queue is not
-#	being processsed.
-#/:://////////////////////////////////////////////
+## Returns TRUE if the action queue is not being processsed.
 func is_frozen() -> bool:
 	return queue_frozen
 
-#/:://////////////////////////////////////////////
-#/:: IsLocked
-#/:://////////////////////////////////////////////
-#	Returns TRUE if the action queue is locked
-#	and cannot be modified.
-#/:://////////////////////////////////////////////
+## Returns TRUE if the action queue is locked and cannot be modified.
 func is_locked() -> bool:
 	return queue_locked
 
-#/:://////////////////////////////////////////////
-#/:: LockQueue
-#/:://////////////////////////////////////////////
-#	Locks the action queue so that it cannot be
-#	modified.
-#/:://////////////////////////////////////////////
+## Locks the action queue so that it cannot be modified.
 func lock_queue(locked: bool) -> void:
 	queue_locked = locked		
 
-#/:://////////////////////////////////////////////
-#/:: Process
-#/:://////////////////////////////////////////////
-#	Processes the action queue, beginning the
-#	next action after the current one finishes.
-#/:://////////////////////////////////////////////
+## Processes the action queue, beginning the next action after the current
+## one finishes.
 func process() -> void:
 	if(parent == null || actions.size() == 0 || queue_frozen || get_active_action() != null):
 		return;
 	actions.front().execute()
+#endregion

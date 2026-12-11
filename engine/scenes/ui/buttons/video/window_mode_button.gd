@@ -1,36 +1,24 @@
-#/:://////////////////////////////////////////////
-#/:: WindowModeButton
-#/:://////////////////////////////////////////////
-# Window Mode Button
-#/:://////////////////////////////////////////////
-
 class_name WindowModeButton
 extends Control
+## Window Mode Button
 
-#//////////////////////////////////////////////////////////////////////
-# DEPENDENCIES
-#//////////////////////////////////////////////////////////////////////
-
-# CHILDREN NODES
+#region Dependencies
+## CHILDREN NODES
 @onready var option_button: OptionButton = $ButtonContainer/OptionButton as OptionButton
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# CONSTANT DEFINITIONS
-#//////////////////////////////////////////////////////////////////////
-
-# Array containing all the different window modes
+#region Constant Definitions
+## Array containing all the different window modes
 const WINDOW_MODE_ARRAY: Array[String] = [
 	"Windowed",
 	"Borderless Windowed",
 	"Fullscreen",
 	"Borderless Fullscreen"
 ]
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# PRIMARY FUNCTIONS
-#//////////////////////////////////////////////////////////////////////
-
-# Runs on initialization
+#region Primary Functions
+## Runs on initialization
 func _ready() -> void:
 	get_window().transient = true
 	get_window().exclusive = true
@@ -55,17 +43,15 @@ func _ready() -> void:
 			
 	# Connect OptionButton to change window mode
 	option_button.item_selected.connect(on_window_mode_selected)
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# CUSTOM FUNCTIONS
-#//////////////////////////////////////////////////////////////////////
-
-# Add window modes from WINDOW_MODE_ARRAY to the OptionButton
+#region Custom Functions
+## Add window modes from WINDOW_MODE_ARRAY to the OptionButton
 func add_window_mode_items() -> void:
 	for window_mode in WINDOW_MODE_ARRAY:
 		option_button.add_item(window_mode)
 
-# Change window mode to selected window mode using index of OptionButton
+## Change window mode to selected window mode using index of OptionButton
 func on_window_mode_selected(index: int) -> void:
 	#var screen_size: Vector2 = DisplayServer.screen_get_size()
 	# Save current window size
@@ -93,3 +79,4 @@ func on_window_mode_selected(index: int) -> void:
 	
 	get_window().move_to_center()
 	#ScreenFunctions.center_window()
+#endregion

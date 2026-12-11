@@ -1,36 +1,26 @@
-#/:://////////////////////////////////////////////
-#/:: GameController
-#/:://////////////////////////////////////////////
-# Main Game Controller
-#/:://////////////////////////////////////////////
-
 class_name GameController
 extends Node
+## Main Game Controller
 
-#//////////////////////////////////////////////////////////////////////
-# DEPENDENCIES
-#//////////////////////////////////////////////////////////////////////
-
+#region Dependencies
 var game_time: GameTime
 var menu_functions: MenuFunctions
 
-# PARENT NODES
+## PARENT NODES
 @onready var game_scene: Node2D = $"../"
 @onready var pause_menu: PauseMenu = game_scene.find_child("PauseMenu")
 @onready var pause_menu_buttons: MarginContainer = pause_menu.find_child("MenuButtonContainer")
 
-# MAIN NODE
+## MAIN NODE
 @onready var game_controller: GameController = $"."
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# PRIMARY FUNCTIONS
-#//////////////////////////////////////////////////////////////////////
-
-# Runs on initialization
+#region Primary Functions
+## Runs on initialization
 func _ready() -> void:
 	pass
 
-# Runs every delta
+## Runs every delta
 func _process(_delta: float) -> void:
 	# Open / Close Pause menu
 	if Input.is_action_just_pressed("ESC"):
@@ -46,3 +36,4 @@ func _process(_delta: float) -> void:
 			GameTime.freeze_time(true)
 		else:
 			GameTime.freeze_time(false)
+#endregion

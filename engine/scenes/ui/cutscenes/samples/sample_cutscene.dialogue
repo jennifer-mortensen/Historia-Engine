@@ -1,0 +1,12 @@
+# Sample cutscene. Copy this file into your campaign as a starting point.
+# Each line below is one page. Lines starting with # are comments and never shown.
+
+~ start
+This is a sample cutscene.\nEach line in a cutscene file is one page.\nPress confirm to turn the page.
+Within a page, each new line is a beat.\nBeats fade in one after another.\nTo start a new beat, type a backslash and the letter n.
+Some characters pause on their own—like the em dash.\nOr the ellipsis… like this.\nWhich characters pause, and for how long, is set in the cutscene's style.
+For a pause of your own, write [lb]pause=2[rb] where you want it.[pause=2] Like that.
+Pauses can be any length.[pause=0.5] Short,[pause=3] or long.
+A manual pause right after an em dash replaces the automatic one—[pause=2] see?
+To make your own cutscene, create a .dialogue file in your campaign\nand give it to the cutscene player.
+=> END

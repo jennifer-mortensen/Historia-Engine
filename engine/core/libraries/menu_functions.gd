@@ -1,19 +1,10 @@
-#/:://////////////////////////////////////////////
-#/:: MenuFunctions
-#/:://////////////////////////////////////////////
-#  Contains functions related to menus
-#/:://////////////////////////////////////////////
-
 class_name MenuFunctions
 extends Node
+## Contains functions related to menus
 
-#//////////////////////////////////////////////////////////////////////
-# CUSTOM FUNCTIONS
-#//////////////////////////////////////////////////////////////////////
-
-# PAUSE MENU -------------------------------------------------------------------
-
-# General menu control
+#region Custom Functions
+#region Pause Menu
+## General menu control
 static func open_menu(scene: Node2D, menu: Control, open: bool) -> void:
 	if open:
 		menu.show()
@@ -21,10 +12,10 @@ static func open_menu(scene: Node2D, menu: Control, open: bool) -> void:
 	else:
 		menu.hide()
 		scene.get_tree().paused = false
+#endregion
 
-# SETTINGS MENU ----------------------------------------------------------------
-
-# Go from main / pause menu to settings menu
+#region Settings Menu
+## Go from main / pause menu to settings menu
 static func open_settings_menu(parent_menu: Control, settings_menu: Control) -> void:
 	# Hide all elements of the menu
 	parent_menu.hide()
@@ -42,7 +33,7 @@ static func open_settings_menu(parent_menu: Control, settings_menu: Control) -> 
 		else:
 			obj.disabled = false
 
-# Go from settings menu to main / pause menu
+## Go from settings menu to main / pause menu
 static func close_settings_menu(settings_menu: Control, setting_groups: Control, parent_menu: Control) -> void:
 	settings_menu.hide()
 	for obj in setting_groups.get_children():
@@ -50,7 +41,7 @@ static func close_settings_menu(settings_menu: Control, setting_groups: Control,
 		
 	parent_menu.show()
 
-# Hide all children nodes of node and show all scene of array scenes
+## Hide all children nodes of node and show all scene of array scenes
 static func settings_menu_swap(setting_groups: Control, setting_buttons: Control, scene: Control, button: Control) -> void:
 	# Show the selected settings
 	for obj in setting_groups.get_children():
@@ -63,5 +54,5 @@ static func settings_menu_swap(setting_groups: Control, setting_buttons: Control
 		if obj != button:
 			obj.disabled = false
 	button.disabled = true
-
-# ------------------------------------------------------------------------------
+#endregion
+#endregion

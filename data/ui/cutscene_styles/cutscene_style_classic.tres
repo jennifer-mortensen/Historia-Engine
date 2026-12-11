@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="CutsceneStyle" format=3 uid="uid://b17o6j6grmjot"]
+
+[ext_resource type="Script" uid="uid://coyfysq1yv66y" path="res://engine/resources/data_containers/cutscene_style.gd" id="1_qm0s3"]
+
+[resource]
+script = ExtResource("1_qm0s3")
+text_alignment = 0
+metadata/_custom_type_script = "uid://coyfysq1yv66y"

@@ -1,0 +1,81 @@
+[gd_scene format=3 uid="uid://duny6t7blaehk"]
+
+[ext_resource type="Script" uid="uid://koaxrx1hcj3j" path="res://engine/scenes/ui/cutscenes/cutscene_player.gd" id="1_14bk6"]
+[ext_resource type="Resource" uid="uid://b17o6j6grmjot" path="res://data/ui/cutscene_styles/cutscene_style_classic.tres" id="2_akcia"]
+
+[node name="CutscenePlayer" type="CanvasLayer" unique_id=1136647242]
+layer = 10
+script = ExtResource("1_14bk6")
+style = ExtResource("2_akcia")
+
+[node name="Screen" type="Control" parent="." unique_id=39140233]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BackgroundColor" type="ColorRect" parent="Screen" unique_id=1627044040]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="BackgroundImage" type="TextureRect" parent="Screen" unique_id=1041197894]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="TextWindow" type="Control" parent="Screen" unique_id=439782567]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 160.0
+offset_top = 180.0
+offset_right = -160.0
+offset_bottom = -180.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TextLabel" type="RichTextLabel" parent="Screen/TextWindow" unique_id=1767932745]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 345.0
+grow_horizontal = 2
+mouse_filter = 2
+bbcode_enabled = true
+text = "Placeholder Text"
+fit_content = true
+scroll_active = false
+horizontal_alignment = 1
+
+[node name="ContinuePrompt" type="Label" parent="Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -180.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+text = "[Press ACTION to continue.]"
+horizontal_alignment = 1
+vertical_alignment = 1

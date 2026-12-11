@@ -1,16 +1,8 @@
-#/:://////////////////////////////////////////////
-#/:: Stats
-#/:///////////////////////////////////////////////
-#	 Defines combatant statistics.
-#/::///////////////////////////////////////////////
-
 class_name Stats
 extends Node
+## Defines combatant statistics.
 
-#//////////////////////////////////////////////////////////////////////
-# CONSTANT DEFINITIONS
-#//////////////////////////////////////////////////////////////////////
-
+#region Constant Definitions
 enum DamageType { Bludgeoning, 
 				  Piercing,
 				  Slashing,
@@ -30,3 +22,4 @@ enum Stat { Accuracy,       # +Critical Hit%
 			Sorcery,        # +Spell Damage, +Status Effect Success Rate
 			HitPoints,     
 			MagicPoints	}
+#endregion

@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://blki6wp25qk36"]
+
+[ext_resource type="PackedScene" uid="uid://duny6t7blaehk" path="res://engine/scenes/ui/cutscenes/cutscene_player.tscn" id="1_player"]
+[ext_resource type="Resource" uid="uid://b3cvv4yvyh25r" path="res://campaign/cutscene_dialogue/stranger_diary_1.dialogue" id="2_tpsbh"]
+
+[node name="CutsceneTest" type="Node" unique_id=544972995]
+
+[node name="CutscenePlayer" parent="." unique_id=586451843 instance=ExtResource("1_player")]
+autoplay_dialogue = ExtResource("2_tpsbh")

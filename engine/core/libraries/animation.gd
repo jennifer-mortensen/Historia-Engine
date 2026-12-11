@@ -1,18 +1,9 @@
-#/:://////////////////////////////////////////////
-#/:: GameAnimation Library
-#/:://////////////////////////////////////////////
-#	Contains constants and functions for 
-#	updating and reading objects' animations
-#	within the game world.
-#/:://////////////////////////////////////////////
-
 class_name GameAnimation
 extends Node
+## Contains constants and functions for updating and reading objects'
+## animations within the game world.
 
-#//////////////////////////////////////////////////////////////////////
-# CONSTANT DEFINITIONS
-#//////////////////////////////////////////////////////////////////////
-
+#region Constant Definitions
 const ANIMATION_NONE: int = 0
 
 const ANIMATION_LOOPING_IDLE_DOWN: int = 1
@@ -34,18 +25,11 @@ const ANIMATIONS: Dictionary = {
 	ANIMATION_LOOPING_MOVE_RIGHT: "MoveRight",
 	ANIMATION_LOOPING_MOVE_UP: "MoveUp" 
 	}
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# CUSTOM FUNCTIONS
-#//////////////////////////////////////////////////////////////////////
-
-#/:://////////////////////////////////////////////
-#/:: GetAnimation
-#/:://////////////////////////////////////////////
-#	Returns the object's current animation,
-#	as a constant value. Returns ANIMATION_NONE
-#	on error.
-#/:://////////////////////////////////////////////
+#region Custom Functions
+## Returns the object's current animation, as a constant value. Returns
+## ANIMATION_NONE on error.
 static func get_animation(object: Node2D) -> int:
 	var key: Variant
 	var animation_player: AnimationPlayer = object.get(Data.MEMBER_ANIMATION_PLAYER)
@@ -56,14 +40,11 @@ static func get_animation(object: Node2D) -> int:
 		return ANIMATION_NONE
 	return key
 
-#/:://////////////////////////////////////////////
-#/:: SetAnimation
-#/:://////////////////////////////////////////////
-#	Sets the object's current animation.
-#/:://////////////////////////////////////////////
+## Sets the object's current animation.
 static func set_animation(object: Node2D, animation: int) -> void:
 	var animation_player: AnimationPlayer = object.get(Data.MEMBER_ANIMATION_PLAYER)
 	if(animation_player == null):
 		print_debug("Attempted to call set_animation() but could not find an animation player.")
 		return
 	animation_player.play(ANIMATIONS[animation])
+#endregion

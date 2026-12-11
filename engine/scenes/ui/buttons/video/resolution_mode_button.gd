@@ -1,25 +1,15 @@
-#/:://////////////////////////////////////////////
-#/:: ResolutionModeButton
-#/:://////////////////////////////////////////////
-# Resolution Mode Button
-#/:://////////////////////////////////////////////
-
 class_name ResolutionModeButton
 extends Control
+## Resolution Mode Button
 
-#//////////////////////////////////////////////////////////////////////
-# DEPENDENCIES
-#//////////////////////////////////////////////////////////////////////
-
+#region Dependencies
 var screen_functions: ScreenFunctions
 
 @onready var option_button: OptionButton = $ButtonContainer/OptionButton as OptionButton
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# CONSTANT DEFINITIONS
-#//////////////////////////////////////////////////////////////////////
-
-# Dictionary containing all the different resolutions
+#region Constant Definitions
+## Dictionary containing all the different resolutions
 const RESOLUTION_DICTIONARY: Dictionary = {
 	"1280 x 720": Vector2i(1280,720),
 	"1366 x 768": Vector2i(1366,768),
@@ -28,12 +18,10 @@ const RESOLUTION_DICTIONARY: Dictionary = {
 	"2560 x 1440": Vector2i(2560,1440),
 	"3840 x 2160": Vector2i(3840,2160)
 }
+#endregion
 
-#//////////////////////////////////////////////////////////////////////
-# PRIMARY FUNCTIONS
-#//////////////////////////////////////////////////////////////////////
-
-# Runs on initialization
+#region Primary Functions
+## Runs on initialization
 func _ready() -> void:
 	add_resolution_items()
 	
@@ -43,18 +31,17 @@ func _ready() -> void:
 	
 	# Connect OptionButton to change resolution
 	option_button.item_selected.connect(on_resolution_selected)
-	
-#//////////////////////////////////////////////////////////////////////
-# CUSTOM FUNCTIONS
-#//////////////////////////////////////////////////////////////////////
+#endregion
 
-# Add resolutions from RESOLUTION_DICTIONARY to the OptionButton
+#region Custom Functions
+## Add resolutions from RESOLUTION_DICTIONARY to the OptionButton
 func add_resolution_items() -> void:
 	for resolution_size_text: String in RESOLUTION_DICTIONARY:
 		option_button.add_item(resolution_size_text)
 
-# Change resolution to selected resolution
+## Change resolution to selected resolution
 func on_resolution_selected(index: int) -> void:
 	get_window().set_size(RESOLUTION_DICTIONARY.values()[index])
 	get_window().move_to_center()
 	#ScreenFunctions.center_window()
+#endregion
