@@ -1,4 +1,4 @@
-extends gamescript
+extends CampaignScript
 ## The default script called when attempting to interact from the wrong side
 ## of an interactable.
 

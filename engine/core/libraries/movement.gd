@@ -51,7 +51,7 @@ static func movement_speed_to_velocity(speed: MovementSpeed) -> float:
 
 ## Sets the object's stored move direction.
 static func set_current_move_direction(object: Node2D, direction: Vector2) -> void:
-	gamescript.set_orientation(object, direction)
+	CampaignScript.set_orientation(object, direction)
 	Data.set_resource_data(object, Data.RESOURCE_MOVEMENT, Data.RESOURCE_MEMBER_CURRENT_MOVE_DIRECTION, direction)
 
 ## Snaps the given object to the grid.

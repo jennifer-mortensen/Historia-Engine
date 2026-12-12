@@ -1,4 +1,4 @@
-extends gamescript
+extends CampaignScript
 ## <Description of purpose and/or behavior.>
 
 #region Custom Functions

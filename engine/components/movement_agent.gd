@@ -38,7 +38,7 @@ func move(direction: Vector2) -> void:
 	if(parent == null):
 		print("WARNING: MovementAgent unable to complete move() operation due to null parent.")
 		return
-	if(direction == Vector2.ZERO || gamescript.get_movement_speed(parent) == Movement.MovementSpeed.None || gamescript.get_current_move_direction(parent) != Vector2.ZERO):
+	if(direction == Vector2.ZERO || CampaignScript.get_movement_speed(parent) == Movement.MovementSpeed.None || CampaignScript.get_current_move_direction(parent) != Vector2.ZERO):
 		return
 
 	Movement.set_current_move_direction(parent, direction)
@@ -61,7 +61,7 @@ func position_delta(direction: Vector2) -> Vector2:
 ## Tweens the object's toward a given new position.
 func tween_position(direction: Vector2) -> void:
 	var tween: Tween = create_tween()
-	var velocity: float = Movement.movement_speed_to_velocity(gamescript.get_movement_speed(parent)) 
+	var velocity: float = Movement.movement_speed_to_velocity(CampaignScript.get_movement_speed(parent)) 
 	
 	tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(parent, "position", new_position(direction), 1 / (velocity * Movement.MOVEMENT_INCREMENTS_PER_TILE)).set_trans(Tween.TRANS_LINEAR)

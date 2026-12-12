@@ -48,7 +48,7 @@ func _ready() -> void:
 ## Signaled event that occurs when someone attempts to interact with the
 ## Entity. Calls the Entity's OnAction script.
 func _on_interactable_execute_action() -> void:
-	if(interaction_data.get_interaction_flag(gamescript.get_side_of(self, gamescript.get_last_actor()))):
+	if(interaction_data.get_interaction_flag(CampaignScript.get_side_of(self, CampaignScript.get_last_actor()))):
 		Scripting.execute(self, entity_event_data.on_action)
 	else:
 		Scripting.execute(self, entity_event_data.on_action_failed)

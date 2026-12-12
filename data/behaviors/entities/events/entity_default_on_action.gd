@@ -1,4 +1,4 @@
-extends gamescript
+extends CampaignScript
 ## The default script called on an interactable. Initiates dialogue if it
 ## exists.
 

@@ -1,4 +1,4 @@
-class_name gamescript
+class_name CampaignScript
 extends Node
 ## Contains the bulk of functions necessary for interacting with game
 ## objects.

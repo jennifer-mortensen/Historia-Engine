@@ -77,7 +77,7 @@ static func pre_dialogue_events(npc_speaker: Node, pc_speaker: Node2D) -> void:
 	set_is_in_dialogue(npc_speaker, true)
 	set_is_in_dialogue(pc_speaker, true)
 	if(!get_is_stored_pre_dialogue_orientation_valid(npc_speaker)):
-		set_pre_dialogue_orientation(npc_speaker, gamescript.get_orientation(npc_speaker))
+		set_pre_dialogue_orientation(npc_speaker, CampaignScript.get_orientation(npc_speaker))
 		
 ## Handles post-dialogue events for each speaker, including flagging them as
 ## not in dialogue and restoring previous orientations (if applicable).
@@ -85,12 +85,12 @@ static func post_dialogue_events(npc_speaker: Node, pc_speaker: Node2D) -> void:
 	set_is_in_dialogue(npc_speaker, false)
 	set_is_in_dialogue(pc_speaker, false)	
 	
-	if(gamescript.get_dialogue_restore_facing_flag(npc_speaker) == false || !get_is_stored_pre_dialogue_orientation_valid(npc_speaker)):
+	if(CampaignScript.get_dialogue_restore_facing_flag(npc_speaker) == false || !get_is_stored_pre_dialogue_orientation_valid(npc_speaker)):
 		return	
 	
 	var previous_orientation: Vector2 = get_pre_dialogue_orientation(npc_speaker)
 	await npc_speaker.get_tree().create_timer(RESTORE_FACING_DELAY_SECONDS).timeout
-	if(gamescript.get_is_in_dialogue(npc_speaker)):
+	if(CampaignScript.get_is_in_dialogue(npc_speaker)):
 		return
-	gamescript.set_orientation(npc_speaker, previous_orientation)
+	CampaignScript.set_orientation(npc_speaker, previous_orientation)
 #endregion
