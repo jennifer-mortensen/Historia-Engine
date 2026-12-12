@@ -17,7 +17,7 @@ const MOVEMENT_INCREMENTS_PER_TILE: int = 2
 #region Constant Definitions
 ## Area tile size in pixels.
 const AREA_TILE_SIZE: int = 16
-const INPUT_DIRECTIONS: Dictionary = {"": Vector2.ZERO, "move_up": Vector2.UP, "move_down": Vector2.DOWN, 
+const INPUT_DIRECTIONS: Dictionary = {"": Vector2.ZERO, "move_up": Vector2.UP, "move_down": Vector2.DOWN,
 	"move_left": Vector2.LEFT, "move_right": Vector2.RIGHT}
 
 enum MovementSpeed { Normal, None, PlayerCharacter }
@@ -35,19 +35,19 @@ static func get_movement_input_direction(action: String) -> Vector2:
 ## Moves the object in the given direction.
 static func move(object: Node2D, direction: Vector2) -> void:
 	var movement_agent : MovementAgent = object.get(Data.MEMBER_MOVEMENT_AGENT)
-	if(movement_agent == null):
+	if movement_agent == null:
 		return
 	movement_agent.move(direction)
 	await movement_agent.movement_complete
 
 ## Converts the given move speed to tiles/second.
 static func movement_speed_to_velocity(speed: MovementSpeed) -> float:
-	match(speed):
+	match speed:
 		MovementSpeed.PlayerCharacter:
 			return MOVEMENT_SPEED_PLAYER
 		MovementSpeed.Normal:
 			return MOVEMENT_SPEED_NORMAL
-	return MOVEMENT_SPEED_NONE	
+	return MOVEMENT_SPEED_NONE
 
 ## Sets the object's stored move direction.
 static func set_current_move_direction(object: Node2D, direction: Vector2) -> void:
@@ -57,8 +57,8 @@ static func set_current_move_direction(object: Node2D, direction: Vector2) -> vo
 ## Snaps the given object to the grid.
 static func snap_to_grid(object: Node2D) -> void:
 	var position: Vector2 = object.get("position")
-	if(position == null):
-		print_debug("WARNING: Attempted to call snap_to_grid() on an object that has no position.")
+	if position == null:
+		push_warning("Attempted to call snap_to_grid() on an object that has no position.")
 		return
 	position = position.snapped(Vector2.ONE * AREA_TILE_SIZE)
 	position -= Vector2.ONE * (AREA_TILE_SIZE / 2)

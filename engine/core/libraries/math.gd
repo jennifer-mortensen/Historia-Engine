@@ -5,25 +5,25 @@ extends Node
 #region Custom Functions
 ## Converts an angle into a cardinal vector. (i.e. N, S, E, W).
 static func angle_to_vector_cardinal(angle: float) -> Vector2:
-	if(angle >= 45 && angle < 135):
+	if angle >= 45 and angle < 135:
 		return Vector2.DOWN
-	if(angle >= 135 && angle < 225):
+	if angle >= 135 and angle < 225:
 		return Vector2.LEFT
-	if(angle >= 225 && angle < 315):
+	if angle >= 225 and angle < 315:
 		return Vector2.UP
 	return Vector2.RIGHT
-	
+
 ## Clamps an angle within the bounds of 0-360.
 static func clamp_angle(angle: float) -> float:
-	if(angle > 360.0):
+	if angle > 360.0:
 		return clamp_angle(angle - 360.0)
-	if(angle < 0.0):
+	if angle < 0.0:
 		return clamp_angle(angle + 360.0)
 	return angle
-	
+
 ## Converts an vector into an angle.
 static func vector_to_angle(vector: Vector2) -> float:
-	match(vector):
+	match vector:
 		Vector2.UP:
 			return 180.0
 		Vector2.DOWN:
@@ -33,10 +33,10 @@ static func vector_to_angle(vector: Vector2) -> float:
 		Vector2.RIGHT:
 			return 270.0
 	return 0.0
-	
+
 ## Returns the name of a vector.
 static func vector_to_string(vector: Vector2) -> String:
-	match(vector):
+	match vector:
 		Vector2.UP:
 			return "Up"
 		Vector2.DOWN:

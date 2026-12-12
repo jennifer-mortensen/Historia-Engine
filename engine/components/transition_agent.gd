@@ -8,14 +8,9 @@ extends Area2D
 ## The area this leads to. A path, not a loaded scene, so two areas can lead to
 ## each other: the target is only loaded when someone walks through.
 @export_file("*.tscn") var target_area: String
-@export var destination_tag: String
 #endregion
 
 #region Custom Functions
-func _find_destination_tag(scene: Node, tag: String) -> void:
-	for i in scene.get_children():
-		print(i)
-
 ## Swaps the current area for the target area. Godot frees the old area.
 ## Deferred to the end of the frame, because this runs during the physics update.
 func _transition_scene() -> void:

@@ -25,8 +25,8 @@ func check_collision(direction: Vector2) -> bool:
 func finish_movement() -> void:
 	Movement.set_current_move_direction(parent, Vector2.ZERO)
 	movement_complete.emit()
-	if(parent.has_method("update_animations")):
-		parent.update_animations()	
+	if parent.has_method("update_animations"):
+		parent.update_animations()
 
 ## Initializes the movement agent so that it is prepared to handle movement.
 func initialize(p_parent: Node2D) -> void:
@@ -35,34 +35,34 @@ func initialize(p_parent: Node2D) -> void:
 ## Commands the parent the movement agent is attached to to move in the
 ## given direction.
 func move(direction: Vector2) -> void:
-	if(parent == null):
-		print("WARNING: MovementAgent unable to complete move() operation due to null parent.")
+	if parent == null:
+		push_warning("MovementAgent unable to complete move() operation due to null parent.")
 		return
-	if(direction == Vector2.ZERO || CampaignScript.get_movement_speed(parent) == Movement.MovementSpeed.None || CampaignScript.get_current_move_direction(parent) != Vector2.ZERO):
+	if direction == Vector2.ZERO or CampaignScript.get_movement_speed(parent) == Movement.MovementSpeed.None or CampaignScript.get_current_move_direction(parent) != Vector2.ZERO:
 		return
 
 	Movement.set_current_move_direction(parent, direction)
 
-	if(!check_collision(direction)):
+	if not check_collision(direction):
 		tween_position(direction)
 	else:
 		await get_tree().create_timer(.1).timeout
 		finish_movement()
-	
+
 ## Calculate's a new position for the object should it move in the given
 ## direction.
 func new_position(direction: Vector2) -> Vector2:
 	return parent.global_position + position_delta(direction)
-	
+
 ## Returns the change in position for the object as a Vector2.
 func position_delta(direction: Vector2) -> Vector2:
-	return direction * Movement.AREA_TILE_SIZE / Movement.MOVEMENT_INCREMENTS_PER_TILE	
+	return direction * Movement.AREA_TILE_SIZE / Movement.MOVEMENT_INCREMENTS_PER_TILE
 
 ## Tweens the object's toward a given new position.
 func tween_position(direction: Vector2) -> void:
 	var tween: Tween = create_tween()
-	var velocity: float = Movement.movement_speed_to_velocity(CampaignScript.get_movement_speed(parent)) 
-	
+	var velocity: float = Movement.movement_speed_to_velocity(CampaignScript.get_movement_speed(parent))
+
 	tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tween.tween_property(parent, "position", new_position(direction), 1 / (velocity * Movement.MOVEMENT_INCREMENTS_PER_TILE)).set_trans(Tween.TRANS_LINEAR)
 	tween.tween_callback(func() -> void: finish_movement())

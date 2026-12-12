@@ -45,7 +45,7 @@ const MEMBER_MOVEMENT_AGENT = "movement_agent"
 ## Wrapper for get(). Uses a fallback value if null would be returned.
 static func get_data(object: Node, member_type: String, fallback_value: Variant = null) -> Variant:
 	var value: Variant = object.get(member_type)
-	if(value == null):
+	if value == null:
 		return fallback_value
 	return value
 
@@ -53,31 +53,17 @@ static func get_data(object: Node, member_type: String, fallback_value: Variant 
 ## data is not found, fallback_value will instead be returned.
 static func get_resource_data(object: Node, resource: String, resource_member: String, fallback_value: Variant = null) -> Variant:
 	var data: Variant = object.get(resource)
-	if(data == null):
+	if data == null:
 		return fallback_value
 	var value: Variant = data.get(resource_member)
-	if(value == null):
+	if value == null:
 		return fallback_value
 	return value
 
 ## Sets data for the given resource on the object, if it exists.
 static func set_resource_data(object: Node, resource: String, resource_member: String, value: Variant) -> void:
 	var data: Variant = object.get(resource)
-	if(data == null):
+	if data == null:
 		return
 	data.set(resource_member, value)
-
-## Gets Class Name of Object, and if Object doesn't have any, check script /
-## inherited script for Class Name. object, if it exists.
-static func get_class_name(object: Object) -> StringName:
-	if object.get_class() == "PackedScene":
-		object = object.instantiate()
-	var script: Script = object.get_script() as Script
-	if script != null && !script.get_global_name().is_empty():
-		return script.get_global_name()
-	elif script.get_base_script() != null:
-		var base_script: Script = script.get_base_script() as Script
-		if base_script != null && !base_script.get_global_name().is_empty():
-			return base_script.get_global_name()
-	return object.get_class()
 #endregion

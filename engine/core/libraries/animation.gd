@@ -23,7 +23,7 @@ const ANIMATIONS: Dictionary = {
 	ANIMATION_LOOPING_MOVE_DOWN: "MoveDown",
 	ANIMATION_LOOPING_MOVE_LEFT: "MoveLeft",
 	ANIMATION_LOOPING_MOVE_RIGHT: "MoveRight",
-	ANIMATION_LOOPING_MOVE_UP: "MoveUp" 
+	ANIMATION_LOOPING_MOVE_UP: "MoveUp"
 	}
 #endregion
 
@@ -33,18 +33,18 @@ const ANIMATIONS: Dictionary = {
 static func get_animation(object: Node2D) -> int:
 	var key: Variant
 	var animation_player: AnimationPlayer = object.get(Data.MEMBER_ANIMATION_PLAYER)
-	if(animation_player == null):
+	if animation_player == null:
 		return ANIMATION_NONE
 	key = ANIMATIONS.find_key(animation_player.get("current_animation"))
-	if(key == null):
+	if key == null:
 		return ANIMATION_NONE
 	return key
 
 ## Sets the object's current animation.
 static func set_animation(object: Node2D, animation: int) -> void:
 	var animation_player: AnimationPlayer = object.get(Data.MEMBER_ANIMATION_PLAYER)
-	if(animation_player == null):
-		print_debug("Attempted to call set_animation() but could not find an animation player.")
+	if animation_player == null:
+		push_warning("Attempted to call set_animation() but could not find an animation player.")
 		return
 	animation_player.play(ANIMATIONS[animation])
 #endregion

@@ -21,10 +21,9 @@ buses/default_bus_layout="uid://x4dqedkys5m5"
 
 [autoload]
 
-SaveSystem="*res://engine/systems/save_system.gd"
-GameTime="*res://engine/systems/game_time.gd"
-GameEvents="*res://engine/services/events/game_events.gd"
-ScreenFunctions="*res://engine/core/libraries/screen_functions.gd"
+SaveSystem="*res://engine/services/save_system/save_system.gd"
+GameTime="*res://engine/services/game_time/game_time.gd"
+GameEvents="*res://engine/services/game_events/game_events.gd"
 Soundscape="*uid://cku6m222ecys5"
 DialogueManager="*res://addons/dialogue_manager/dialogue_manager.gd"
 PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"

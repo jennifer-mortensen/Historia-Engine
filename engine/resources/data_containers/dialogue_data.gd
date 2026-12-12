@@ -25,7 +25,7 @@ var is_in_dialogue: bool = false
 
 #region Primary Functions
 ## Standard constructor.
-func _init(p_dialogue_file: DialogueResource = null, p_balloon_type: Dialogue.BalloonType = Dialogue.BalloonType.Default, 
+func _init(p_dialogue_file: DialogueResource = null, p_balloon_type: Dialogue.BalloonType = Dialogue.BalloonType.Default,
 		   p_face_speaker: bool = true, p_restore_facing: bool = true, p_voice: AudioStream = null) -> void:
 	self.dialogue_file = p_dialogue_file
 	self.balloon_type = p_balloon_type

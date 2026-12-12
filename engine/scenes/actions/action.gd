@@ -34,7 +34,7 @@ var parent: Variant = null
 ## of type none on error.
 static func create(type: ActionType) -> Action:
 	var resource: String = "uid://c421660iymtbi" #action_none.tscn
-	match(type):
+	match type:
 		ActionType.Interact:
 			resource = "uid://qtyvt8rdu4qu"
 		ActionType.MoveDown:
@@ -51,14 +51,14 @@ static func create(type: ActionType) -> Action:
 ## complete() must be called at the end of the action behavior script, or
 ## the action will never be removed from the queue.
 func execute() -> void:
-	if(is_active):
+	if is_active:
 		return
 	is_active = true
-	if(action_script == null):
-		print_debug("Attempted to initiate action but the action_script was null.")
+	if action_script == null:
+		push_warning("Attempted to initiate action but the action_script was null.")
 		return
-	if(parent == null):
-		print_debug("Attempted to initiative action but the parent was null.")
+	if parent == null:
+		push_warning("Attempted to initiate action but the parent was null.")
 		return
-	action_script.main(parent, self, args)	
+	action_script.main(parent, self, args)
 #endregion

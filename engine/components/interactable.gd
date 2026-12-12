@@ -16,7 +16,7 @@ signal execute_action
 func action(actor: Node) -> void:
 	GameEvents.action_started(actor)
 	execute_action.emit()
-	
+
 
 ## Checks for interactable colliders, and triggers an action with the actor
 ## if it exists. Will clear the actor's input buffer, if it exists, when
@@ -25,9 +25,9 @@ static func check_interactions(interactable_sensor: RayCast2D, actor: Node2D, cl
 	var interactable: Interactable
 	interactable_sensor.force_raycast_update()
 	interactable = interactable_sensor.get_collider()
-	if(interactable == null || !(interactable is Interactable)):
+	if interactable == null or not (interactable is Interactable):
 		return false
-	if(clear_buffer && actor.has_method("clear_input_buffer")):
+	if clear_buffer and actor.has_method("clear_input_buffer"):
 		actor.clear_input_buffer()
 	interactable.action(actor)
 	return true

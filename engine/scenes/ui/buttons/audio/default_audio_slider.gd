@@ -17,14 +17,14 @@ extends Control
 func _ready() -> void:
 	# Find bus index based on bus name
 	bus_index = AudioServer.get_bus_index(bus_name)
-	
+
 	# Connect bus with volume slider
 	volume_slider.value_changed.connect(_on_value_changed)
-	
+
 	# Find currently set volume and set the slider to value
 	volume_slider.value = db_to_linear(AudioServer.get_bus_volume_db(bus_index))
-	
-	# Display inital slider value as a float
+
+	# Display initial slider value as a float
 	volume_amount.set_text(value_to_string(volume_slider.value))
 #endregion
 

@@ -25,7 +25,7 @@ func _init(p_interact_front: bool = true, p_interact_back: bool = true, p_intera
 #region Custom Functions
 ## Returns the interaction flag for a given side.
 func get_interaction_flag(side_of: Vector2) -> bool:
-	match(side_of):
+	match side_of:
 		Vector2.UP:
 			return interact_front
 		Vector2.DOWN:

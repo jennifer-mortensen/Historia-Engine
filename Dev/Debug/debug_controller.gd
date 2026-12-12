@@ -43,5 +43,5 @@ func get_debug_info() -> Array:
 	var scaling_factor: float = float(viewport_size.x+viewport_size.y)/float(window_size.x+window_size.y)
 	var fps: float = Engine.get_frames_per_second()
 
-	return [viewport_size,window_size,scaling_factor,fps]
+	return [viewport_size, window_size, scaling_factor, fps]
 #endregion

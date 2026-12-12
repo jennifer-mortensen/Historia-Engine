@@ -60,7 +60,7 @@ func _ready() -> void:
 		push_error("CutscenePlayer has no style set.")
 		return
 	apply_style(style)
-	text_label.install_effect(_beat_effect)	
+	text_label.install_effect(_beat_effect)
 	screen.modulate.a = 0.0
 	continue_prompt.modulate.a = 0.0
 	continue_arrow.modulate.a = 0.0

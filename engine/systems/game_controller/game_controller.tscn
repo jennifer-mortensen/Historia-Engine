@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dc0wf328f0afo"]
 
-[ext_resource type="Script" uid="uid://dxwnj37mmuv3l" path="res://engine/services/game_controller.gd" id="1_gc"]
+[ext_resource type="Script" uid="uid://dxwnj37mmuv3l" path="res://engine/systems/game_controller/game_controller.gd" id="1_gc"]
 
 [node name="GameController" type="Node" unique_id=301205548]
 process_mode = 3

@@ -21,11 +21,11 @@ static func open_settings_menu(parent_menu: Control, settings_menu: Control) -> 
 	parent_menu.hide()
 	for obj in settings_menu.find_child("SettingGroups").get_children():
 		obj.hide()
-	
+
 	# Show Settings Menu and Video Settings
 	settings_menu.show()
 	settings_menu.find_child("VideoSettings").show()
-	
+
 	# Disable Video Settings button and enable the others
 	for obj in settings_menu.find_child("GroupButtonContainer").get_children():
 		if obj.name == "VideoButton":
@@ -38,7 +38,7 @@ static func close_settings_menu(settings_menu: Control, setting_groups: Control,
 	settings_menu.hide()
 	for obj in setting_groups.get_children():
 		obj.hide()
-		
+
 	parent_menu.show()
 
 ## Hide all children nodes of node and show all scene of array scenes
@@ -48,7 +48,7 @@ static func settings_menu_swap(setting_groups: Control, setting_buttons: Control
 		if obj != scene:
 			obj.hide()
 	scene.show()
-	
+
 	# Disable button of selected settings and enable the others
 	for obj in setting_buttons.get_children():
 		if obj != button:

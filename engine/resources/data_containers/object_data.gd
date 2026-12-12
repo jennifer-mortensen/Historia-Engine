@@ -7,7 +7,7 @@ extends Resource
 #region Export Variables
 ## The object's in-game name, not to be confused with the node's name in the editor.
 @export var name: String:
-	set(value): 
+	set(value):
 		name = value
 		emit_changed()
 ## The object's tag used as a reference variable to fetch it from other scripts. Not necessarily unique.
@@ -23,7 +23,7 @@ var action_queue: ActionQueue = ActionQueue.new()
 ## call, the action queue will not work.
 func initialize(p_parent: Node) -> void:
 	action_queue.initialize(p_parent)
-	
+
 ## Processes the object's action queue. Need not be called if the object
 ## should not have an action queue.
 func process_action_queue() -> void:

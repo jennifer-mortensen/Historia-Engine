@@ -8,7 +8,7 @@ extends Resource
 @export var facing: MovementData.Orientation = MovementData.Orientation.Down:
 	set(value):
 		facing = value
-		match(value):
+		match value:
 			Orientation.Up:
 				orientation = Vector2.UP
 			Orientation.Down:

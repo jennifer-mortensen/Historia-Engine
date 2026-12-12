@@ -10,9 +10,9 @@ var buffer: Array[String] = []
 #region Custom Functions
 ## Adds the given action to the input buffer.
 func add(action: String) -> void:
-	if !buffer.has(action):
+	if not buffer.has(action):
 		buffer.append(action)
-	
+
 ## Clears the input buffer.
 func clear() -> void:
 	buffer.clear()
@@ -21,7 +21,7 @@ func clear() -> void:
 func get_input_action() -> String:
 	if buffer.size() > 0:
 		return buffer.back()
-	return ""	
+	return ""
 
 ## Removes the given action from the input buffer.
 func remove(action: String) -> void:
@@ -31,8 +31,8 @@ func remove(action: String) -> void:
 ## array.
 func update(event: InputEvent, actions: Array[String]) -> void:
 	for a in actions:
-		if(event.is_action_pressed(a)):
+		if event.is_action_pressed(a):
 			add(a)
-		elif(event.is_action_released(a)):
+		elif event.is_action_released(a):
 			remove(a)
 #endregion
