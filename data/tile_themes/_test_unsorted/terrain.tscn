@@ -2,8 +2,6 @@
 
 [ext_resource type="TileSet" uid="uid://c546ux2172mat" path="res://data/tilesets/_test_unsorted/terrain.tres" id="1_8p2j7"]
 
-
-
-[node name="Terrain" type="TileMap"]
+[node name="Terrain" type="TileMap" unique_id=948908886]
 tile_set = ExtResource("1_8p2j7")
 format = 2

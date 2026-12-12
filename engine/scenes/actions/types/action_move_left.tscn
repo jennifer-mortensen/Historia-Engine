@@ -3,8 +3,7 @@
 [ext_resource type="Script" uid="uid://b0o62y1aermyt" path="res://engine/scenes/actions/action.gd" id="1_wsxnf"]
 [ext_resource type="Script" uid="uid://dsqgv483wmkkb" path="res://engine/scenes/actions/types/action_move_left.gd" id="2_51rkr"]
 
-
-[node name="Action, Move Left" type="Node"]
+[node name="Action, Move Left" type="Node" unique_id=1475987334]
 script = ExtResource("1_wsxnf")
 action_script = ExtResource("2_51rkr")
 action_type = 2

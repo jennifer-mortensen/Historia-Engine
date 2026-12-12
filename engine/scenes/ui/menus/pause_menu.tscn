@@ -4,10 +4,7 @@
 [ext_resource type="Theme" uid="uid://b4bim1gekbx2h" path="res://data/ui/default_theme.tres" id="2_wp3hc"]
 [ext_resource type="PackedScene" uid="uid://c3lya7m2xujg1" path="res://engine/scenes/ui/menus/settings_menu.tscn" id="3_taq6o"]
 
-
-
-
-[node name="PauseMenu" type="Control"]
+[node name="PauseMenu" type="Control" unique_id=873062835]
 process_mode = 3
 layout_mode = 3
 anchors_preset = 15
@@ -18,7 +15,7 @@ grow_vertical = 2
 size_flags_horizontal = 4
 script = ExtResource("1_apnqe")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1392850745]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -28,7 +25,7 @@ grow_vertical = 2
 theme = ExtResource("2_wp3hc")
 color = Color(0, 0, 0, 0.352941)
 
-[node name="MenuButtonContainer" type="MarginContainer" parent="."]
+[node name="MenuButtonContainer" type="MarginContainer" parent="." unique_id=1373512737]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -42,25 +39,25 @@ offset_bottom = 50.5
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MenuButtonContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="MenuButtonContainer" unique_id=1010640759]
 layout_mode = 2
 
-[node name="ResumeButton" type="Button" parent="MenuButtonContainer/VBoxContainer"]
+[node name="ResumeButton" type="Button" parent="MenuButtonContainer/VBoxContainer" unique_id=1242587242]
 layout_mode = 2
 theme = ExtResource("2_wp3hc")
 text = "Resume"
 
-[node name="SettingsButton" type="Button" parent="MenuButtonContainer/VBoxContainer"]
+[node name="SettingsButton" type="Button" parent="MenuButtonContainer/VBoxContainer" unique_id=2084660668]
 layout_mode = 2
 theme = ExtResource("2_wp3hc")
 text = "Settings"
 
-[node name="MainMenuButton" type="Button" parent="MenuButtonContainer/VBoxContainer"]
+[node name="MainMenuButton" type="Button" parent="MenuButtonContainer/VBoxContainer" unique_id=708301335]
 layout_mode = 2
 theme = ExtResource("2_wp3hc")
 text = "Main Menu"
 
-[node name="SettingsMenu" parent="." instance=ExtResource("3_taq6o")]
+[node name="SettingsMenu" parent="." unique_id=1509682972 instance=ExtResource("3_taq6o")]
 visible = false
 layout_mode = 1
 

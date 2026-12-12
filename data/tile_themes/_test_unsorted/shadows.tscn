@@ -2,9 +2,7 @@
 
 [ext_resource type="TileSet" uid="uid://cdrn0650bqe6b" path="res://data/tilesets/_test_unsorted/shadows.tres" id="1_smjwi"]
 
-
-
-[node name="Shadows" type="TileMap"]
+[node name="Shadows" type="TileMap" unique_id=1569111306]
 tile_set = ExtResource("1_smjwi")
 rendering_quadrant_size = 8
 format = 2

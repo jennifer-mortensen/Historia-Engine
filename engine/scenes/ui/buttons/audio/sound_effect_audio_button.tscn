@@ -2,11 +2,8 @@
 
 [ext_resource type="PackedScene" uid="uid://bb21uxriswd6n" path="res://engine/scenes/ui/buttons/audio/default_audio_slider.tscn" id="1_t45mc"]
 
-
-
-
-[node name="SoundEffectAudioButton" instance=ExtResource("1_t45mc")]
+[node name="SoundEffectAudioButton" unique_id=1032286883 instance=ExtResource("1_t45mc")]
 bus_name = "Sound Effects"
 
-[node name="VolumeLabel" parent="ButtonContainer/SliderContainer" index="0"]
+[node name="VolumeLabel" parent="ButtonContainer/SliderContainer" parent_id_path=PackedInt32Array(1678274994) index="0" unique_id=1379236671]
 text = "Sound Effects"

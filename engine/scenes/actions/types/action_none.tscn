@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://b0o62y1aermyt" path="res://engine/scenes/actions/action.gd" id="1_rwvnl"]
 [ext_resource type="Script" uid="uid://jsg2kbekw6yn" path="res://engine/scenes/actions/types/action_none.gd" id="2_b70rj"]
 
-
-[node name="Action, None" type="Node"]
+[node name="Action, None" type="Node" unique_id=1694082886]
 script = ExtResource("1_rwvnl")
 action_script = ExtResource("2_b70rj")

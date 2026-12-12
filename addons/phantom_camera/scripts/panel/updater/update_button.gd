@@ -69,11 +69,7 @@ func _request_request_completed(result: int, response_code: int, headers: Packed
 	)
 
 	if versions.size() > 0:
-		# Safeguard forks from being updated itself
-		if FileAccess.file_exists("res://dev_scenes/3d/dev_scene_3d.tscn") or \
-			not ProjectSettings.get_setting(UPDATER_CONSTANTS.setting_updater_enabled):
-
-			if not ProjectSettings.get_setting(UPDATER_CONSTANTS.setting_updater_notify_release): return
+		if ProjectSettings.get_setting(UPDATER_CONSTANTS.setting_updater_mode) == 1: ## For console output mode
 
 			print_rich("
 [color=#3AB99A]   ********[/color]
@@ -102,9 +98,11 @@ func _request_request_completed(result: int, response_code: int, headers: Packed
 			current_version.split(".")
 		)
 		_set_scale()
-		editor_plugin.panel_button.add_theme_color_override("font_color", Color("#3AB99A"))
-		editor_plugin.panel_button.icon = load("res://addons/phantom_camera/icons/phantom_camera_updater_panel_icon.svg")
-		editor_plugin.panel_button.add_theme_color_override("icon_normal_color", Color("#3AB99A"))
+		
+		if Engine.get_version_info().minor < 6:
+			editor_plugin.panel_button.add_theme_color_override("font_color", Color("#3AB99A"))
+			editor_plugin.panel_button.icon = load("res://addons/phantom_camera/icons/phantom_camera_updater_panel_icon.svg")
+			editor_plugin.panel_button.add_theme_color_override("icon_normal_color", Color("#3AB99A"))
 		show()
 
 
@@ -174,6 +172,8 @@ func version_to_number(version: String) -> int:
 
 
 func check_for_update() -> void:
+	if ProjectSettings.get_setting(UPDATER_CONSTANTS.setting_updater_mode) == 0:  return
+
 	http_request.request(REMOTE_RELEASE_URL)
 
 #endregion

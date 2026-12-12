@@ -2,8 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cc5y6mi3gdivk" path="res://Dev/Debug/debug_controller.gd" id="1_3ovxs"]
 
-
-[node name="DebugController" type="Control"]
+[node name="DebugController" type="Control" unique_id=1598944245]
 process_mode = 3
 layout_mode = 3
 anchors_preset = 15
@@ -13,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_3ovxs")
 
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=106517626]
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 23.0

@@ -2,11 +2,8 @@
 
 [ext_resource type="PackedScene" uid="uid://bb21uxriswd6n" path="res://engine/scenes/ui/buttons/audio/default_audio_slider.tscn" id="1_kqjyv"]
 
-
-
-
-[node name="MusicAudioSlider" instance=ExtResource("1_kqjyv")]
+[node name="MusicAudioSlider" unique_id=1071534677 instance=ExtResource("1_kqjyv")]
 bus_name = "Music"
 
-[node name="VolumeLabel" parent="ButtonContainer/SliderContainer" index="0"]
+[node name="VolumeLabel" parent="ButtonContainer/SliderContainer" parent_id_path=PackedInt32Array(1678274994) index="0" unique_id=1379236671]
 text = "Music"

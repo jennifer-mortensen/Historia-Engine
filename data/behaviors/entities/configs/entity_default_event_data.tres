@@ -4,7 +4,6 @@
 [ext_resource type="Script" uid="uid://de47rd6l28h80" path="res://engine/resources/data_containers/entity_event_data.gd" id="2_11lwk"]
 [ext_resource type="Script" uid="uid://xdx67uyi410v" path="res://data/behaviors/entities/events/entity_default_on_action_failed.gd" id="2_qepos"]
 
-
 [resource]
 resource_local_to_scene = true
 script = ExtResource("2_11lwk")

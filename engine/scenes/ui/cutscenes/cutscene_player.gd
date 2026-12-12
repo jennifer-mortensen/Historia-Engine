@@ -179,7 +179,7 @@ func _start_arrow_bob() -> Tween:
 	return bob_tween
 
 ## Returns true if no further page can follow the given line, by looking ahead
-## in the dialogue file without running anything. Jumps, titles and "do" lines
+## in the dialogue file without running anything. Jumps, cues and "do" lines
 ## are skipped over. Anything uncertain (such as a condition) counts as "not last",
 ## so at worst the prompt says "continue" on the final page.
 func _is_last_page(dialogue: DialogueResource, line: DialogueLine) -> bool:
@@ -192,7 +192,7 @@ func _is_last_page(dialogue: DialogueResource, line: DialogueLine) -> bool:
 
 	# The limit stops a looping dialogue file from looping here forever.
 	var end_ids: Array[String] = [String(DMConstants.ID_END), String(DMConstants.ID_END_CONVERSATION), ""]
-	var skipped_types: Array[String] = [String(DMConstants.TYPE_GOTO), String(DMConstants.TYPE_TITLE), String(DMConstants.TYPE_MUTATION)]
+	var skipped_types: Array[String] = [String(DMConstants.TYPE_GOTO), String(DMConstants.TYPE_CUE), String(DMConstants.TYPE_MUTATION)]
 	for _step in 100:
 		if next_id in end_ids:
 			return true

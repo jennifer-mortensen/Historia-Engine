@@ -1,7 +1,7 @@
 [remap]
 
 importer="dialogue_manager"
-importer_version=15
+importer_version=18
 type="Resource"
 uid="uid://bkrg8iswcua5f"
 path="res://.godot/imported/sample_cutscene.dialogue-2fcda3f15e67ceb5799d64fb13bf448c.tres"

@@ -2,6 +2,5 @@
 
 [ext_resource type="Script" uid="uid://dr041dxf2y7w4" path="res://engine/components/action_queue.gd" id="1_md2bf"]
 
-
-[node name="Action" type="Node"]
+[node name="Action" type="Node" unique_id=237593406]
 script = ExtResource("1_md2bf")

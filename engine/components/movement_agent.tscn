@@ -2,11 +2,10 @@
 
 [ext_resource type="Script" uid="uid://u38pj56nlsht" path="res://engine/components/movement_agent.gd" id="1_vn10p"]
 
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_j2ys5"]
 size = Vector2(8, 8)
 
-[node name="MovementAgent" type="ShapeCast2D"]
+[node name="MovementAgent" type="ShapeCast2D" unique_id=2040354470]
 shape = SubResource("RectangleShape2D_j2ys5")
 target_position = Vector2(0, 0)
 script = ExtResource("1_vn10p")

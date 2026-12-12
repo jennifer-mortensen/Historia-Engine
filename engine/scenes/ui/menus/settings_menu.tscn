@@ -7,9 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://bhpsojki727j8" path="res://engine/scenes/ui/buttons/audio/music_audio_slider.tscn" id="5_sl46a"]
 [ext_resource type="PackedScene" uid="uid://wcm37025r7cj" path="res://engine/scenes/ui/buttons/audio/sound_effect_audio_button.tscn" id="6_hngdd"]
 
-
-
-[node name="SettingsMenu" type="Control"]
+[node name="SettingsMenu" type="Control" unique_id=839440236]
 process_mode = 3
 layout_mode = 3
 anchors_preset = 15
@@ -19,7 +17,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_rmmnf")
 
-[node name="SettingButtons" type="MarginContainer" parent="."]
+[node name="SettingButtons" type="MarginContainer" parent="." unique_id=1024937032]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -29,24 +27,24 @@ offset_right = 68.0
 offset_bottom = 36.0
 grow_horizontal = 2
 
-[node name="GroupButtonContainer" type="HBoxContainer" parent="SettingButtons"]
+[node name="GroupButtonContainer" type="HBoxContainer" parent="SettingButtons" unique_id=944215594]
 layout_mode = 2
 
-[node name="VideoButton" type="Button" parent="SettingButtons/GroupButtonContainer"]
+[node name="VideoButton" type="Button" parent="SettingButtons/GroupButtonContainer" unique_id=226852347]
 layout_mode = 2
 text = "Video
 "
 
-[node name="AudioButton" type="Button" parent="SettingButtons/GroupButtonContainer"]
+[node name="AudioButton" type="Button" parent="SettingButtons/GroupButtonContainer" unique_id=1272783979]
 layout_mode = 2
 text = "Audio"
 
-[node name="SettingGroups" type="Control" parent="."]
+[node name="SettingGroups" type="Control" parent="." unique_id=1336117814]
 anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
 
-[node name="VideoSettings" type="Control" parent="SettingGroups"]
+[node name="VideoSettings" type="Control" parent="SettingGroups" unique_id=1947484219]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -59,21 +57,21 @@ offset_bottom = 20.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="SettingGroups/VideoSettings"]
+[node name="MarginContainer" type="MarginContainer" parent="SettingGroups/VideoSettings" unique_id=17818107]
 layout_mode = 1
 offset_bottom = 96.0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="SettingGroups/VideoSettings/MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="SettingGroups/VideoSettings/MarginContainer" unique_id=1853373288]
 layout_mode = 2
 theme_override_constants/separation = 96
 
-[node name="WindowModeButton" parent="SettingGroups/VideoSettings/MarginContainer/VBoxContainer" instance=ExtResource("1_ehi0n")]
+[node name="WindowModeButton" parent="SettingGroups/VideoSettings/MarginContainer/VBoxContainer" unique_id=1115246477 instance=ExtResource("1_ehi0n")]
 layout_mode = 2
 
-[node name="ResolutionModeButton" parent="SettingGroups/VideoSettings/MarginContainer/VBoxContainer" instance=ExtResource("2_oox4g")]
+[node name="ResolutionModeButton" parent="SettingGroups/VideoSettings/MarginContainer/VBoxContainer" unique_id=690860038 instance=ExtResource("2_oox4g")]
 layout_mode = 2
 
-[node name="AudioSettings" type="Control" parent="SettingGroups"]
+[node name="AudioSettings" type="Control" parent="SettingGroups" unique_id=1932226021]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -85,33 +83,33 @@ offset_bottom = 20.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="SettingGroups/AudioSettings"]
+[node name="MarginContainer" type="MarginContainer" parent="SettingGroups/AudioSettings" unique_id=462140979]
 layout_mode = 1
 offset_right = 179.0
 offset_bottom = 96.0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="SettingGroups/AudioSettings/MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="SettingGroups/AudioSettings/MarginContainer" unique_id=272887268]
 layout_mode = 2
 
-[node name="VolumeLabel" type="Label" parent="SettingGroups/AudioSettings/MarginContainer/VBoxContainer"]
+[node name="VolumeLabel" type="Label" parent="SettingGroups/AudioSettings/MarginContainer/VBoxContainer" unique_id=1362940870]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Volume"
 
-[node name="Volume" type="VBoxContainer" parent="SettingGroups/AudioSettings/MarginContainer/VBoxContainer"]
+[node name="Volume" type="VBoxContainer" parent="SettingGroups/AudioSettings/MarginContainer/VBoxContainer" unique_id=790455258]
 layout_mode = 2
 theme_override_constants/separation = 96
 
-[node name="MasterAudioSlider" parent="SettingGroups/AudioSettings/MarginContainer/VBoxContainer/Volume" instance=ExtResource("4_8t1yj")]
+[node name="MasterAudioSlider" parent="SettingGroups/AudioSettings/MarginContainer/VBoxContainer/Volume" unique_id=283797609 instance=ExtResource("4_8t1yj")]
 layout_mode = 2
 
-[node name="MusicAudioSlider" parent="SettingGroups/AudioSettings/MarginContainer/VBoxContainer/Volume" instance=ExtResource("5_sl46a")]
+[node name="MusicAudioSlider" parent="SettingGroups/AudioSettings/MarginContainer/VBoxContainer/Volume" unique_id=1183347926 instance=ExtResource("5_sl46a")]
 layout_mode = 2
 
-[node name="SoundEffectAudioButton" parent="SettingGroups/AudioSettings/MarginContainer/VBoxContainer/Volume" instance=ExtResource("6_hngdd")]
+[node name="SoundEffectAudioButton" parent="SettingGroups/AudioSettings/MarginContainer/VBoxContainer/Volume" unique_id=1772904394 instance=ExtResource("6_hngdd")]
 layout_mode = 2
 
-[node name="Return" type="MarginContainer" parent="."]
+[node name="Return" type="MarginContainer" parent="." unique_id=1204596221]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -124,7 +122,7 @@ offset_right = 38.0
 grow_horizontal = 2
 grow_vertical = 0
 
-[node name="ReturnButton" type="Button" parent="Return"]
+[node name="ReturnButton" type="Button" parent="Return" unique_id=1775915320]
 layout_mode = 2
 text = "Return"
 
