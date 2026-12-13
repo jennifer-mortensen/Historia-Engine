@@ -41,11 +41,12 @@ editor/wrap_long_lines=true
 
 [display]
 
-window/size/viewport_width=1280
-window/size/viewport_height=720
-window/size/resizable=false
-window/stretch/mode="canvas_items"
-window/stretch/aspect="ignore"
+window/size/viewport_width=384
+window/size/viewport_height=216
+window/size/window_width_override=1536
+window/size/window_height_override=864
+window/stretch/mode="viewport"
+window/stretch/scale_mode="integer"
 
 [dotnet]
 

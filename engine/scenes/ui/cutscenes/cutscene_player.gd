@@ -41,7 +41,7 @@ const PAUSE_TAG: String = "[pause="
 ## advance button is held.
 const FAST_FORWARD_SPEED: float = 8.0
 ## Space between the bottom of the page's text and the top of the continue arrow.
-const ARROW_GAP_PIXELS: float = 8.0
+const ARROW_GAP_PIXELS: float = 2.0
 #endregion
 
 #region Member Variables
@@ -257,13 +257,19 @@ func show_section(text: String, force_scroll: bool = false) -> void:
 
 	var window_height: float = text_window.size.y
 	var text_height: float = text_label.size.y
-	var centered_y: float = (window_height - text_height) / 2.0
+	# Where a page that fits rests, by the style's vertical alignment.
+	var rest_y: float = (window_height - text_height) / 2.0
+	match style.vertical_alignment:
+		VERTICAL_ALIGNMENT_TOP:
+			rest_y = 0.0
+		VERTICAL_ALIGNMENT_BOTTOM:
+			rest_y = window_height - text_height
 
 	if force_scroll or text_height > window_height:
-		# Stop centered if the page fits, or with its last line at the bottom if not.
-		await _scroll_section(minf(centered_y, window_height - text_height))
+		# Stop at the resting place if the page fits, or with its last line at the bottom if not.
+		await _scroll_section(minf(rest_y, window_height - text_height))
 	else:
-		text_label.position.y = centered_y
+		text_label.position.y = rest_y
 		await _reveal_beats(beats)
 
 ## Reveals a page's beats in order: wait, fade in, wait, fade in...
@@ -329,8 +335,10 @@ func _split_into_beats(text: String) -> Array:
 
 		var character: String = text[i]
 
-		# Line break: the new line is a new beat.
-		if character == "\n" and current != "":
+		# Line break: the new line is a new beat. Blank lines are free: a break
+		# right after another break joins the next line's beat, adding space but
+		# no time.
+		if character == "\n" and not current.strip_edges().is_empty():
 			beats.append([current, delay])
 			delay = style.beat_delay_seconds + current.strip_edges().length() * style.reading_seconds_per_character
 			current = ""
@@ -338,10 +346,8 @@ func _split_into_beats(text: String) -> Array:
 		current += character
 		i += 1
 
-		# Automatic pause after characters like an em dash, unless the line ends
-		# here or a manual pause follows.
-		var is_line_end: bool = i >= text.length() or text[i] == "\n"
-		if style.pause_characters.contains(character) and not is_line_end and _read_pause_tag(text, i) < 0.0:
+		# Automatic pause after characters like an em dash.
+		if style.pause_characters.contains(character) and _earns_auto_pause(text, i - 1):
 			beats.append([current, delay])
 			current = ""
 			delay = style.pause_character_seconds
@@ -349,6 +355,26 @@ func _split_into_beats(text: String) -> Array:
 	if current != "":
 		beats.append([current, delay])
 	return beats
+
+## Returns true if the pause character at the given position gets an automatic
+## pause after it. It doesn't if:
+## - the line ends right after it, or a manual [pause=N] follows;
+## - the same character follows, as in "——": the run pauses once, after its last one;
+## - it echoes the same character earlier, with only whitespace or line breaks
+##   between them, as in "watches…\n\n…cold": the earlier pause already covered it.
+func _earns_auto_pause(text: String, index: int) -> bool:
+	var character: String = text[index]
+	var next: int = index + 1
+	if next >= text.length() or text[next] == "\n" or _read_pause_tag(text, next) >= 0.0:
+		return false
+	if text[next] == character:
+		return false
+
+	var previous: int = index - 1
+	while previous >= 0 and text[previous].strip_edges().is_empty():
+		previous -= 1
+	var is_echo: bool = previous >= 0 and previous < index - 1 and text[previous] == character
+	return not is_echo
 
 ## If a [pause=N] tag starts at the given position, returns N. Otherwise returns -1.
 func _read_pause_tag(text: String, position: int) -> float:

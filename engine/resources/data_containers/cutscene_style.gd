@@ -22,7 +22,7 @@ enum ContinueIndicator {
 @export_group("Text")
 ## Leave empty to use the project theme's default font.
 @export var font: Font
-@export var font_size: int = 16
+@export var font_size: int = 19
 @export var font_color: Color = Color.WHITE
 ## How lines of text are aligned within the text window.
 @export var text_alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -30,16 +30,20 @@ enum ContinueIndicator {
 ## the alignment above. With left alignment, lines share a left edge but the
 ## page as a whole sits in the middle.
 @export var center_text_block: bool = true
+## Where a page that fits sits in the text window, top to bottom. Top starts
+## every page at the same height, so short and long pages line up; the text
+## window's top margin is the padding above it.
+@export var vertical_alignment: VerticalAlignment = VERTICAL_ALIGNMENT_TOP
 
 @export_group("Text Window")
 ## Distance in pixels from the left edge of the screen to the text window.
-@export var window_margin_left: int = 160
+@export var window_margin_left: int = 48
 ## Distance in pixels from the top edge of the screen to the text window.
-@export var window_margin_top: int = 180
+@export var window_margin_top: int = 24
 ## Distance in pixels from the right edge of the screen to the text window.
-@export var window_margin_right: int = 160
+@export var window_margin_right: int = 48
 ## Distance in pixels from the bottom edge of the screen to the text window.
-@export var window_margin_bottom: int = 180
+@export var window_margin_bottom: int = 24
 
 @export_group("Timing")
 ## How long the whole cutscene takes to fade in from nothing.
@@ -49,7 +53,7 @@ enum ContinueIndicator {
 @export var opening_delay_seconds: float = 0.5
 @export var fade_out_seconds: float = 0.5
 ## How fast scrolling text moves, in pixels per second.
-@export var scroll_speed: float = 24.0
+@export var scroll_speed: float = 7.2
 ## Delay before each new beat (each new line of a page) starts fading in.
 @export var beat_delay_seconds: float = 0.6
 ## How long each beat takes to fade in.
@@ -61,9 +65,9 @@ enum ContinueIndicator {
 ## What is shown below the text window once a page has fully appeared.
 @export var continue_indicator: ContinueIndicator = ContinueIndicator.Arrow
 ## Size of the arrow, as a multiple of its base size of 20 x 10 pixels.
-@export var continue_arrow_scale: float = 1.5
+@export var continue_arrow_scale: float = 0.5
 ## How far the arrow bobs up and down, in pixels.
-@export var continue_arrow_bob_pixels: float = 6.0
+@export var continue_arrow_bob_pixels: float = 2.0
 ## Text indicator only. {key} is replaced with the name of the key that continues.
 ## Leave empty to show no prompt.
 @export var continue_prompt_text: String = "[Press {key} to continue]"

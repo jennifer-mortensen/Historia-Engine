@@ -10,18 +10,17 @@ grow_vertical = 2
 
 [node name="ButtonContainer" type="HBoxContainer" parent="." unique_id=680976992]
 layout_mode = 1
-offset_right = 680.0
-offset_bottom = 64.0
-theme_override_constants/separation = 160
+offset_right = 204.0
+offset_bottom = 19.0
+theme_override_constants/separation = 48
 
 [node name="Label" type="Label" parent="ButtonContainer" unique_id=1018153516]
-custom_minimum_size = Vector2(264, 0)
+custom_minimum_size = Vector2(79, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
 text = "BASE_LABEL"
 vertical_alignment = 1
 
 [node name="OptionButton" type="OptionButton" parent="ButtonContainer" unique_id=1637316988]
-custom_minimum_size = Vector2(256, 64)
+custom_minimum_size = Vector2(77, 19)
 layout_mode = 2
 alignment = 1
