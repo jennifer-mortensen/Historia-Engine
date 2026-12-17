@@ -1,7 +1,7 @@
 extends CampaignScript
 ## <Description of purpose and/or behavior.>
 
-#region Custom Functions
+#region Public Functions
 ## <Description of purpose and/or behavior.>
 static func main(object_self: Node):
 	# Implement behaviors here.

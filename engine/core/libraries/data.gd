@@ -1,8 +1,9 @@
+@abstract
 class_name Data
-extends Node
+extends Object
 ## Provides standardized methods for interacting with object data.
 
-#region Constant Definitions
+#region Constants
 ## Member variable names of resources for objects that interact with the data library.
 const RESOURCE_APPEARANCE: String = "appearance_data"
 const RESOURCE_ENTITY_EVENTS: String = "entity_event_data"
@@ -41,7 +42,7 @@ const MEMBER_ANIMATION_PLAYER = "animation_player"
 const MEMBER_MOVEMENT_AGENT = "movement_agent"
 #endregion
 
-#region Custom Functions
+#region Public Functions
 ## Wrapper for get(). Uses a fallback value if null would be returned.
 static func get_data(object: Node, member_type: String, fallback_value: Variant = null) -> Variant:
 	var value: Variant = object.get(member_type)

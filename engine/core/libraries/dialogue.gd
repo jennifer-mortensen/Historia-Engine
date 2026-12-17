@@ -1,5 +1,6 @@
+@abstract
 class_name Dialogue
-extends Node
+extends Object
 ## Defines dialogue constants and behavior.
 
 #region Config Parameters
@@ -8,14 +9,14 @@ extends Node
 const RESTORE_FACING_DELAY_SECONDS: float = 1.0
 #endregion
 
-#region Constant Definitions
-const DIALOGUE_BALLOON_DEFAULT: PackedScene = preload("uid://73jm5qjy52vq") #example_balloon.tscn
+#region Constants
+const DIALOGUE_BALLOON_DEFAULT: PackedScene = preload("res://engine/scenes/ui/dialogue/dialogue_balloon.tscn")
 const DIALOGUE_START_TAG: String = "start"
 
 enum BalloonType { Undefined, Default }
 #endregion
 
-#region Custom Functions
+#region Public Functions
 ## Returns a reference to the dialogue scene correlated with the given
 ## balloon type.
 static func get_dialogue_scene(balloon_type: BalloonType) -> PackedScene:

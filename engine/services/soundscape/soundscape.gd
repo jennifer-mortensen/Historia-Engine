@@ -5,11 +5,11 @@ extends Node
 ## dialogue) on top, and each track plays whatever the top-most soundscape that
 ## changes it asks for.
 
-#region Constant Definitions
+#region Constants
 const DEFAULT_FADE_SECONDS: float = 1.75
 #endregion
 
-#region Member Variables
+#region Variables
 var _music: SoundscapeChannel
 var _ambience: SoundscapeChannel
 ## The bottom of the stack: the last area soundscapes that changed each track.
@@ -19,7 +19,7 @@ var _base_ambience: SoundscapeData = null
 var _stack: Array[SoundscapeData] = []
 #endregion
 
-#region Primary Functions
+#region Engine Callbacks
 func _ready() -> void:
 	# Cutscenes and the pause menu pause the game, and the sound must keep going.
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -31,7 +31,7 @@ func _ready() -> void:
 	add_child(_ambience)
 #endregion
 
-#region Custom Functions
+#region Public Functions
 ## Sets an area's sound, at the bottom of the stack. A null soundscape, or a
 ## track whose Change switch is off, leaves that track as the last area had it.
 func set_area(data: SoundscapeData, fade_seconds: float = DEFAULT_FADE_SECONDS) -> void:
@@ -58,7 +58,9 @@ func pop(data: SoundscapeData, fade_seconds: float = DEFAULT_FADE_SECONDS) -> vo
 		return
 	_stack.remove_at(index)
 	_refresh(fade_seconds)
+#endregion
 
+#region Private Functions
 ## Makes both channels play what the stack currently asks for.
 func _refresh(fade_seconds: float) -> void:
 	var music: SoundscapeData = _find_top(true)

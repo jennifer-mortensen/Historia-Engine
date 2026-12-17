@@ -4,7 +4,7 @@ class_name AppearanceData
 extends Resource
 ## Contains data about an object's appearance.
 
-#region Export Variables
+#region Exports
 ## The appearance of the object as a texture.
 @export var appearance: Texture2D = null:
 	set(value):
@@ -16,7 +16,7 @@ extends Resource
 		emit_changed()
 #endregion
 
-#region Primary Functions
+#region Engine Callbacks
 ## Standard constructor.
 func _init(p_appearance: Texture2D = null, p_ground_shadow: bool = true) -> void:
 	self.appearance = p_appearance

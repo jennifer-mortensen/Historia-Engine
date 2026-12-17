@@ -7,11 +7,11 @@ extends ShapeCast2D
 signal movement_complete
 #endregion
 
-#region Member Variables
+#region Variables
 var parent: Node2D
 #endregion
 
-#region Custom Functions
+#region Public Functions
 ## Returns TRUE if moving to the specified position would result in a
 ## collision.
 func check_collision(direction: Vector2) -> bool:

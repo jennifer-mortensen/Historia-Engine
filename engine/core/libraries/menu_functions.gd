@@ -1,9 +1,9 @@
+@abstract
 class_name MenuFunctions
-extends Node
+extends Object
 ## Contains functions related to menus
 
-#region Custom Functions
-#region Pause Menu
+#region Public Functions
 ## General menu control
 static func open_menu(scene: Node2D, menu: Control, open: bool) -> void:
 	if open:
@@ -12,9 +12,7 @@ static func open_menu(scene: Node2D, menu: Control, open: bool) -> void:
 	else:
 		menu.hide()
 		scene.get_tree().paused = false
-#endregion
 
-#region Settings Menu
 ## Go from main / pause menu to settings menu
 static func open_settings_menu(parent_menu: Control, settings_menu: Control) -> void:
 	# Hide all elements of the menu
@@ -54,5 +52,4 @@ static func settings_menu_swap(setting_groups: Control, setting_buttons: Control
 		if obj != button:
 			obj.disabled = false
 	button.disabled = true
-#endregion
 #endregion

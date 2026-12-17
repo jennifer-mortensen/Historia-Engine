@@ -2,29 +2,29 @@ class_name DynamicLight
 extends Node2D
 ## Base script for dynamic light sources
 
-#region Dependencies
-var game_time: GameTime
+#region Exports
+@export var min_intensity: float = 0.0
+@export var max_intensity: float = 1.0
+#endregion
 
+#region Variables
 var dawn_start_hour: int = TimeConstants.DAWN_START_HOUR
 var dusk_start_hour: int = TimeConstants.DUSK_START_HOUR
+#endregion
 
+#region Dependencies
 ## CHILDREN NODES
 @onready var shadow_light: PointLight2D = $ShadowLight
 @onready var sprite_light: PointLight2D = $SpriteLight
 #endregion
 
-#region Export Variables
-@export var min_intensity: float = 0.0
-@export var max_intensity: float = 1.0
-#endregion
-
-#region Primary Functions
+#region Engine Callbacks
 func _ready() -> void:
 	light_intensity(min_intensity) # Set light intensity to min when light is loaded into the scene
 	GameTime.time_tick.connect(turn_on_light)
 #endregion
 
-#region Custom Functions
+#region Public Functions
 ## Adjust the energy of both the sprite light and shadow light at the same time
 func light_intensity(intensity: float) -> void:
 	sprite_light.energy = intensity

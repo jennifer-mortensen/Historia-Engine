@@ -1,8 +1,9 @@
+@abstract
 class_name TimeConstants
-extends Node
+extends Object
 ## Constants related to time
 
-#region Constant Definitions
+#region Constants
 const MINUTES_PER_DAY:int = 1440
 const MINUTES_PER_HOUR:int = 60
 const IN_GAME_TO_REAL_MINUTE_DURATION:float = (2 * PI) / MINUTES_PER_DAY

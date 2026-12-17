@@ -5,14 +5,7 @@ extends Node
 signal time_tick(day: int, hour: int, minute: int)
 #endregion
 
-#region Dependencies
-var minutes_per_hour: int = TimeConstants.MINUTES_PER_HOUR
-var minutes_per_day: int = TimeConstants.MINUTES_PER_DAY
-
-var in_game_to_real_minute_duration: float = TimeConstants.IN_GAME_TO_REAL_MINUTE_DURATION
-#endregion
-
-#region Export Variables
+#region Exports
 @export var in_game_speed: float = 10.0
 @export var initial_hour: int = 24:
 	set(h):
@@ -20,13 +13,18 @@ var in_game_to_real_minute_duration: float = TimeConstants.IN_GAME_TO_REAL_MINUT
 		time = in_game_to_real_minute_duration * initial_hour * minutes_per_hour
 #endregion
 
-#region Member Variables
+#region Variables
 var game_time_active: int = 1
 var time: float = 0.0
 var last_message_sent: int = -1
+
+var minutes_per_hour: int = TimeConstants.MINUTES_PER_HOUR
+var minutes_per_day: int = TimeConstants.MINUTES_PER_DAY
+
+var in_game_to_real_minute_duration: float = TimeConstants.IN_GAME_TO_REAL_MINUTE_DURATION
 #endregion
 
-#region Primary Functions
+#region Engine Callbacks
 func _ready() -> void:
 	time = in_game_to_real_minute_duration * initial_hour * minutes_per_hour
 
@@ -36,14 +34,16 @@ func _process(delta: float) -> void:
 	_calculate_time()
 #endregion
 
-#region Custom Functions
+#region Public Functions
 ## Function to freeze time
 func freeze_time(freeze: bool) -> void:
 	if freeze:
 		game_time_active = 0
 	else:
 		game_time_active = 1
+#endregion
 
+#region Private Functions
 ## Function to calculate the current in game time in days, hours, minutes
 func _calculate_time() -> void:
 

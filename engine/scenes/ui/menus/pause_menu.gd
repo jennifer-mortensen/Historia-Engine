@@ -3,8 +3,6 @@ extends Control
 ## Pause Menu
 
 #region Dependencies
-var menu_functions: MenuFunctions
-
 ## PARENT NODES
 @onready var game_scene: Node2D = $"../../../../../"
 
@@ -16,7 +14,7 @@ var menu_functions: MenuFunctions
 @onready var settings_menu: SettingsMenu = $SettingsMenu
 #endregion
 
-#region Primary Functions
+#region Signal Handlers
 ## PAUSE MENU RESUME BUTTON
 func _on_resume_button_pressed() -> void:
 	MenuFunctions.open_menu(game_scene, menu_container, false)

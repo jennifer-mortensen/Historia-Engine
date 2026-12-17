@@ -1,8 +1,9 @@
+@abstract
 class_name InputLabels
-extends Node
+extends Object
 ## Functions for showing input bindings to the player, such as "Press Enter".
 
-#region Custom Functions
+#region Public Functions
 ## Returns the display name of the first keyboard key bound to the action,
 ## such as "Enter". Returns the fallback if the action has no keyboard key.
 static func get_key_name(action: StringName, fallback: String = "confirm") -> String:

@@ -1,8 +1,9 @@
+@abstract
 class_name Math
-extends Node
+extends Object
 ## Contains math helper functions.
 
-#region Custom Functions
+#region Public Functions
 ## Converts an angle into a cardinal vector. (i.e. N, S, E, W).
 static func angle_to_vector_cardinal(angle: float) -> Vector2:
 	if angle >= 45 and angle < 135:

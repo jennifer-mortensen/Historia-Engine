@@ -2,18 +2,14 @@ class_name ActionQueue
 extends Node
 ## Defines an ActionQueue, which manages actions queued to an object.
 
-#region Member Variables
+#region Variables
 var actions: Array[Action] = []
 var parent: Node = null
 var queue_locked: bool = false
 var queue_frozen: bool = false
 #endregion
 
-#region Custom Functions
-## Deletes the action once it is finished.
-func _on_action_complete(action: Action) -> void:
-	actions.erase(action)
-
+#region Public Functions
 ## Adds the given action to the action queue.
 func add(action: Action, bypass_lock: bool = false) -> void:
 	if parent == null:
@@ -81,4 +77,10 @@ func process() -> void:
 	if parent == null or actions.is_empty() or queue_frozen or get_active_action() != null:
 		return
 	actions.front().execute()
+#endregion
+
+#region Signal Handlers
+## Deletes the action once it is finished.
+func _on_action_complete(action: Action) -> void:
+	actions.erase(action)
 #endregion

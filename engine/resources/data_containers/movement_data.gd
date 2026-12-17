@@ -3,7 +3,11 @@ extends Resource
 ## Contains data about how an object should face and move about within the
 ## world.
 
-#region Export Variables
+#region Constants
+enum Orientation { Up, Down, Left, Right }
+#endregion
+
+#region Exports
 ## The object's current orientation (i.e. N, S, E, W).
 @export var facing: MovementData.Orientation = MovementData.Orientation.Down:
 	set(value):
@@ -20,16 +24,12 @@ extends Resource
 @export var move_speed: Movement.MovementSpeed = Movement.MovementSpeed.Normal
 #endregion
 
-#region Constant Definitions
-enum Orientation { Up, Down, Left, Right }
-#endregion
-
-#region Member Variables
+#region Variables
 var current_move_direction: Vector2 = Vector2.ZERO
 var orientation: Vector2 = Vector2.ZERO
 #endregion
 
-#region Primary Functions
+#region Engine Callbacks
 ## Standard constructor.
 func _init(p_facing: MovementData.Orientation = MovementData.Orientation.Down, p_move_speed: Movement.MovementSpeed = Movement.MovementSpeed.Normal) -> void:
 	self.facing = p_facing

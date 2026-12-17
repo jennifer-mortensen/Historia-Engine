@@ -1,6 +1,10 @@
 class_name DebugController
 extends Control
 
+#region Variables
+var debug_info: Array = []
+#endregion
+
 #region Dependencies
 ## MAIN NODE
 @onready var debug_controller: Control = $"."
@@ -9,18 +13,13 @@ extends Control
 @onready var label: Label = $Label
 #endregion
 
-#region Member Variables
-var debug_info: Array = []
-#endregion
-
-#region Primary Functions
+#region Engine Callbacks
 func _ready() -> void:
 	label.text = print_debug_info()
 
-
 ## Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed("DEBUG"):
+	if Input.is_action_just_pressed(InputActions.DEBUG):
 		if label.visible == true:
 			label.hide()
 		else:
@@ -29,7 +28,7 @@ func _process(_delta: float) -> void:
 	label.text = print_debug_info()
 #endregion
 
-#region Custom Functions
+#region Public Functions
 ## Print debug information
 func print_debug_info() -> String:
 	var debug_string: String = " Current viewport size: %.0v\n Current window size: %.0v\n Scaling factor: %.2f\n Current fps: %s"

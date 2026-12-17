@@ -1,5 +1,6 @@
+@abstract
 class_name Movement
-extends Node
+extends Object
 ## Contains constant definitions and functions to facilitate movement within
 ## the game world.
 
@@ -14,22 +15,22 @@ const MOVEMENT_COLLISION_MULTIPLIER: float = 1.1
 const MOVEMENT_INCREMENTS_PER_TILE: int = 2
 #endregion
 
-#region Constant Definitions
+#region Constants
 ## Area tile size in pixels.
 const AREA_TILE_SIZE: int = 16
-const INPUT_DIRECTIONS: Dictionary = {"": Vector2.ZERO, "move_up": Vector2.UP, "move_down": Vector2.DOWN,
-	"move_left": Vector2.LEFT, "move_right": Vector2.RIGHT}
+const INPUT_DIRECTIONS: Dictionary = {&"": Vector2.ZERO, InputActions.UP: Vector2.UP,
+	InputActions.DOWN: Vector2.DOWN, InputActions.LEFT: Vector2.LEFT, InputActions.RIGHT: Vector2.RIGHT}
 
 enum MovementSpeed { Normal, None, PlayerCharacter }
 #endregion
 
-#region Custom Functions
+#region Public Functions
 ## Returns the object's current move direction as a vector.
 static func get_current_move_direction(object: Node2D) -> Vector2:
 	return Data.get_resource_data(object, Data.RESOURCE_MOVEMENT, Data.RESOURCE_MEMBER_CURRENT_MOVE_DIRECTION, Vector2.ZERO)
 
 ## Returns the direction associated with the given input action.
-static func get_movement_input_direction(action: String) -> Vector2:
+static func get_movement_input_direction(action: StringName) -> Vector2:
 	return INPUT_DIRECTIONS[action]
 
 ## Moves the object in the given direction.

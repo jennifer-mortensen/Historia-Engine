@@ -4,7 +4,7 @@ extends Node
 ## Two players take turns: the new track fades in on one while the old track
 ## fades out on the other.
 
-#region Member Variables
+#region Variables
 var _players: Array[AudioStreamPlayer] = []
 ## Which of the two players holds the current track.
 var _active: int = 0
@@ -12,7 +12,7 @@ var _active: int = 0
 var _fades: Array[Tween] = [null, null]
 #endregion
 
-#region Primary Functions
+#region Engine Callbacks
 ## Creates the channel's two players, both routed to the given audio bus.
 func _init(bus_name: StringName) -> void:
 	for i in 2:
@@ -22,7 +22,7 @@ func _init(bus_name: StringName) -> void:
 		_players.append(player)
 #endregion
 
-#region Custom Functions
+#region Public Functions
 ## Crossfades to a track at the given volume. A null track fades to silence.
 ## Asking for the track that's already playing only adjusts its volume, so it
 ## carries on without restarting.
@@ -44,7 +44,9 @@ func play(stream: AudioStream, volume_db: float, fade_seconds: float) -> void:
 		_players[_active].volume_linear = 0.0
 		_players[_active].play()
 	_fade(_active, volume, fade_seconds)
+#endregion
 
+#region Private Functions
 func _is_playing(index: int, stream: AudioStream) -> bool:
 	return _players[index].playing and _players[index].stream == stream
 

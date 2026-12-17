@@ -1,9 +1,10 @@
+@abstract
 class_name GameAnimation
-extends Node
+extends Object
 ## Contains constants and functions for updating and reading objects'
 ## animations within the game world.
 
-#region Constant Definitions
+#region Constants
 const ANIMATION_NONE: int = 0
 
 const ANIMATION_LOOPING_IDLE_DOWN: int = 1
@@ -27,7 +28,7 @@ const ANIMATIONS: Dictionary = {
 	}
 #endregion
 
-#region Custom Functions
+#region Public Functions
 ## Returns the object's current animation, as a constant value. Returns
 ## ANIMATION_NONE on error.
 static func get_animation(object: Node2D) -> int:

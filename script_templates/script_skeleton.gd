@@ -3,26 +3,29 @@
 #region Signals
 #endregion
 
-#region Dependencies
-#endregion
-
-#region Export Variables
-#endregion
-
 #region Config Parameters
 #endregion
 
-#region Constant Definitions
+#region Constants
 #endregion
 
-#region Member Variables
+#region Exports
 #endregion
 
-#region Primary Functions
+#region Variables
 #endregion
 
-#region Custom Functions
+#region Dependencies
 #endregion
 
-#region Accessors/Mutators
+#region Engine Callbacks
+#endregion
+
+#region Public Functions
+#endregion
+
+#region Private Functions
+#endregion
+
+#region Signal Handlers
 #endregion

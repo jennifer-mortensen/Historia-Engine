@@ -1,12 +1,12 @@
 extends Node
 ## Saving and loading. Placeholder: saving does nothing yet (see bug B9).
 
-#region Member Variables
+#region Variables
 ## Placeholder player name, shown in the test dialogue.
 var playername: String = "Player"
 #endregion
 
-#region Custom Functions
+#region Public Functions
 ## Returns the player's name.
 func get_playername() -> String:
 	return playername

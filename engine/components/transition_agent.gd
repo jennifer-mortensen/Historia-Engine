@@ -4,13 +4,13 @@ class_name TransitionAgent
 extends Area2D
 ## Defines a TransitionAgent Node.
 
-#region Member Variables
+#region Variables
 ## The area this leads to. A path, not a loaded scene, so two areas can lead to
 ## each other: the target is only loaded when someone walks through.
 @export_file("*.tscn") var target_area: String
 #endregion
 
-#region Custom Functions
+#region Private Functions
 ## Swaps the current area for the target area. Godot frees the old area.
 ## Deferred to the end of the frame, because this runs during the physics update.
 func _transition_scene() -> void:
@@ -20,7 +20,7 @@ func _transition_scene() -> void:
 	get_tree().call_deferred("change_scene_to_file", target_area)
 #endregion
 
-#region Signal Functions
+#region Signal Handlers
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("Player"):
 		_transition_scene()

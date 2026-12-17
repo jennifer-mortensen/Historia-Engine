@@ -1,15 +1,15 @@
 class_name InputBuffer
-extends Node
+extends RefCounted
 ## Input buffer class, which tracks current input but returns the most
 ## recent.
 
-#region Member Variables
-var buffer: Array[String] = []
+#region Variables
+var buffer: Array[StringName] = []
 #endregion
 
-#region Custom Functions
+#region Public Functions
 ## Adds the given action to the input buffer.
-func add(action: String) -> void:
+func add(action: StringName) -> void:
 	if not buffer.has(action):
 		buffer.append(action)
 
@@ -18,18 +18,18 @@ func clear() -> void:
 	buffer.clear()
 
 ## Returns the most recent action input into the buffer.
-func get_input_action() -> String:
+func get_input_action() -> StringName:
 	if buffer.size() > 0:
 		return buffer.back()
-	return ""
+	return &""
 
 ## Removes the given action from the input buffer.
-func remove(action: String) -> void:
+func remove(action: StringName) -> void:
 	buffer.erase(action)
 
 ## Updates the current input state of all actions included within the given
 ## array.
-func update(event: InputEvent, actions: Array[String]) -> void:
+func update(event: InputEvent, actions: Array[StringName]) -> void:
 	for a in actions:
 		if event.is_action_pressed(a):
 			add(a)

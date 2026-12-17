@@ -3,8 +3,6 @@ extends Control
 ## Main Menu
 
 #region Dependencies
-var menu_functions: MenuFunctions
-
 ## MAIN NODE
 @onready var menu_container: Control = $"."
 
@@ -13,12 +11,14 @@ var menu_functions: MenuFunctions
 @onready var settings_menu: SettingsMenu = $SettingsMenu
 #endregion
 
-#region Primary Functions
+#region Engine Callbacks
 ## Runs on initialization
 func _ready() -> void:
 	menu_container.get_tree().paused = false
 	RenderingServer.set_default_clear_color(Color.BLACK)
+#endregion
 
+#region Signal Handlers
 ## MAIN MENU PLAY BUTTON
 func _on_play_button_pressed() -> void:
 	get_tree().change_scene_to_file("uid://7yg4q1dcai5t")

@@ -11,12 +11,11 @@ signal execute_action
 @onready var collision_shape_2d: CollisionShape2D = $CollisionShape2D
 #endregion
 
-#region Custom Functions
+#region Public Functions
 ## Emits the action signal, triggering the parent object to take action.
 func action(actor: Node) -> void:
 	GameEvents.action_started(actor)
 	execute_action.emit()
-
 
 ## Checks for interactable colliders, and triggers an action with the actor
 ## if it exists. Will clear the actor's input buffer, if it exists, when

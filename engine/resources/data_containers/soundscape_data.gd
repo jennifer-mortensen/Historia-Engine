@@ -5,7 +5,7 @@ extends Resource
 ## what plays while it's active. Neither slot cares what the sound is: wind can
 ## be a scene's ambience, or its "music", if that's what you want.
 
-#region Export Variables
+#region Exports
 @export_group("Music")
 ## Off: leave whatever music is already playing alone.
 ## On: play the track below, or fade to silence if it's empty.

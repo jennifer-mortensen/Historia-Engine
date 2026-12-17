@@ -2,7 +2,7 @@ class_name CutsceneStyle
 extends Resource
 ## Visual parameters for a cutscene: background, text appearance, and timing.
 
-#region Constant Definitions
+#region Constants
 ## What is shown while a page waits for the player.
 enum ContinueIndicator {
 	## A written prompt, such as "[Press Enter to continue]".
@@ -12,7 +12,7 @@ enum ContinueIndicator {
 }
 #endregion
 
-#region Export Variables
+#region Exports
 @export_group("Background")
 ## Solid color drawn behind everything.
 @export var background_color: Color = Color.BLACK
@@ -22,7 +22,10 @@ enum ContinueIndicator {
 @export_group("Text")
 ## Leave empty to use the project theme's default font.
 @export var font: Font
-@export var font_size: int = 19
+## Leave at 0 to use the project theme's default font size. Pixel fonts only
+## look crisp at their native size (or exact multiples), so set this only
+## together with a font of its own.
+@export var font_size: int = 0
 @export var font_color: Color = Color.WHITE
 ## How lines of text are aligned within the text window.
 @export var text_alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_CENTER

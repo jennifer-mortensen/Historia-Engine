@@ -2,12 +2,7 @@ class_name WindowModeButton
 extends Control
 ## Window Mode Button
 
-#region Dependencies
-## CHILDREN NODES
-@onready var option_button: OptionButton = $ButtonContainer/OptionButton as OptionButton
-#endregion
-
-#region Constant Definitions
+#region Constants
 ## Array containing all the different window modes
 const WINDOW_MODE_ARRAY: Array[String] = [
 	"Windowed",
@@ -17,7 +12,12 @@ const WINDOW_MODE_ARRAY: Array[String] = [
 ]
 #endregion
 
-#region Primary Functions
+#region Dependencies
+## CHILDREN NODES
+@onready var option_button: OptionButton = $ButtonContainer/OptionButton as OptionButton
+#endregion
+
+#region Engine Callbacks
 ## Runs on initialization
 func _ready() -> void:
 	get_window().transient = true
@@ -45,7 +45,7 @@ func _ready() -> void:
 	option_button.item_selected.connect(on_window_mode_selected)
 #endregion
 
-#region Custom Functions
+#region Public Functions
 ## Add window modes from WINDOW_MODE_ARRAY to the OptionButton
 func add_window_mode_items() -> void:
 	for window_mode in WINDOW_MODE_ARRAY:

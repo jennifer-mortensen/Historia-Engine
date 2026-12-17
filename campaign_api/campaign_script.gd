@@ -3,7 +3,7 @@ extends Node
 ## Contains the bulk of functions necessary for interacting with game
 ## objects.
 
-#region Custom Functions
+#region Public Functions
 ## Returns an instance of the interact action.
 static func action_interact() -> Action:
 	return Action.create(Action.ActionType.Interact)

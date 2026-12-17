@@ -3,8 +3,6 @@ extends Control
 ## Settings Menu
 
 #region Dependencies
-var menu_functions: MenuFunctions
-
 ## PARENT NODES
 @onready var menu_button_container: MarginContainer = $"../MenuButtonContainer"
 
@@ -21,14 +19,16 @@ var menu_functions: MenuFunctions
 @onready var audio_settings: Control = $SettingGroups/AudioSettings
 #endregion
 
-#region Primary Functions
+#region Engine Callbacks
 ## Runs every delta
 func _process(_delta: float) -> void:
 	# Close Settings menu if its visible and esc has been pressed
-	if Input.is_action_just_pressed("ESC"):
+	if Input.is_action_just_pressed(InputActions.MENU):
 		if settings_menu.visible == true:
 			MenuFunctions.close_settings_menu(settings_menu, setting_groups, menu_button_container)
+#endregion
 
+#region Signal Handlers
 ## SETTINGS MENU VIDEO SETTINGS BUTTON
 func _on_video_button_pressed() -> void:
 	MenuFunctions.settings_menu_swap(setting_groups, setting_buttons, video_settings, video_button)

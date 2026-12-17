@@ -1,10 +1,17 @@
 [gd_resource type="Theme" format=3 uid="uid://b4bim1gekbx2h"]
 
 [ext_resource type="StyleBox" uid="uid://dhhela7rd6lmq" path="res://assets/textures/ui/panels/black9slice.tres" id="2_rbcmg"]
+[ext_resource type="FontFile" uid="uid://dsgtkf7t27i0l" path="res://assets/fonts/PixelOperatorMonoHB8.ttf" id="3_1s3gg"]
 [ext_resource type="StyleBox" uid="uid://dawigvjtcr8d7" path="res://assets/textures/ui/panels/white9slice.tres" id="3_5v48n"]
-[ext_resource type="FontFile" uid="uid://douh7h0icnpqt" path="res://assets/fonts/silver.ttf" id="4_rbcmg"]
+[ext_resource type="FontFile" uid="uid://cciwn2q1vf7y5" path="res://assets/fonts/alagard.ttf" id="3_rbcmg"]
+[ext_resource type="FontFile" uid="uid://gijt752igq5b" path="res://assets/fonts/m3x6.ttf" id="5_m3x6"]
+[ext_resource type="Texture2D" uid="uid://u3kfsx0w43on" path="res://assets/textures/ui/patterns/title_band.png" id="6_band"]
 
-[sub_resource type="Image" id="Image_1s3gg"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_carousel_bar"]
+bg_color = Color(0, 0.07058824, 0.6, 1)
+anti_aliasing = false
+
+[sub_resource type="Image" id="Image_fabfm"]
 data = {
 "data": PackedByteArray(255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 179, 179, 179, 153, 178, 178, 178, 166, 184, 184, 184, 18, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 184, 184, 184, 18, 178, 178, 178, 166, 178, 178, 178, 151, 255, 255, 255, 0, 255, 255, 255, 0, 178, 178, 178, 166, 178, 178, 178, 217, 178, 178, 178, 179, 184, 184, 184, 18, 255, 255, 255, 0, 255, 255, 255, 0, 175, 175, 175, 19, 178, 178, 178, 179, 178, 178, 178, 217, 178, 178, 178, 165, 255, 255, 255, 0, 255, 255, 255, 0, 184, 184, 184, 18, 177, 177, 177, 179, 178, 178, 178, 217, 179, 179, 179, 180, 175, 175, 175, 19, 175, 175, 175, 19, 179, 179, 179, 180, 178, 178, 178, 217, 177, 177, 177, 179, 180, 180, 180, 17, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 184, 184, 184, 18, 177, 177, 177, 179, 178, 178, 178, 217, 178, 178, 178, 181, 178, 178, 178, 181, 178, 178, 178, 217, 177, 177, 177, 179, 180, 180, 180, 17, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 184, 184, 184, 18, 177, 177, 177, 179, 178, 178, 178, 217, 178, 178, 178, 217, 177, 177, 177, 179, 180, 180, 180, 17, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 184, 184, 184, 18, 178, 178, 178, 165, 178, 178, 178, 165, 180, 180, 180, 17, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0, 255, 255, 255, 0),
 "format": "RGBA8",
@@ -14,11 +21,18 @@ data = {
 }
 
 [sub_resource type="ImageTexture" id="ImageTexture_pff60"]
-image = SubResource("Image_1s3gg")
+image = SubResource("Image_fabfm")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_title_band"]
+texture = ExtResource("6_band")
+texture_margin_top = 16.0
+texture_margin_bottom = 16.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
 
 [resource]
-default_font = ExtResource("4_rbcmg")
-default_font_size = 19
+default_font = ExtResource("3_1s3gg")
+default_font_size = 8
 Button/colors/font_color = Color(1, 1, 1, 1)
 Button/colors/font_disabled_color = Color(0.537255, 0.537255, 0.537255, 1)
 Button/colors/font_focus_color = Color(1, 1, 1, 1)
@@ -40,6 +54,21 @@ Button/styles/focus = ExtResource("2_rbcmg")
 Button/styles/hover = ExtResource("3_5v48n")
 Button/styles/normal = ExtResource("2_rbcmg")
 Button/styles/pressed = ExtResource("2_rbcmg")
+CarouselBox/base_type = &"Panel"
+CarouselBox/styles/panel = SubResource("StyleBoxFlat_carousel_bar")
+CarouselFrame/base_type = &"Panel"
+CarouselFrame/styles/panel = ExtResource("2_rbcmg")
+CopyrightLabel/base_type = &"Label"
+CopyrightLabel/colors/font_color = Color(0.40784314, 0.40784314, 0.40784314, 1)
+CopyrightLabel/font_sizes/font_size = 16
+CopyrightLabel/fonts/font = ExtResource("5_m3x6")
+Label/constants/line_spacing = 4
+MenuOptionLabel/base_type = &"Label"
+MenuOptionLabel/colors/font_color = Color(1, 1, 1, 1)
+MenuOptionLabelDisabled/base_type = &"Label"
+MenuOptionLabelDisabled/colors/font_color = Color(0.40784314, 0.40784314, 0.40784314, 1)
+MenuOptionLabelSelected/base_type = &"Label"
+MenuOptionLabelSelected/colors/font_color = Color(1, 1, 1, 1)
 OptionButton/colors/font_color = Color(1, 1, 1, 1)
 OptionButton/colors/font_disabled_color = Color(0.537255, 0.537255, 0.537255, 1)
 OptionButton/colors/font_focus_color = Color(1, 1, 1, 1)
@@ -64,3 +93,15 @@ OptionButton/styles/pressed_mirrored = ExtResource("2_rbcmg")
 PopupMenu/colors/font_color = Color(0.875, 0.875, 0.875, 1)
 PopupMenu/styles/hover = ExtResource("2_rbcmg")
 PopupMenu/styles/panel = ExtResource("2_rbcmg")
+RichTextLabel/constants/line_separation = 4
+SubtitleLabel/base_type = &"Label"
+SubtitleLabel/colors/font_outline_color = Color(0, 0, 0, 1)
+SubtitleLabel/constants/outline_size = 3
+TitleBand/base_type = &"Panel"
+TitleBand/styles/panel = SubResource("StyleBoxTexture_title_band")
+TitleLabel/base_type = &"Label"
+TitleLabel/colors/font_color = Color(0.92941177, 0.60784316, 0.1764706, 1)
+TitleLabel/colors/font_outline_color = Color(0, 0, 0, 1)
+TitleLabel/constants/outline_size = 5
+TitleLabel/font_sizes/font_size = 16
+TitleLabel/fonts/font = ExtResource("3_rbcmg")

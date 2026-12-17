@@ -4,6 +4,5 @@
 
 [resource]
 script = ExtResource("1_qm0s3")
-font_size = 19
 text_alignment = 0
 metadata/_custom_type_script = "uid://coyfysq1yv66y"

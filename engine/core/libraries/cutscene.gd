@@ -1,12 +1,13 @@
+@abstract
 class_name Cutscene
-extends Node
+extends Object
 ## Starts cutscenes over the current game.
 
-#region Constant Definitions
+#region Constants
 const PLAYER_SCENE: PackedScene = preload("res://engine/scenes/ui/cutscenes/cutscene_player.tscn")
 #endregion
 
-#region Custom Functions
+#region Public Functions
 ## Plays a cutscene from a dialogue file over the current game, pausing the world
 ## underneath. Await it to wait until the cutscene has ended. If no style is
 ## given, the cutscene player's default style is used. If a soundscape is given,

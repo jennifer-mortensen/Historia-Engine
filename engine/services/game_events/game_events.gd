@@ -1,30 +1,25 @@
 extends Node
 ## Singleton to handle functions occuring during game events
 
-#region Dependencies
-var dialogue_manager: DialogueManager
-var game_time: GameTime
-#endregion
-
-#region Constant Definitions
+#region Constants
 static var last_actor: Node
 static var last_pc_speaker: Node
 static var last_npc_speaker: Node
 #endregion
 
-#region Member Variables
+#region Variables
 ## The dialogue of the conversation currently in progress, if any.
 var _active_conversation: DialogueResource = null
 ## The soundscape the current conversation pushed, if any, to pop when it ends.
 var _conversation_soundscape: SoundscapeData = null
 #endregion
 
-#region Primary Functions
+#region Engine Callbacks
 func _ready() -> void:
 	DialogueManager.dialogue_ended.connect(dialogue_finished)
 #endregion
 
-#region Custom Functions
+#region Public Functions
 func action_started(actor: Node) -> void:
 	last_actor = actor
 

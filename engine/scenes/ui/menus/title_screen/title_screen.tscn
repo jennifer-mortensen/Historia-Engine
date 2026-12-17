@@ -1,0 +1,157 @@
+[gd_scene format=3 uid="uid://dd7xs213onn4"]
+
+[ext_resource type="Script" uid="uid://b8tt6lvfpyg8i" path="res://engine/scenes/ui/layout/safe_area.gd" id="1_tlw7c"]
+[ext_resource type="Script" uid="uid://bhjvyqbecvd1o" path="res://engine/scenes/ui/menus/title_screen/title_screen.gd" id="2_title"]
+[ext_resource type="Script" uid="uid://cwshreof38ad0" path="res://engine/scenes/ui/widgets/carousel_menu.gd" id="3_vw0x3"]
+[ext_resource type="AudioStream" uid="uid://c8exsxtx1kut8" path="res://assets/audio/music/title/birth_of_a_hero.ogg" id="3_we8ir"]
+[ext_resource type="Texture2D" uid="uid://ciqiigu5mijam" path="res://assets/textures/ui/icons/copyright_symbol.png" id="4_copy"]
+[ext_resource type="Texture2D" uid="uid://ca8t862se66q1" path="res://assets/textures/ui/patterns/title_band_cloth.png" id="5_cloth"]
+
+[node name="TitleScreen" type="Control" unique_id=962529521]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_title")
+
+[node name="Background" type="ColorRect" parent="." unique_id=495752000]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="BackgroundArt" type="TextureRect" parent="." unique_id=559648449]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="TitleBand" type="Panel" parent="." unique_id=156745709]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 16.0
+offset_bottom = 96.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"TitleBand"
+
+[node name="ClothLeft" type="TextureRect" parent="TitleBand" unique_id=1461643206]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = 16.0
+offset_right = -80.0
+offset_bottom = -16.0
+mouse_filter = 2
+texture = ExtResource("5_cloth")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="ClothRight" type="TextureRect" parent="TitleBand" unique_id=2066776704]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 80.0
+offset_top = 16.0
+offset_bottom = -16.0
+mouse_filter = 2
+texture = ExtResource("5_cloth")
+expand_mode = 1
+stretch_mode = 1
+flip_h = true
+
+[node name="SafeArea" type="Control" parent="." unique_id=2039721685]
+anchors_preset = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -144.0
+offset_top = -108.0
+offset_right = 144.0
+offset_bottom = 108.0
+mouse_filter = 2
+script = ExtResource("1_tlw7c")
+metadata/_custom_type_script = "uid://b8tt6lvfpyg8i"
+
+[node name="TitleBlock" type="VBoxContainer" parent="SafeArea" unique_id=241061029]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 42.0
+offset_bottom = 42.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="SafeArea/TitleBlock" unique_id=2027902804]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Historia"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="SafeArea/TitleBlock" unique_id=1609361890]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SubtitleLabel"
+text = "Wake of Darkness"
+horizontal_alignment = 1
+
+[node name="Carousel" type="Control" parent="SafeArea" unique_id=328488672]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(152, 56)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -66.0
+offset_bottom = -66.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_vw0x3")
+options = PackedStringArray("Continue", "Load Adventure", "New Adventure", "Delete Adventure", "Settings", "Credits", "Quit")
+visible_rows = 3
+
+[node name="Copyright" type="HBoxContainer" parent="SafeArea" unique_id=1360135593]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -8.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Symbol" type="TextureRect" parent="SafeArea/Copyright" unique_id=1190219257]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_copy")
+
+[node name="Text" type="Label" parent="SafeArea/Copyright" unique_id=1862154555]
+layout_mode = 2
+theme_type_variation = &"CopyrightLabel"
+text = "2026 Starcrossed"
+
+[node name="TitleTheme" type="AudioStreamPlayer" parent="." unique_id=693645847]
+stream = ExtResource("3_we8ir")
+autoplay = true

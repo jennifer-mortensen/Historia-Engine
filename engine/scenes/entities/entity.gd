@@ -5,15 +5,11 @@ extends CharacterBody2D
 ## Defines the Entity object, a mobile object within the game world (e.g.
 ## NPCs).
 
-#region Dependencies
-@onready var interactable: Interactable = $Interactable
-@onready var animation_player: AnimationPlayer = $Sprite2D/AnimationPlayer
-@onready var ground_shadow: TextureRect = $GroundShadow
-@onready var movement_agent: MovementAgent = $MovementAgent
-@onready var sprite_2d: Sprite2D = $Sprite2D
+#region Constants
+const CLASS_NAME: String = "Entity"
 #endregion
 
-#region Export Variables
+#region Exports
 @export var object_data: ObjectData
 @export var appearance_data: AppearanceData
 @export var movement_data: MovementData
@@ -22,21 +18,21 @@ extends CharacterBody2D
 @export var entity_event_data: EntityEventData
 #endregion
 
-#region Constant Definitions
-const CLASS_NAME: String = "Entity"
-#endregion
-
-#region Member Variables
+#region Variables
 ## The in-game name when this Entity last named itself. Used to tell automatic
 ## node names apart from names typed by hand.
 var _last_display_name: String = ""
 #endregion
 
-#region Primary Functions
-## Updates animations for the entity.
-func _physics_process(_delta: float) -> void:
-	update_animations()
+#region Dependencies
+@onready var interactable: Interactable = $Interactable
+@onready var animation_player: AnimationPlayer = $Sprite2D/AnimationPlayer
+@onready var ground_shadow: TextureRect = $GroundShadow
+@onready var movement_agent: MovementAgent = $MovementAgent
+@onready var sprite_2d: Sprite2D = $Sprite2D
+#endregion
 
+#region Engine Callbacks
 ## Initializes signals which allow the entity update information and
 ## synchronize updates with children.
 func _ready() -> void:
@@ -49,17 +45,13 @@ func _ready() -> void:
 	object_data.changed.connect(object_data_changed)
 	appearance_data.changed.connect(appearance_data_changed)
 	interactable.execute_action.connect(_on_interactable_execute_action)
+
+## Updates animations for the entity.
+func _physics_process(_delta: float) -> void:
+	update_animations()
 #endregion
 
-#region Custom Functions
-## Signaled event that occurs when someone attempts to interact with the
-## Entity. Calls the Entity's OnAction script.
-func _on_interactable_execute_action() -> void:
-	if interaction_data.get_interaction_flag(CampaignScript.get_side_of(self, CampaignScript.get_last_actor())):
-		Scripting.execute(self, entity_event_data.on_action)
-	else:
-		Scripting.execute(self, entity_event_data.on_action_failed)
-
+#region Public Functions
 ## Synchronizes appearance data with the entity's sprite. Will also set the
 ## Entity's children to editable if it is not already.
 func appearance_data_changed() -> void:
@@ -90,4 +82,14 @@ func update_animations() -> void:
 	if movement_data != null and movement_data.get("orientation") != null:
 		orientation = movement_data.orientation
 	animation_player.play("Idle" + Math.vector_to_string(orientation))
+#endregion
+
+#region Signal Handlers
+## Signaled event that occurs when someone attempts to interact with the
+## Entity. Calls the Entity's OnAction script.
+func _on_interactable_execute_action() -> void:
+	if interaction_data.get_interaction_flag(CampaignScript.get_side_of(self, CampaignScript.get_last_actor())):
+		Scripting.execute(self, entity_event_data.on_action)
+	else:
+		Scripting.execute(self, entity_event_data.on_action_failed)
 #endregion

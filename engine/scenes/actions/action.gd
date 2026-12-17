@@ -7,13 +7,7 @@ extends Node
 signal action_complete(action: Action)
 #endregion
 
-#region Export Variables
-@export var args: Array
-@export var action_script: Script
-@export var action_type: ActionType
-#endregion
-
-#region Constant Definitions
+#region Constants
 enum ActionType {
 	None,
 	MoveDown,
@@ -24,12 +18,18 @@ enum ActionType {
 	}
 #endregion
 
-#region Member Variables
+#region Exports
+@export var args: Array
+@export var action_script: Script
+@export var action_type: ActionType
+#endregion
+
+#region Variables
 var is_active: bool = false
 var parent: Variant = null
 #endregion
 
-#region Custom Functions
+#region Public Functions
 ## Instantiates and returns an action of the given type. Returns an action
 ## of type none on error.
 static func create(type: ActionType) -> Action:

@@ -2,11 +2,7 @@ class_name ResolutionModeButton
 extends Control
 ## Resolution Mode Button
 
-#region Dependencies
-@onready var option_button: OptionButton = $ButtonContainer/OptionButton as OptionButton
-#endregion
-
-#region Constant Definitions
+#region Constants
 ## Dictionary containing all the different resolutions
 const RESOLUTION_DICTIONARY: Dictionary = {
 	"1280 x 720": Vector2i(1280, 720),
@@ -18,7 +14,11 @@ const RESOLUTION_DICTIONARY: Dictionary = {
 }
 #endregion
 
-#region Primary Functions
+#region Dependencies
+@onready var option_button: OptionButton = $ButtonContainer/OptionButton as OptionButton
+#endregion
+
+#region Engine Callbacks
 ## Runs on initialization
 func _ready() -> void:
 	add_resolution_items()
@@ -31,7 +31,7 @@ func _ready() -> void:
 	option_button.item_selected.connect(on_resolution_selected)
 #endregion
 
-#region Custom Functions
+#region Public Functions
 ## Add resolutions from RESOLUTION_DICTIONARY to the OptionButton
 func add_resolution_items() -> void:
 	for resolution_size_text: String in RESOLUTION_DICTIONARY:
