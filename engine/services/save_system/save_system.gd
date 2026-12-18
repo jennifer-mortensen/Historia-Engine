@@ -10,6 +10,10 @@ var playername: String = "Player"
 ## Returns the player's name.
 func get_playername() -> String:
 	return playername
+	
+## True if there's at least one saved adventure. Always false until saving exists.
+func has_saves() -> bool:
+	return false	
 
 ## Saves the game. Not implemented yet.
 func save_game() -> void:

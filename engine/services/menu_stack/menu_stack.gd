@@ -8,6 +8,7 @@ extends Node
 ##   menu_navigate(direction: Vector2i)   up is (0, -1), down is (0, 1)
 ##   menu_confirm()                       A
 ##   menu_cancel()                        B
+##   menu_is_busy() -> bool              true to make a held direction wait
 ## While any menu is open, direction, A and B input is used up here, so the world
 ## doesn't also react. With no menu open, this reads nothing.
 
@@ -43,7 +44,7 @@ func _process(delta: float) -> void:
 	var menu: Node = top()
 	if menu == null:
 		return
-	var action: StringName = _repeater.update(delta, InputActions.DIRECTIONS)
+	var action: StringName = _repeater.update(delta, InputActions.DIRECTIONS, _is_busy(menu))
 	if action != &"" and menu.has_method(&"menu_navigate"):
 		menu.menu_navigate(DIRECTION_VECTORS[action])
 
@@ -109,6 +110,11 @@ func _focus_moved() -> void:
 func _call_if_present(menu: Node, method: StringName) -> void:
 	if menu.has_method(method):
 		menu.call(method)
+
+
+## True if the menu is still catching up with the last move.
+func _is_busy(menu: Node) -> bool:
+	return menu.has_method(&"menu_is_busy") and menu.menu_is_busy()
 
 
 func _is_menu_action(event: InputEvent) -> bool:

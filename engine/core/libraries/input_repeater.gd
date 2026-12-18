@@ -15,7 +15,8 @@ var _time_to_next: float = 0.0
 #region Public Functions
 ## Call once per frame with the actions to watch. Returns the action to move by
 ## this frame, or &"" for no move.
-func update(delta: float, actions: Array[StringName]) -> StringName:
+## While busy, a held direction waits; the next repeat comes one interval after.
+func update(delta: float, actions: Array[StringName], busy: bool = false) -> StringName:
 	var held: StringName = _find_held(actions)
 	if held != _held:
 		# Newly pressed (a move now), or released (no move).
@@ -25,6 +26,8 @@ func update(delta: float, actions: Array[StringName]) -> StringName:
 	if held == &"":
 		return &""
 	_time_to_next -= delta
+	if busy:
+		_time_to_next = maxf(_time_to_next, Settings.repeat_interval)
 	if _time_to_next > 0.0:
 		return &""
 	_time_to_next += Settings.repeat_interval
