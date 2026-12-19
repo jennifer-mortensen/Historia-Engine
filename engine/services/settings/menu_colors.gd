@@ -24,7 +24,7 @@ const DISABLED_ON_HIGHLIGHT: Array[StringName] = [Palette.BLACK, Palette.DARK_GR
 const DISABLED_CONTRAST: float = 2.35
 
 ## How solid a menu's background is with Enable Transparency on, from 0 to 1.
-const TRANSPARENT_ALPHA: float = 0.85
+const TRANSPARENT_ALPHA: float = 0.90
 
 ## The colors in the frame's image that stand for its border and corners. Every other
 ## solid pixel is background.

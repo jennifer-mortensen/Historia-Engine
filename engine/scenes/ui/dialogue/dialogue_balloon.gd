@@ -15,6 +15,10 @@ class_name DialogueBalloon extends CanvasLayer
 const SECONDS_PER_SPEED_STEP: float = 0.004
 ## How long the progress arrow shows, then hides, in milliseconds.
 const PROGRESS_BLINK_MSEC: int = 400
+## How many pixel rows tall the progress arrow is.
+const PROGRESS_ARROW_HEIGHT: int = 4
+## The gap between the progress arrow and the window's bottom edge, in pixels.
+const PROGRESS_ARROW_BOTTOM_GAP: int = 1
 
 ## The dialogue resource
 @export var dialogue_resource: DialogueResource
@@ -101,8 +105,12 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if is_instance_valid(dialogue_line):
 		var can_progress: bool = not dialogue_label.is_typing and dialogue_line.responses.size() == 0 and not dialogue_line.has_tag("voice")
+		# The last line has nothing to move on to, so no arrow.
+		can_progress = can_progress and not _is_last_line()
 		can_progress = can_progress or dialogue_label.is_waiting_for_page
 		progress.visible = can_progress and (Time.get_ticks_msec() / PROGRESS_BLINK_MSEC) % 2 == 0
+		if progress.visible:
+			progress.queue_redraw()  # The page may have changed size since it last drew.
 
 
 func _unhandled_input(_event: InputEvent) -> void:
@@ -193,6 +201,28 @@ func _show_responses() -> void:
 	UiSounds.play(UiSounds.NOTICE)
 
 
+## True if the dialogue ends after this line. Dialogue Manager gives next_id as
+## "resource@id", so this strips that and follows any jumps ("=> END" is one) to see
+## where they lead. If it can't tell (a jump into another file, or back to a caller), it
+## says no.
+func _is_last_line() -> bool:
+	var next_id: String = dialogue_line.next_id
+	for step in 10:
+		if next_id.contains("|"):
+			return false  # There's a place to return to.
+		if next_id.contains("@"):
+			next_id = next_id.split("@")[1]
+		if next_id in [DMConstants.ID_NULL, DMConstants.ID_END, DMConstants.ID_END_CONVERSATION]:
+			return true
+		var data: Dictionary = dialogue_resource.lines.get(next_id, {})
+		if data.get(&"type") != DMConstants.TYPE_GOTO and data.get(&"type") != DMConstants.TYPE_CUE:
+			return false
+		if data.get(&"is_snippet", false):
+			return false
+		next_id = data.next_id
+	return false
+
+
 ## Go to the next line
 func next(next_id: String) -> void:
 	dialogue_line = await dialogue_resource.get_next_dialogue_line(next_id, temporary_game_states)
@@ -248,14 +278,14 @@ func _on_mutated(mutation: Dictionary) -> void:
 		mutation_cooldown.start(0.1)
 
 
-## Draws a ▼ on the middle of the window's bottom edge.
+## Draws a ▼ inside the window, on the middle of its bottom edge. Progress sits on that
+## edge, so the arrow is drawn just above it.
 func _draw_progress() -> void:
+	var top: int = -PROGRESS_ARROW_HEIGHT - PROGRESS_ARROW_BOTTOM_GAP
 	var center_x: int = int(progress.size.x / 2.0)
-	var fill: Color = progress.get_theme_color(MenuStyle.COLOR_FILL, MenuStyle.VARIATION_FRAME)
 	var color: Color = progress.get_theme_color(&"font_color", MenuStyle.VARIATION_NORMAL)
-	progress.draw_rect(Rect2(center_x - 5, 0, 11, 4), fill)
-	for line in 4:
-		progress.draw_rect(Rect2(center_x - 3 + line, line, 7 - line * 2, 1), color)
+	for line in PROGRESS_ARROW_HEIGHT:
+		progress.draw_rect(Rect2(center_x - 3 + line, top + line, 7 - line * 2, 1), color)
 
 
 ## Mouse only: controller and keyboard input comes through MenuStack.

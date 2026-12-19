@@ -6,3 +6,4 @@
 script = ExtResource("1_script")
 id = &"historia"
 display_name = "Historia"
+highlight_color = &"blue_1"

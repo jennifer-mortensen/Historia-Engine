@@ -118,10 +118,9 @@ func _slide_page() -> void:
 		_pending_wraps -= _page_direction
 		_refresh()
 	# Whole UI units, so every step lands on a half row.
-	var page_height: float = _row_count() * row_height
-	var offset: float = snappedf(page_height * steps_from_rest / PAGE_SLIDE_STEPS, Screen.UI_UNIT)
+	var offset: float = snappedf(float(_area_height) * steps_from_rest / PAGE_SLIDE_STEPS, Screen.UI_UNIT)
 	_strip.position.y = _page_direction * offset
-	_place_in_row(_box, _bar_row())
+	_place_bar()
 	_box.position.y += _page_direction * offset
 	if _page_step == PAGE_SLIDE_STEPS * 2 - 1:
 		# The last step before the rows settle is an ordinary in-between frame.

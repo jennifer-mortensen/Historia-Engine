@@ -99,8 +99,6 @@ enum SelectionStyle { HIGHLIGHT, ARROW }
 #region Variables
 ## The selected option.
 var current_index: int = 0
-## The height of each row, in pixels. It has to be even, because rows move in halves.
-var row_height: int = MenuStyle.ROW_HEIGHT
 ## False hides the selection bar, for a screen where something else is selected.
 var active: bool = true:
 	set(value):
@@ -116,6 +114,11 @@ var host: Node = null
 ## The MenuOption children, in order.
 var _options: Array[MenuOption] = []
 var _rows: Array[Control] = []
+## How tall each option's row is, in pixels, in the same order as _options.
+var _heights: Array[int] = []
+## The height of the area the rows show in: the most that visible_rows rows in a row
+## ever come to, so the frame never changes size as the list scrolls.
+var _area_height: int = 0
 var _box: Panel
 var _frame: Panel
 ## Clips the bar and options to the row area, so rows scrolling in or out are hidden.
@@ -156,7 +159,6 @@ func _process(delta: float) -> void:
 		return
 	_update_scroll(delta)
 	_update_arrow_blink(delta)
-
 
 func _gui_input(event: InputEvent) -> void:
 	if Engine.is_editor_hint() or not _has_focus() or _options.is_empty():
@@ -224,6 +226,18 @@ func rebuild() -> void:
 	highlight_changed.emit()
 
 
+## The most height, in pixels, that any run of count options in a row come to.
+static func tallest_run(heights: Array[int], count: int) -> int:
+	count = clampi(count, 0, heights.size())
+	var tallest: int = 0
+	for start in heights.size() - count + 1:
+		var total: int = 0
+		for index in range(start, start + count):
+			total += heights[index]
+		tallest = maxi(tallest, total)
+	return tallest
+
+
 ## The selected option, or null if the menu is empty.
 func selected_option() -> MenuOption:
 	return null if _options.is_empty() else _options[current_index]
@@ -258,6 +272,12 @@ func _show_option(row: Control, option: MenuOption, selected: bool) -> void:
 	label.theme_type_variation = MenuStyle.text_variation(option != null and option.disabled, selected)
 
 
+## How tall an option's row is, in pixels. It has to be even, because rows move in
+## halves. Options can differ: a long one wrapped over several lines needs a taller row.
+func _option_height(_option: MenuOption) -> int:
+	return MenuStyle.ROW_HEIGHT
+
+
 ## How wide a row has to be to fit an option, in pixels.
 func _option_width(option: MenuOption) -> int:
 	return MenuStyle.text_width(self, option.text) + SIDE_PADDING * 2
@@ -270,6 +290,7 @@ func _build() -> void:
 	for option in _options:
 		if not option.changed.is_connected(_on_option_changed):
 			option.changed.connect(_on_option_changed)
+	_measure()
 
 	# The frame, box and rows are internal children: hidden from the Scene dock, never saved.
 	var own_children: Array[Node] = get_children()
@@ -298,7 +319,7 @@ func _build() -> void:
 	_clip.offset_left = frame_padding
 	_clip.offset_right = -frame_padding
 	_clip.offset_top = frame_padding
-	_clip.offset_bottom = frame_padding + _row_count() * row_height
+	_clip.offset_bottom = frame_padding + _area_height
 	add_child(_clip, false, Node.INTERNAL_MODE_FRONT)
 	_box = Panel.new()
 	if selection_style == SelectionStyle.ARROW:
@@ -320,7 +341,6 @@ func _build() -> void:
 	for row: int in label_rows:
 		var row_control: Control = _make_row()
 		_strip.add_child(row_control)
-		_place_in_row(row_control, row)
 		_rows.append(row_control)
 
 	_arrows = Control.new()
@@ -338,10 +358,20 @@ func _build() -> void:
 	_fit_to_options()
 
 
+## Works out how tall each option's row is, and how tall the area they show in is.
+func _measure() -> void:
+	_heights.clear()
+	for option in _options:
+		_heights.append(_option_height(option))
+	_area_height = tallest_run(_heights, _row_count())
+
+
 ## Sets the smallest size that fits the longest option and every row, rounded up
 ## to whole UI units. The anchors decide which way the menu grows.
 func _fit_to_options() -> void:
-	var height: int = frame_padding * 2 + _row_count() * row_height
+	var height: int = frame_padding * 2 + _area_height
+	if _clip != null:
+		_clip.offset_bottom = frame_padding + _area_height
 	var widest: int = 0
 	for option in _options:
 		widest = maxi(widest, _option_width(option))
@@ -349,16 +379,36 @@ func _fit_to_options() -> void:
 	custom_minimum_size = Vector2(width, height)
 
 
-## Stretches a control across the row area, at the given row.
-func _place_in_row(control: Control, row: int) -> void:
-	var top: int = row * row_height
+## Stretches a control across the row area, from top down to the given height.
+func _place_at(control: Control, top: int, height: int) -> void:
 	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	control.anchor_left = 0.0
 	control.anchor_right = 1.0
 	control.offset_left = 0.0
 	control.offset_right = 0.0
 	control.offset_top = top
-	control.offset_bottom = top + row_height
+	control.offset_bottom = top + height
+
+
+## Puts the selection bar on the option it's drawn on.
+func _place_bar() -> void:
+	_place_at(_box, _option_top(_shown_index), _height_of(_shown_index))
+
+
+## An option's row height. An index past the start or end of the list gets a standard row.
+func _height_of(index: int) -> int:
+	return _heights[index] if index >= 0 and index < _heights.size() else MenuStyle.ROW_HEIGHT
+
+
+## Where an option's row starts, in the row area, while the list is scrolled to
+## _top_index. It's negative for rows above the top one.
+func _option_top(index: int) -> int:
+	var top: int = 0
+	for before in range(_top_index, index):
+		top += _height_of(before)
+	for before in range(index, _top_index):
+		top -= _height_of(before)
+	return top
 
 
 ## Moves the selection to the next selectable option up (-1) or down (1). Stays put if
@@ -413,10 +463,14 @@ func _click_row(row: int) -> void:
 
 ## The row under a point (in this menu's own coordinates), or -1 if none.
 func _row_at(local_y: float) -> int:
-	var row: int = floori((local_y - frame_padding) / row_height)
-	if row < 0 or row >= _row_count():
+	var remaining: float = local_y - frame_padding
+	if remaining < 0.0:
 		return -1
-	return row
+	for row in _row_count():
+		remaining -= _height_of(_top_index + row)
+		if remaining < 0.0:
+			return row
+	return -1
 
 
 ## Selects an option at once, then lets the drawing walk there row by row.
@@ -440,10 +494,11 @@ func _refresh() -> void:
 		# Past the start or end of the list, there's nothing to show.
 		var option: MenuOption = null if index < 0 else _options[index]
 		_show_option(_rows[i], option, active and index >= 0 and index == _shown_index)
+		_place_at(_rows[i], _option_top(_top_index + row), _height_of(_top_index + row))
 	if _box != null:
 		_box.visible = active and not _options.is_empty()
 		if _box.visible:
-			_place_in_row(_box, _bar_row())
+			_place_bar()
 	if _arrows != null:
 		_arrows.queue_redraw()
 
@@ -454,11 +509,6 @@ func _option_in_row(row: int) -> int:
 	if index < 0 or index >= _options.size():
 		return -1
 	return index
-
-
-## The visible row the selection bar is on.
-func _bar_row() -> int:
-	return _shown_index - _top_index
 
 
 ## The row the bar sticks to while the list scrolls, kept inside the visible rows.
@@ -560,7 +610,7 @@ func _draw_arrows() -> void:
 func _draw_arrows_beside() -> void:
 	var center_x: int = int(size.x) + ARROW_GAP + ARROW_HEIGHT - 1
 	var pair_height: int = ARROW_HEIGHT * 2 + ARROW_SPACING
-	var top: int = frame_padding + int((_row_count() * row_height - pair_height) / 2.0)
+	var top: int = frame_padding + int((_area_height - pair_height) / 2.0)
 	_draw_arrow(center_x, top, -1)
 	_draw_arrow(center_x, top + ARROW_HEIGHT + ARROW_SPACING, 1)
 
@@ -625,7 +675,7 @@ func _next_step() -> void:
 	if _in_between:
 		_in_between = false
 		_strip.position.y = 0
-		_place_in_row(_box, _bar_row())
+		_place_bar()
 		seconds -= _half_step_seconds()
 	elif not _has_arrived():
 		_walk_one_row()
@@ -643,6 +693,7 @@ func _next_step() -> void:
 func _walk_one_row() -> void:
 	var direction: int = _walk_direction()
 	var old_top: int = _top_index
+	var old_shown: int = _shown_index
 	_shown_index += direction
 	# So the bar never shows on these.
 	while _snaps_past(_shown_index) and _shown_index != current_index:
@@ -652,9 +703,11 @@ func _walk_one_row() -> void:
 	if _can_select(_shown_index):
 		_play_move_sound()
 	if _top_index != old_top:
-		_strip.position.y = direction * (row_height / 2)
+		# Half the row that scrolled out of the top (going down) or into it (going up).
+		var scrolled: int = old_top if direction > 0 else _top_index
+		_strip.position.y = direction * (_height_of(scrolled) / 2)
 	else:
-		_box.position.y -= direction * (row_height / 2)
+		_box.position.y -= (_option_top(_shown_index) - _option_top(old_shown)) / 2
 	_in_between = true
 
 
@@ -707,6 +760,7 @@ func _on_option_changed() -> void:
 		rebuild()
 		select_at_once(_options.find(selected))
 		return
+	_measure()
 	if Engine.is_editor_hint() or not _can_select(current_index):
 		current_index = _first_selectable()
 		_jump_to_selection()
