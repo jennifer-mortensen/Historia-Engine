@@ -19,12 +19,37 @@ signal chosen
 			return
 		text = value
 		changed.emit()
-## Disabled options are greyed out and skipped.
+## Disabled options are greyed out and can't be chosen.
 @export var disabled: bool = false:
 	set(value):
 		if disabled == value:
 			return
 		disabled = value
+		changed.emit()
+## Whether the selection snaps past this while it's disabled, whatever the menu does with
+## other disabled options.
+@export var skip_when_disabled: bool = false
+## Hidden options aren't in the menu at all, until they're shown again.
+@export var hidden: bool = false:
+	set(value):
+		if hidden == value:
+			return
+		hidden = value
+		changed.emit()
+## Explains the option. A HelpBox attached to the menu shows it.
+@export_multiline var help_text: String = "":
+	set(value):
+		if help_text == value:
+			return
+		help_text = value
+		changed.emit()
+## Shown in place of the help text while this is disabled, such as how to enable it. Leave
+## empty to keep the usual help text.
+@export_multiline var disabled_help: String = "":
+	set(value):
+		if disabled_help == value:
+			return
+		disabled_help = value
 		changed.emit()
 
 @export_group("Event Scripts")
@@ -39,8 +64,7 @@ signal chosen
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-	MenuStack.focus_changed.connect(_on_focus_changed)
-	_update_disabled()
+	refresh_disabled()
 #endregion
 
 #region Public Functions
@@ -48,18 +72,24 @@ func _ready() -> void:
 func choose() -> void:
 	if disabled:
 		return
+	_play_chosen_sound()
 	chosen.emit()
 	Scripting.execute(self, on_chosen)
-#endregion
 
-#region Private Functions
-func _update_disabled() -> void:
+
+## The help text to show right now.
+func get_help_text() -> String:
+	return disabled_help if disabled and not disabled_help.is_empty() else help_text
+
+
+## Asks enabled_when again whether this can be chosen. Called by the menu when it gets
+## focus.
+func refresh_disabled() -> void:
 	if enabled_when != null:
 		disabled = not enabled_when.main(self)
 #endregion
 
-#region Signal Handlers
-func _on_focus_changed(menu: Node) -> void:
-	if menu == get_parent():
-		_update_disabled()
+#region Private Functions
+func _play_chosen_sound() -> void:
+	UiSounds.play(UiSounds.SELECT)
 #endregion

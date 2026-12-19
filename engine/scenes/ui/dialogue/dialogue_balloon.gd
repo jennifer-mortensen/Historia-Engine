@@ -5,7 +5,16 @@ class_name DialogueBalloon extends CanvasLayer
 ## It's a menu for MenuStack: it pushes itself when dialogue starts and pops when it
 ## ends. A advances or picks a response, B skips the typing, and up and down move
 ## between responses. The mouse can click too.
+## It looks like the menus: the same frame, text and selection bar. A line too
+## long for the window is split into pages, and A turns the page. The responses sit just
+## above the window, on the right.
 
+
+## How much longer each letter takes to appear for each step of the Message Speed
+## setting, in seconds.
+const SECONDS_PER_SPEED_STEP: float = 0.004
+## How long the progress arrow shows, then hides, in milliseconds.
+const PROGRESS_BLINK_MSEC: int = 400
 
 ## The dialogue resource
 @export var dialogue_resource: DialogueResource
@@ -59,20 +68,25 @@ var mutation_cooldown: Timer = Timer.new()
 @onready var balloon: Control = %Balloon
 
 ## The label showing the name of the currently speaking character
-@onready var character_label: RichTextLabel = %CharacterLabel
+@onready var character_label: Label = %CharacterLabel
 
 ## The label showing the currently spoken dialogue
-@onready var dialogue_label: DialogueLabel = %DialogueLabel
+@onready var dialogue_label: PagedDialogueLabel = %DialogueLabel
+
+## The window the dialogue is in.
+@onready var window: PanelContainer = %Window
 
 ## The menu of responses
-@onready var responses_menu: DialogueResponsesMenu = %ResponsesMenu
+@onready var responses_menu: ResponseList = %Responses
 
 ## Indicator to show that player can progress dialogue.
-@onready var progress: Polygon2D = %Progress
+@onready var progress: Control = %Progress
 
 
 func _ready() -> void:
 	balloon.hide()
+	responses_menu.host = self
+	progress.draw.connect(_draw_progress)
 	Engine.get_singleton("DialogueManager").mutated.connect(_on_mutated)
 
 	mutation_cooldown.timeout.connect(_on_mutation_cooldown_timeout)
@@ -86,7 +100,9 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if is_instance_valid(dialogue_line):
-		progress.visible = not dialogue_label.is_typing and dialogue_line.responses.size() == 0 and not dialogue_line.has_tag("voice")
+		var can_progress: bool = not dialogue_label.is_typing and dialogue_line.responses.size() == 0 and not dialogue_line.has_tag("voice")
+		can_progress = can_progress or dialogue_label.is_waiting_for_page
+		progress.visible = can_progress and (Time.get_ticks_msec() / PROGRESS_BLINK_MSEC) % 2 == 0
 
 
 func _unhandled_input(_event: InputEvent) -> void:
@@ -124,8 +140,6 @@ func apply_dialogue_line() -> void:
 
 	progress.hide()
 	is_waiting_for_input = false
-	balloon.focus_mode = Control.FOCUS_ALL
-	balloon.grab_focus()
 
 	character_label.visible = not dialogue_line.character.is_empty()
 	character_label.text = tr(dialogue_line.character, "dialogue")
@@ -134,7 +148,6 @@ func apply_dialogue_line() -> void:
 	dialogue_label.dialogue_line = dialogue_line
 
 	responses_menu.hide()
-	responses_menu.responses = dialogue_line.responses
 
 	# Show our balloon
 	balloon.show()
@@ -142,6 +155,7 @@ func apply_dialogue_line() -> void:
 
 	dialogue_label.show()
 	if not dialogue_line.text.is_empty():
+		dialogue_label.seconds_per_step = SECONDS_PER_SPEED_STEP * Settings.get_value(Settings.MESSAGE_SPEED)
 		dialogue_label.type_out()
 		await dialogue_label.finished_typing
 
@@ -152,17 +166,31 @@ func apply_dialogue_line() -> void:
 		await audio_stream_player.finished
 		next(dialogue_line.next_id)
 	elif dialogue_line.responses.size() > 0:
-		balloon.focus_mode = Control.FOCUS_NONE
-		responses_menu.show()
-		responses_menu.focus_first_item()
+		_show_responses()
 	elif dialogue_line.time != "":
 		var time: float = dialogue_line.text.length() * 0.02 if dialogue_line.time == "auto" else dialogue_line.time.to_float()
 		await get_tree().create_timer(time).timeout
 		next(dialogue_line.next_id)
 	else:
 		is_waiting_for_input = true
-		balloon.focus_mode = Control.FOCUS_ALL
-		balloon.grab_focus()
+
+
+## Fills the menu of responses and puts it just above the window, on the right.
+func _show_responses() -> void:
+	var options: Array[MenuOption] = []
+	for response in dialogue_line.responses:
+		if response.get_tag_value("hide_if") == "true":
+			continue
+		var option: MenuOption = MenuOption.new()
+		option.text = response.text
+		option.disabled = not response.is_allowed
+		option.chosen.connect(_on_response_chosen.bind(response))
+		options.append(option)
+	var window_top: float = window.position.y
+	responses_menu.set_options(options, int(window_top))
+	responses_menu.position = Vector2(Screen.SIZE_SAFE_AREA.x - responses_menu.size.x, window_top - responses_menu.size.y)
+	responses_menu.show()
+	UiSounds.play(UiSounds.NOTICE)
 
 
 ## Go to the next line
@@ -175,30 +203,27 @@ func next(next_id: String) -> void:
 
 ## Called by MenuStack while the balloon has focus: up and down move between responses.
 func menu_navigate(direction: Vector2i) -> void:
-	if not responses_menu.visible or direction.y == 0:
-		return
-	var focused: Control = get_viewport().gui_get_focus_owner()
-	if focused == null:
-		return
-	# The responses menu sets each response's neighbours, so follow those.
-	var neighbour_side: StringName = &"focus_neighbor_top" if direction.y < 0 else &"focus_neighbor_bottom"
-	var neighbour: Control = focused.get_node_or_null(focused.get(neighbour_side)) as Control
-	if neighbour != null:
-		neighbour.grab_focus()
+	if responses_menu.visible:
+		responses_menu.menu_navigate(direction)
+
+
+## Called by MenuStack.
+func menu_is_busy() -> bool:
+	return responses_menu.visible and responses_menu.menu_is_busy()
 
 
 ## Called by MenuStack while the balloon has focus: A picks the highlighted
-## response, or moves on to the next line once this one has finished.
+## response, turns the page, or moves on to the next line once this one has finished.
 func menu_confirm() -> void:
 	if responses_menu.visible:
-		var focused: Control = get_viewport().gui_get_focus_owner()
-		if focused != null and focused in responses_menu.get_menu_items() and not "Disallowed" in focused.name:
-			_on_responses_menu_response_selected(focused.get_meta("response"))
+		responses_menu.menu_confirm()
+	elif dialogue_label.is_waiting_for_page:
+		dialogue_label.next_page()
 	elif is_waiting_for_input:
 		next(dialogue_line.next_id)
 
 
-## Called by MenuStack while the balloon has focus: B shows the rest of the line at once.
+## Called by MenuStack while the balloon has focus: B shows the rest of the page at once.
 func menu_cancel() -> void:
 	if dialogue_label.is_typing:
 		dialogue_label.skip_typing()
@@ -223,12 +248,26 @@ func _on_mutated(mutation: Dictionary) -> void:
 		mutation_cooldown.start(0.1)
 
 
+## Draws a ▼ on the middle of the window's bottom edge.
+func _draw_progress() -> void:
+	var center_x: int = int(progress.size.x / 2.0)
+	var fill: Color = progress.get_theme_color(MenuStyle.COLOR_FILL, MenuStyle.VARIATION_FRAME)
+	var color: Color = progress.get_theme_color(&"font_color", MenuStyle.VARIATION_NORMAL)
+	progress.draw_rect(Rect2(center_x - 5, 0, 11, 4), fill)
+	for line in 4:
+		progress.draw_rect(Rect2(center_x - 3 + line, line, 7 - line * 2, 1), color)
+
+
 ## Mouse only: controller and keyboard input comes through MenuStack.
 func _on_balloon_gui_input(event: InputEvent) -> void:
 	var mouse_was_clicked: bool = event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.is_pressed()
 	if not mouse_was_clicked or not MenuStack.has_focus(self):
 		return
-	# A click while typing shows the rest of the line at once.
+	if dialogue_label.is_waiting_for_page:
+		get_viewport().set_input_as_handled()
+		dialogue_label.next_page()
+		return
+	# A click while typing shows the rest of the page at once.
 	if dialogue_label.is_typing:
 		get_viewport().set_input_as_handled()
 		dialogue_label.skip_typing()
@@ -242,7 +281,8 @@ func _on_balloon_gui_input(event: InputEvent) -> void:
 	next(dialogue_line.next_id)
 
 
-func _on_responses_menu_response_selected(response: DialogueResponse) -> void:
+func _on_response_chosen(response: DialogueResponse) -> void:
+	responses_menu.hide()
 	next(response.next_id)
 
 

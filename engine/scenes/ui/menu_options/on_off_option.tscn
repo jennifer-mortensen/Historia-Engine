@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://chb3m340dadk3"]
+
+[ext_resource type="Script" uid="uid://rm5bucjqo0p5" path="res://engine/scenes/ui/widgets/setting_option.gd" id="1_kc5i0"]
+
+[node name="OnOffOption" type="Node" unique_id=1439164172]
+script = ExtResource("1_kc5i0")
+choices = PackedStringArray("Off", "On")
+off_choice = 0
+choice_help = PackedStringArray()
+metadata/_custom_type_script = "uid://rm5bucjqo0p5"

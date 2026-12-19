@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MenuTheme" format=3 uid="uid://dc23js7rcoj0"]
+
+[ext_resource type="Script" uid="uid://dxh8ctyw3xl2w" path="res://engine/resources/data_containers/menu_theme.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"historia"
+display_name = "Historia"
+menu_color = &"black_1"
+highlight_color = &"blue_1"
+border_color = &"grey_3"
+accent_color = &"brown_4"

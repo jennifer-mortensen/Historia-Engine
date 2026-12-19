@@ -13,6 +13,7 @@ grow_vertical = 2
 script = ExtResource("1_3ovxs")
 
 [node name="Label" type="Label" parent="." unique_id=106517626]
+visible = false
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 23.0

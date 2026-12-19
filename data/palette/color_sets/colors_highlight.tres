@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="ColorSet" format=3 uid="uid://cngyh0305auq"]
+
+[ext_resource type="Script" uid="uid://fi8p4ql6lir" path="res://engine/resources/data_containers/color_set.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+colors = Array[StringName]([&"blue_2", &"indigo_2", &"purple_2", &"magenta_2", &"rose_2", &"red_2", &"brown_2", &"olive_2", &"leaf_2", &"green_2", &"emerald_2", &"teal_2", &"grey_1"])

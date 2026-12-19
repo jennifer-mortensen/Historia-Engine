@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MenuTheme" format=3 uid="uid://d6ne8qhhddm6"]
+
+[ext_resource type="Script" uid="uid://dxh8ctyw3xl2w" path="res://engine/resources/data_containers/menu_theme.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"kagenomoto"
+display_name = "Kagenomoto"
+menu_color = &"black_1"
+highlight_color = &"red_1"
+border_color = &"red_2"
+accent_color = &"red_3"

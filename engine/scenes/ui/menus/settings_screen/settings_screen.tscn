@@ -1,7 +1,28 @@
 [gd_scene format=3 uid="uid://coquovukj5nq6"]
 
-[ext_resource type="Script" uid="uid://b8tt6lvfpyg8i" path="res://engine/scenes/ui/layout/safe_area.gd" id="1_lgbyh"]
-[ext_resource type="Script" uid="uid://b1ksmpaomfnjg" path="res://engine/scenes/ui/menus/settings_screen/settings_screen.gd" id="1_wjsde"]
+[ext_resource type="PackedScene" uid="uid://chb3m340dadk3" path="res://engine/scenes/ui/menu_options/on_off_option.tscn" id="8_xhfd3"]
+[ext_resource type="PackedScene" uid="uid://dq7m3k8x2vb4n" path="res://engine/scenes/ui/menu_options/volume_option.tscn" id="9_volume"]
+[ext_resource type="PackedScene" uid="uid://c3n8w5r6yq2ja" path="res://engine/scenes/ui/menu_options/speed_option.tscn" id="10_speed"]
+[ext_resource type="Script" uid="uid://0pyal0yqd1s6" path="res://engine/scenes/ui/widgets/bind_option.gd" id="bind"]
+[ext_resource type="Script" uid="uid://nigt0g1rmf3d" path="res://engine/scenes/ui/menus/settings_screen/controller_preset_option.gd" id="cpreset"]
+[ext_resource type="Script" uid="uid://c2nrnelqwut6c" path="res://engine/scenes/ui/menus/settings_screen/keybind_device_option.gd" id="device"]
+[ext_resource type="Script" uid="uid://bu2olujwm8e2l" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/sprites_can_flicker.gd" id="flicker"]
+[ext_resource type="Script" uid="uid://8vcf0bhr426s" path="res://engine/scenes/ui/widgets/menu_heading.gd" id="heading"]
+[ext_resource type="PackedScene" uid="uid://b4x6t2m8wk5pe" path="res://engine/scenes/ui/widgets/help_box.tscn" id="11_help"]
+[ext_resource type="Script" uid="uid://cxcrj3odc82iy" path="res://engine/scenes/ui/widgets/choice_list.gd" id="list"]
+[ext_resource type="Script" uid="uid://cbubin1ph3c5k" path="res://engine/scenes/ui/menus/settings_screen/menu_color_option.gd" id="mcolor"]
+[ext_resource type="Script" uid="uid://bebp455tvk7ta" path="res://engine/scenes/ui/menus/settings_screen/menu_theme_option.gd" id="mtheme"]
+[ext_resource type="Script" uid="uid://4tyx4dvyn3sb" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/uses_custom_colors.gd" id="custom"]
+[ext_resource type="Script" uid="uid://dmug6gl1rdbge" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/uses_menu_theme.gd" id="themed"]
+[ext_resource type="Script" uid="uid://gcxocxi256tp" path="res://engine/scenes/ui/menus/settings_screen/menu_accent_option.gd" id="maccent"]
+[ext_resource type="Script" uid="uid://bw2u0nkscg2bd" path="res://engine/scenes/ui/menus/settings_screen/enhancement_preset_option.gd" id="preset"]
+[ext_resource type="Script" uid="uid://ckr4c6cbm7vto" path="res://engine/scenes/ui/menus/settings_screen/prompt_type_option.gd" id="ptype"]
+[ext_resource type="Script" uid="uid://b8tt6lvfpyg8i" path="res://engine/scenes/ui/layout/safe_area.gd" id="safe"]
+[ext_resource type="Script" uid="uid://bmvt3unqvk12d" path="res://engine/scenes/ui/menus/settings_screen/window_scale_option.gd" id="scale"]
+[ext_resource type="Script" uid="uid://b1ksmpaomfnjg" path="res://engine/scenes/ui/menus/settings_screen/settings_screen.gd" id="screen"]
+[ext_resource type="Script" uid="uid://rm5bucjqo0p5" path="res://engine/scenes/ui/widgets/setting_option.gd" id="setting"]
+[ext_resource type="Script" uid="uid://bdgch8025xj71" path="res://engine/scenes/ui/widgets/section_tabs.gd" id="tabs"]
+[ext_resource type="Script" uid="uid://28o10oyabqak" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/is_windowed.gd" id="windowed"]
 
 [node name="SettingsScreen" type="Control" unique_id=1957899939]
 layout_mode = 3
@@ -10,7 +31,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_wjsde")
+script = ExtResource("screen")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=231111823]
 layout_mode = 1
@@ -27,23 +48,477 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -144.0
-offset_top = -108.0
-offset_right = 144.0
-offset_bottom = 108.0
+offset_left = -140.0
+offset_top = -100.0
+offset_right = 140.0
+offset_bottom = 100.0
 mouse_filter = 2
-script = ExtResource("1_lgbyh")
-metadata/_custom_type_script = "uid://b8tt6lvfpyg8i"
+script = ExtResource("safe")
 
-[node name="Text" type="Label" parent="SafeArea" unique_id=1601520414]
+[node name="Tabs" type="Control" parent="SafeArea" unique_id=147976136]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 16.0
+grow_horizontal = 2
+script = ExtResource("tabs")
+sections = PackedStringArray("Video", "Audio", "Enhancements", "Gameplay", "Keybinds", "Theme")
+
+[node name="Lists" type="Control" parent="SafeArea" unique_id=1868825546]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 16.0
+offset_bottom = -48.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Video" type="Control" parent="SafeArea/Lists" unique_id=847379518]
+custom_minimum_size = Vector2(192, 72)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "Settings Menu
+script = ExtResource("list")
+visible_rows = 8
+box_row = 3
+arrow_placement = 1
 
-[Press Cancel to Return]"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="WindowMode" type="Node" parent="SafeArea/Lists/Video" unique_id=1617035024]
+script = ExtResource("setting")
+setting = &"window_mode"
+choices = PackedStringArray("Windowed", "Fullscreen")
+choice_help = PackedStringArray("Play in a window.", "Fill the whole screen.")
+text = "Window Mode"
+
+[node name="WindowScale" type="Node" parent="SafeArea/Lists/Video" unique_id=876571127]
+script = ExtResource("scale")
+setting = &"window_scale"
+values = [1, 2, 3, 4]
+choices = PackedStringArray("1x", "2x", "3x", "4x")
+choice_help = PackedStringArray()
+text = "Window Scale"
+help_text = "The size of the game's window. Only used when Window Mode is Windowed."
+enabled_when = ExtResource("windowed")
+
+[node name="VSync" parent="SafeArea/Lists/Video" unique_id=1439164172 instance=ExtResource("8_xhfd3")]
+setting = &"vsync"
+text = "VSync"
+help_text = "Stops the picture from tearing as it moves. May add a tiny input delay."
+
+[node name="CrtFilter" type="Node" parent="SafeArea/Lists/Video" unique_id=297739289]
+script = ExtResource("setting")
+setting = &"crt_filter"
+choices = PackedStringArray("Off", "Light", "Heavy")
+off_choice = 0
+choice_help = PackedStringArray("A clean, sharp picture.", "Adds the faint scanlines of an old TV.", "The full look of an old TV. Needs a faster computer.")
+text = "CRT Filter"
+
+[node name="HelpBox" parent="SafeArea/Lists/Video" unique_id=486785639 instance=ExtResource("11_help")]
+layout_mode = 1
+
+[node name="Audio" type="Control" parent="SafeArea/Lists" unique_id=53950257]
+visible = false
+custom_minimum_size = Vector2(256, 72)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("list")
+visible_rows = 8
+box_row = 3
+arrow_placement = 1
+
+[node name="MasterVolume" parent="SafeArea/Lists/Audio" unique_id=2110947203 instance=ExtResource("9_volume")]
+setting = &"master_volume"
+text = "Master Volume"
+help_text = "The volume of everything."
+
+[node name="MusicVolume" parent="SafeArea/Lists/Audio" unique_id=362662591 instance=ExtResource("9_volume")]
+setting = &"music_volume"
+text = "Music Volume"
+help_text = "The volume of the music."
+
+[node name="SoundEffectsVolume" parent="SafeArea/Lists/Audio" unique_id=1934096930 instance=ExtResource("9_volume")]
+setting = &"sound_effects_volume"
+text = "Sound Effects Volume"
+help_text = "The volume of sound effects, including menu sounds."
+
+[node name="AmbientVolume" parent="SafeArea/Lists/Audio" unique_id=1198474599 instance=ExtResource("9_volume")]
+setting = &"ambient_volume"
+text = "Ambient Volume"
+help_text = "The volume of background sounds, such as wind and birdsong."
+
+[node name="HelpBox" parent="SafeArea/Lists/Audio" unique_id=811025082 instance=ExtResource("11_help")]
+layout_mode = 1
+
+[node name="Enhancements" type="Control" parent="SafeArea/Lists" unique_id=210020986]
+visible = false
+custom_minimum_size = Vector2(232, 136)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("list")
+visible_rows = 8
+box_row = 3
+arrow_placement = 1
+
+[node name="Preset" type="Node" parent="SafeArea/Lists/Enhancements" unique_id=1627873419]
+script = ExtResource("preset")
+choice_help = PackedStringArray("Everything the modern version has to offer.", "The classic look and sound, on a wide screen.", "The classic look and sound, in the original 4:3 shape.", "The original game, flaws and all.", "Your own mix of enhancements.")
+text = "Preset"
+
+[node name="VideoHeading" type="Node" parent="SafeArea/Lists/Enhancements" unique_id=1078760015]
+script = ExtResource("heading")
+text = "[Video]"
+
+[node name="Ultrawide" parent="SafeArea/Lists/Enhancements" unique_id=598752287 instance=ExtResource("8_xhfd3")]
+setting = &"ultrawide"
+text = "Ultrawide"
+help_text = "See more of the world at the sides. Off uses the original 4:3 shape."
+
+[node name="DisableSpriteFlicker" parent="SafeArea/Lists/Enhancements" unique_id=2064140927 instance=ExtResource("8_xhfd3")]
+setting = &"disable_sprite_flicker"
+text = "Disable Sprite Flicker"
+help_text = "Stops sprites from flickering when too many are in a row."
+
+[node name="OutlinesAreFree" parent="SafeArea/Lists/Enhancements" unique_id=226564782 instance=ExtResource("8_xhfd3")]
+setting = &"outlines_are_free"
+text = "Outlines Are Free"
+help_text = "Outlines don't add to sprite flicker. Only matters if Disable Sprite Flicker is off."
+enabled_when = ExtResource("flicker")
+
+[node name="AmbientLight" parent="SafeArea/Lists/Enhancements" unique_id=2046539708 instance=ExtResource("8_xhfd3")]
+setting = &"ambient_light"
+text = "Ambient Light"
+help_text = "Torches, lamps and other lights brighten the area around them."
+
+[node name="DynamicShadows" parent="SafeArea/Lists/Enhancements" unique_id=29645202 instance=ExtResource("8_xhfd3")]
+setting = &"dynamic_shadows"
+text = "Dynamic Shadows"
+help_text = "Characters and objects cast shadows."
+
+[node name="Weather" parent="SafeArea/Lists/Enhancements" unique_id=1890004684 instance=ExtResource("8_xhfd3")]
+setting = &"weather"
+text = "Weather"
+help_text = "Shows weather effects, such as rain and snow."
+
+[node name="SmoothDayNight" parent="SafeArea/Lists/Enhancements" unique_id=1959603540 instance=ExtResource("8_xhfd3")]
+setting = &"smooth_day_night"
+text = "Smooth Day/Night Cycles"
+help_text = "Day blends slowly into night. Off changes it in steps."
+
+[node name="SpriteEnhancements" parent="SafeArea/Lists/Enhancements" unique_id=1616122775 instance=ExtResource("8_xhfd3")]
+setting = &"sprite_enhancements"
+text = "Sprite Enhancements"
+help_text = "Gives some sprites more colors than the original hardware allowed."
+
+[node name="ButtonPrompts" parent="SafeArea/Lists/Enhancements" unique_id=284770320 instance=ExtResource("8_xhfd3")]
+setting = &"button_prompts"
+choice_help = PackedStringArray("Name the action to take, such as \"Confirm\".", "Show the button to press.")
+text = "Button Prompts"
+
+[node name="EdgeScrollingFix" type="Node" parent="SafeArea/Lists/Enhancements" unique_id=1342515803]
+script = ExtResource("setting")
+setting = &"edge_scrolling_fix"
+choices = PackedStringArray("Fix", "Crop", "Off")
+off_choice = 2
+choice_help = PackedStringArray("Experimental feature to hide scrolling artifacts at the edge of the screen.", "Crop the screen edge to conceal scrolling artifacts.", "Original behavior.")
+text = "Edge Scroll Fix"
+
+[node name="AudioHeading" type="Node" parent="SafeArea/Lists/Enhancements" unique_id=1880658798]
+script = ExtResource("heading")
+text = "[Audio]"
+
+[node name="ModernMusic" parent="SafeArea/Lists/Enhancements" unique_id=369497485 instance=ExtResource("8_xhfd3")]
+setting = &"modern_music"
+confirm_choice = 0
+confirm_question = "Only two songs were ever finished. They get repetitive. Are you really suuuure?"
+text = "Modern Music"
+help_text = "Plays the full modern soundtrack. Off uses only the original music."
+
+[node name="AudioProcessing" parent="SafeArea/Lists/Enhancements" unique_id=26840425 instance=ExtResource("8_xhfd3")]
+setting = &"audio_processing"
+text = "Audio Processing"
+help_text = "Adds effects, such as echo, that help sounds blend with the music."
+
+[node name="AmbientSounds" parent="SafeArea/Lists/Enhancements" unique_id=2009528590 instance=ExtResource("8_xhfd3")]
+setting = &"ambient_sounds"
+text = "Ambient Sounds"
+help_text = "Plays background sounds, such as wind and birdsong."
+
+[node name="MumbleSpeech" parent="SafeArea/Lists/Enhancements" unique_id=235658017 instance=ExtResource("8_xhfd3")]
+setting = &"mumble_speech"
+text = "Mumble Speech"
+help_text = "Characters mumble as their words appear."
+
+[node name="Footsteps" parent="SafeArea/Lists/Enhancements" unique_id=1894140392 instance=ExtResource("8_xhfd3")]
+setting = &"footsteps"
+text = "Footsteps"
+help_text = "Plays a sound as you walk."
+
+[node name="HelpBox" parent="SafeArea/Lists/Enhancements" unique_id=1048362373 instance=ExtResource("11_help")]
+layout_mode = 1
+
+[node name="Gameplay" type="Control" parent="SafeArea/Lists" unique_id=1949105947]
+visible = false
+custom_minimum_size = Vector2(224, 72)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("list")
+visible_rows = 8
+box_row = 3
+arrow_placement = 1
+
+[node name="MessageSpeed" parent="SafeArea/Lists/Gameplay" unique_id=1429810935 instance=ExtResource("10_speed")]
+setting = &"message_speed"
+text = "Message Speed"
+help_text = "How fast text appears. A fuller bar is faster."
+
+[node name="CombatSpeed" parent="SafeArea/Lists/Gameplay" unique_id=1915429618 instance=ExtResource("10_speed")]
+setting = &"combat_speed"
+text = "Combat Speed"
+help_text = "How fast battles play out. A fuller bar is faster."
+
+[node name="MenuRepeatDelay" parent="SafeArea/Lists/Gameplay" unique_id=1489189676 instance=ExtResource("10_speed")]
+setting = &"repeat_delay"
+values = [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55]
+text = "Menu Repeat Delay"
+help_text = "How long to hold a direction before the menu keeps moving. A fuller bar is longer."
+
+[node name="MenuRepeatSpeed" parent="SafeArea/Lists/Gameplay" unique_id=2101109107 instance=ExtResource("10_speed")]
+setting = &"repeat_interval"
+values = [0.2, 0.17, 0.14, 0.12, 0.1, 0.08, 0.06, 0.05, 0.04]
+text = "Menu Repeat Speed"
+help_text = "How fast the menu moves while you hold a direction. A fuller bar is faster."
+
+[node name="HelpBox" parent="SafeArea/Lists/Gameplay" unique_id=1206507019 instance=ExtResource("11_help")]
+layout_mode = 1
+
+[node name="Keybinds" type="Control" parent="SafeArea/Lists" unique_id=639105251]
+visible = false
+custom_minimum_size = Vector2(240, 136)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("list")
+visible_rows = 8
+box_row = 3
+arrow_placement = 1
+
+[node name="Device" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=13100207]
+script = ExtResource("device")
+choices = PackedStringArray("Mouse + Keyboard", "Controller")
+choice_help = PackedStringArray()
+text = "Device"
+help_text = "Choose which device's controls to show and change below."
+
+[node name="ControllerPreset" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=186349038]
+script = ExtResource("cpreset")
+choice_help = PackedStringArray("Confirm with the bottom button and cancel with the right one.", "Laid out like an NES controller. Cancel is the left button.", "Your own button layout.")
+text = "Preset"
+skip_when_disabled = true
+
+[node name="PromptType" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=749882257]
+script = ExtResource("ptype")
+setting = &"prompt_type"
+choices = PackedStringArray("Auto", "Mouse + Keyboard", "NES", "SNES", "PlayStation", "Xbox")
+choice_help = PackedStringArray("Show the buttons of the device you\'re using.")
+text = "Prompt Type"
+help_text = "Always show this device's buttons."
+
+[node name="ControlsHeading" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1909890049]
+script = ExtResource("heading")
+text = "[Controls]"
+
+[node name="KeyUp" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1831256721]
+script = ExtResource("bind")
+setting = &"key_up"
+choice_help = PackedStringArray()
+text = "Up"
+help_text = "Move up."
+
+[node name="KeyDown" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1895841853]
+script = ExtResource("bind")
+setting = &"key_down"
+choice_help = PackedStringArray()
+text = "Down"
+help_text = "Move down."
+
+[node name="KeyLeft" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=959835635]
+script = ExtResource("bind")
+setting = &"key_left"
+choice_help = PackedStringArray()
+text = "Left"
+help_text = "Move left."
+
+[node name="KeyRight" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1485541349]
+script = ExtResource("bind")
+setting = &"key_right"
+choice_help = PackedStringArray()
+text = "Right"
+help_text = "Move right."
+
+[node name="KeyConfirm" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1854005157]
+script = ExtResource("bind")
+setting = &"key_confirm"
+choice_help = PackedStringArray()
+text = "Confirm"
+help_text = "Choose things, talk to people and continue messages."
+
+[node name="KeyCancel" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=362224603]
+script = ExtResource("bind")
+setting = &"key_cancel"
+choice_help = PackedStringArray()
+text = "Cancel"
+help_text = "Go back, or show a whole message at once."
+
+[node name="KeyMenu" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1693302239]
+script = ExtResource("bind")
+setting = &"key_menu"
+choice_help = PackedStringArray()
+text = "Menu"
+help_text = "Open the menu."
+
+[node name="KeyPreviousTab" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1682497785]
+script = ExtResource("bind")
+setting = &"key_previous_tab"
+choice_help = PackedStringArray()
+text = "Previous Tab"
+help_text = "Go to the previous section of a menu."
+
+[node name="KeyNextTab" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=821438510]
+script = ExtResource("bind")
+setting = &"key_next_tab"
+choice_help = PackedStringArray()
+text = "Next Tab"
+help_text = "Go to the next section of a menu."
+
+[node name="ButtonConfirm" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1839546184]
+script = ExtResource("bind")
+setting = &"button_confirm"
+for_controller = true
+choice_help = PackedStringArray()
+text = "Confirm"
+help_text = "Choose things, talk to people and continue messages."
+
+[node name="ButtonCancel" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1225031867]
+script = ExtResource("bind")
+setting = &"button_cancel"
+for_controller = true
+choice_help = PackedStringArray()
+text = "Cancel"
+help_text = "Go back, or show a whole message at once."
+
+[node name="ButtonMenu" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=201090494]
+script = ExtResource("bind")
+setting = &"button_menu"
+for_controller = true
+choice_help = PackedStringArray()
+text = "Menu"
+help_text = "Open the menu."
+
+[node name="ButtonPreviousTab" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1819086749]
+script = ExtResource("bind")
+setting = &"button_previous_tab"
+for_controller = true
+choice_help = PackedStringArray()
+text = "Previous Tab"
+help_text = "Go to the previous section of a menu."
+
+[node name="ButtonNextTab" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=934624333]
+script = ExtResource("bind")
+setting = &"button_next_tab"
+for_controller = true
+choice_help = PackedStringArray()
+text = "Next Tab"
+help_text = "Go to the next section of a menu."
+
+[node name="HelpBox" parent="SafeArea/Lists/Keybinds" unique_id=160533680 instance=ExtResource("11_help")]
+layout_mode = 1
+
+[node name="Theme" type="Control" parent="SafeArea/Lists" unique_id=153043918]
+visible = false
+custom_minimum_size = Vector2(200, 88)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("list")
+visible_rows = 8
+box_row = 3
+arrow_placement = 1
+
+[node name="Preset" type="Node" parent="SafeArea/Lists/Theme" unique_id=731904625]
+script = ExtResource("mtheme")
+setting = &"menu_theme"
+text = "Preset"
+help_text = "A set of colors for menus and text boxes."
+disabled_help = "Turn off Use Custom to use a preset."
+enabled_when = ExtResource("themed")
+
+[node name="UseCustom" parent="SafeArea/Lists/Theme" unique_id=1204471983 instance=ExtResource("8_xhfd3")]
+setting = &"use_custom_colors"
+text = "Use Custom"
+help_text = "Pick your own colors instead of using a preset."
+
+[node name="EnableTransparency" parent="SafeArea/Lists/Theme" unique_id=611740447 instance=ExtResource("8_xhfd3")]
+setting = &"enable_transparency"
+text = "Enable Transparency"
+help_text = "An enhancement that adds transparency to menus."
+
+[node name="ColorsHeading" type="Node" parent="SafeArea/Lists/Theme" unique_id=560318874]
+script = ExtResource("heading")
+text = "[Colors]"
+
+[node name="MenuColor" type="Node" parent="SafeArea/Lists/Theme" unique_id=756135752]
+script = ExtResource("mcolor")
+setting = &"custom_menu_color"
+text = "Menu Color"
+help_text = "The background color of menus and text boxes."
+disabled_help = "Turn on Use Custom to pick your own colors."
+enabled_when = ExtResource("custom")
+
+[node name="HighlightColor" type="Node" parent="SafeArea/Lists/Theme" unique_id=909475351]
+script = ExtResource("mcolor")
+setting = &"custom_highlight_color"
+text = "Highlight Color"
+help_text = "The color of the bar behind the selected option."
+disabled_help = "Turn on Use Custom to pick your own colors."
+enabled_when = ExtResource("custom")
+
+[node name="BorderColor" type="Node" parent="SafeArea/Lists/Theme" unique_id=1481371488]
+script = ExtResource("mcolor")
+setting = &"custom_border_color"
+text = "Border Color"
+help_text = "The color of the frame around menus and text boxes."
+disabled_help = "Turn on Use Custom to pick your own colors."
+enabled_when = ExtResource("custom")
+
+[node name="AccentColor" type="Node" parent="SafeArea/Lists/Theme" unique_id=418853206]
+script = ExtResource("maccent")
+text = "Accent Color"
+help_text = "The color of names and settings. Always chosen for you, to suit the menu."
+
+[node name="HelpBox" parent="SafeArea/Lists/Theme" unique_id=82851403 instance=ExtResource("11_help")]
+layout_mode = 1

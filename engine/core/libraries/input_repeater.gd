@@ -4,8 +4,8 @@ extends RefCounted
 ## when a direction is first pressed, then repeats after a delay while it's held.
 ## Watches whether a direction is held, not input events, so a thumbstick's stream
 ## of small movements and the keyboard's own key repeat are both ignored.
-## The delay and repeat speed are player settings (Settings.repeat_delay and
-## Settings.repeat_interval), read each time, so changes apply at once.
+## The delay and repeat speed are player settings (Settings.REPEAT_DELAY and
+## Settings.REPEAT_INTERVAL), read each time, so changes apply at once.
 
 #region Variables
 var _held: StringName = &""
@@ -21,16 +21,16 @@ func update(delta: float, actions: Array[StringName], busy: bool = false) -> Str
 	if held != _held:
 		# Newly pressed (a move now), or released (no move).
 		_held = held
-		_time_to_next = Settings.repeat_delay
+		_time_to_next = Settings.get_value(Settings.REPEAT_DELAY)
 		return held
 	if held == &"":
 		return &""
 	_time_to_next -= delta
 	if busy:
-		_time_to_next = maxf(_time_to_next, Settings.repeat_interval)
+		_time_to_next = maxf(_time_to_next, Settings.get_value(Settings.REPEAT_INTERVAL))
 	if _time_to_next > 0.0:
 		return &""
-	_time_to_next += Settings.repeat_interval
+	_time_to_next += Settings.get_value(Settings.REPEAT_INTERVAL)
 	return held
 #endregion
 

@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://c3n8w5r6yq2ja"]
+
+[ext_resource type="Script" uid="uid://rm5bucjqo0p5" path="res://engine/scenes/ui/widgets/setting_option.gd" id="1_setting"]
+
+[node name="SpeedOption" type="Node" unique_id=383124306]
+script = ExtResource("1_setting")
+values = [9, 8, 7, 6, 5, 4, 3, 2, 1]
+choices = PackedStringArray("1", "2", "3", "4", "5", "6", "7", "8", "9")
+control_type = 1
+choice_help = PackedStringArray()
+metadata/_custom_type_script = "uid://rm5bucjqo0p5"

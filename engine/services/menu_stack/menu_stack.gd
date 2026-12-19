@@ -8,6 +8,7 @@ extends Node
 ##   menu_navigate(direction: Vector2i)   up is (0, -1), down is (0, 1)
 ##   menu_confirm()                       A
 ##   menu_cancel()                        B
+##   menu_change_tab(direction: int)      the previous tab (-1) or next tab (1) button
 ##   menu_is_busy() -> bool              true to make a held direction wait
 ## While any menu is open, direction, A and B input is used up here, so the world
 ## doesn't also react. With no menu open, this reads nothing.
@@ -26,7 +27,8 @@ const DIRECTION_VECTORS: Dictionary[StringName, Vector2i] = {
 }
 ## Every action a menu uses; swallowed while a menu is open.
 const MENU_ACTIONS: Array[StringName] = [InputActions.UP, InputActions.DOWN,
-	InputActions.LEFT, InputActions.RIGHT, InputActions.CONFIRM, InputActions.CANCEL]
+	InputActions.LEFT, InputActions.RIGHT, InputActions.CONFIRM, InputActions.CANCEL,
+	InputActions.PREVIOUS_TAB, InputActions.NEXT_TAB]
 #endregion
 
 #region Variables
@@ -38,6 +40,7 @@ var _repeater: InputRepeater = InputRepeater.new()
 func _ready() -> void:
 	# Menus are used while the game is paused, so this keeps running then too.
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(UiSounds.new())
 
 
 func _process(delta: float) -> void:
@@ -57,6 +60,10 @@ func _input(event: InputEvent) -> void:
 		_call_if_present(menu, &"menu_confirm")
 	elif event.is_action_pressed(InputActions.CANCEL):
 		_call_if_present(menu, &"menu_cancel")
+	elif event.is_action_pressed(InputActions.PREVIOUS_TAB):
+		_change_tab(menu, -1)
+	elif event.is_action_pressed(InputActions.NEXT_TAB):
+		_change_tab(menu, 1)
 	elif not _is_menu_action(event):
 		return
 	get_viewport().set_input_as_handled()
@@ -110,6 +117,11 @@ func _focus_moved() -> void:
 func _call_if_present(menu: Node, method: StringName) -> void:
 	if menu.has_method(method):
 		menu.call(method)
+
+
+func _change_tab(menu: Node, direction: int) -> void:
+	if menu.has_method(&"menu_change_tab"):
+		menu.menu_change_tab(direction)
 
 
 ## True if the menu is still catching up with the last move.

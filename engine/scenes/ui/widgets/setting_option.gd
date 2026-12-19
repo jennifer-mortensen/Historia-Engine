@@ -1,0 +1,103 @@
+@tool
+class_name SettingOption
+extends ChoiceOption
+## A ChoiceOption that shows and changes one of the player's settings. It stays in
+## step with Settings, whatever changes it. Its enabled_when script is asked again
+## each time any setting changes.
+
+#region Constants
+## The Settings script, for its constants. The autoload itself isn't there in the editor.
+const SETTINGS: Script = preload("res://engine/services/settings/settings.gd")
+#endregion
+
+#region Exports
+## Which setting this is.
+@export var setting: StringName = &"":
+	set(value):
+		setting = value
+		_show_setting()
+## The value each choice stands for, in the same order. Leave empty for on/off
+## settings (off first) and enums, which go by the order of the choices.
+@export var values: Array = []:
+	set(value):
+		values = value
+		_show_setting()
+
+@export_group("Confirmation")
+## The choice that asks the player to confirm first, counted from 0. -1 for none.
+@export var confirm_choice: int = -1
+## What it asks.
+@export_multiline var confirm_question: String = ""
+#endregion
+
+#region Engine Callbacks
+func _ready() -> void:
+	super()
+	_show_setting()
+	if not Engine.is_editor_hint():
+		Settings.changed.connect(_on_setting_changed)
+
+
+func _validate_property(property: Dictionary) -> void:
+	if property.name == "setting":
+		property.hint = PROPERTY_HINT_ENUM
+		property.hint_string = ",".join(PackedStringArray(SETTINGS.DEFAULTS.keys()))
+	elif property.name == "current":
+		property.usage = PROPERTY_USAGE_NONE  # It comes from the setting.
+#endregion
+
+#region Private Functions
+func _pick(index: int) -> void:
+	if index == confirm_choice:
+		var answer: ConfirmPrompt.Answer = await ConfirmPrompt.ask(self, confirm_question, ConfirmPrompt.Answer.NO)
+		if answer != ConfirmPrompt.Answer.YES:
+			return
+	super(index)
+	Settings.set_value(setting, _value_of(index))
+
+
+## A volume's sound comes out of the bus it controls, so the player hears the new volume.
+func _change_sound_bus() -> StringName:
+	var bus: StringName = AudioMixer.bus_for_volume(setting)
+	return super() if bus.is_empty() else bus
+
+
+## Shows the setting's current value. In the editor, that's its default.
+func _show_setting() -> void:
+	if not SETTINGS.DEFAULTS.has(setting):
+		return
+	if Engine.is_editor_hint() or not is_node_ready():
+		current = _index_of(SETTINGS.DEFAULTS[setting])
+	else:
+		current = _index_of(Settings.get_value(setting))
+
+
+## The value a choice stands for.
+func _value_of(index: int) -> Variant:
+	if not values.is_empty():
+		return values[index]
+	if SETTINGS.DEFAULTS[setting] is bool:
+		return index == 1
+	return index
+
+
+## The choice that stands for a value. If values doesn't list it, this is the nearest
+## number, or the first choice if it isn't a number.
+func _index_of(value: Variant) -> int:
+	if values.is_empty():
+		return int(value)
+	if not (value is int or value is float):
+		return maxi(values.find(value), 0)
+	var nearest: int = 0
+	for index in values.size():
+		if absf(values[index] - value) < absf(values[nearest] - value):
+			nearest = index
+	return nearest
+#endregion
+
+#region Signal Handlers
+func _on_setting_changed(changed_setting: StringName) -> void:
+	if changed_setting == setting:
+		_show_setting()
+	refresh_disabled()
+#endregion

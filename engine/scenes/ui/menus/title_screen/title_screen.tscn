@@ -79,42 +79,43 @@ expand_mode = 1
 stretch_mode = 1
 flip_h = true
 
-[node name="SafeArea" type="Control" parent="." unique_id=2039721685]
-anchors_preset = 0
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -144.0
-offset_top = -108.0
-offset_right = 144.0
-offset_bottom = 108.0
-mouse_filter = 2
-script = ExtResource("1_tlw7c")
-metadata/_custom_type_script = "uid://b8tt6lvfpyg8i"
-
-[node name="TitleBlock" type="VBoxContainer" parent="SafeArea" unique_id=241061029]
+[node name="TitleBlock" type="VBoxContainer" parent="TitleBand" unique_id=241061029]
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 15
 anchor_right = 1.0
-offset_top = 42.0
-offset_bottom = 42.0
+anchor_bottom = 1.0
 grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
+alignment = 1
 
-[node name="Title" type="Label" parent="SafeArea/TitleBlock" unique_id=2027902804]
+[node name="Title" type="Label" parent="TitleBand/TitleBlock" unique_id=2027902804]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
 text = "Historia"
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="SafeArea/TitleBlock" unique_id=1609361890]
+[node name="Subtitle" type="Label" parent="TitleBand/TitleBlock" unique_id=1609361890]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SubtitleLabel"
 text = "Wake of Darkness"
 horizontal_alignment = 1
+
+[node name="SafeArea" type="Control" parent="." unique_id=2039721685]
+anchors_preset = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -140.0
+offset_top = -100.0
+offset_right = 140.0
+offset_bottom = 100.0
+mouse_filter = 2
+script = ExtResource("1_tlw7c")
+metadata/_custom_type_script = "uid://b8tt6lvfpyg8i"
 
 [node name="Carousel" type="Control" parent="SafeArea" unique_id=328488672]
 unique_name_in_owner = true

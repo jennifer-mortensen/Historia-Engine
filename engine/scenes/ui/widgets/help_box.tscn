@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://b4x6t2m8wk5pe"]
+
+[ext_resource type="Script" uid="uid://5nq0b5pj5hct" path="res://engine/scenes/ui/widgets/help_box.gd" id="1_help"]
+
+[node name="HelpBox" type="Panel" unique_id=1746203985]
+layout_mode = 3
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = 48.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"MenuFrame"
+script = ExtResource("1_help")
+idle_text = "Confirm: Select
+Cancel: Exit"

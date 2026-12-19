@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://engine/scenes/ui/widgets/confirm_prompt.gd" id="1_prompt"]
+[ext_resource type="Script" path="res://engine/scenes/ui/layout/safe_area.gd" id="2_safe"]
+[ext_resource type="Script" path="res://engine/scenes/ui/widgets/response_list.gd" id="3_list"]
+[ext_resource type="Script" path="res://engine/scenes/ui/widgets/menu_option.gd" id="4_option"]
+[ext_resource type="Script" path="res://engine/scenes/ui/widgets/message_window.gd" id="5_window"]
+
+[node name="ConfirmPrompt" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_prompt")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SafeArea" type="Control" parent="Root"]
+anchors_preset = 0
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -140.0
+offset_top = -100.0
+offset_right = 140.0
+offset_bottom = 100.0
+mouse_filter = 2
+script = ExtResource("2_safe")
+
+[node name="Question" type="Panel" parent="Root/SafeArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -48.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("5_window")
+
+[node name="Answers" type="Control" parent="Root/SafeArea"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 48)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -56.0
+offset_top = -96.0
+offset_bottom = -48.0
+grow_horizontal = 0
+grow_vertical = 0
+script = ExtResource("3_list")
+frame_padding = 8
+selection_style = 1
+arrow_placement = 2
+
+[node name="Yes" type="Node" parent="Root/SafeArea/Answers"]
+unique_name_in_owner = true
+script = ExtResource("4_option")
+text = "Yes"
+
+[node name="No" type="Node" parent="Root/SafeArea/Answers"]
+unique_name_in_owner = true
+script = ExtResource("4_option")
+text = "No"
