@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_script")
-id = &"elven"
-display_name = "Elven"
+id = &"warden"
+display_name = "Warden"
 menu_color = &"olive_1"
 highlight_color = &"leaf_2"
 border_color = &"leaf_4"

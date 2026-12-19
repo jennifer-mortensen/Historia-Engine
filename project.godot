@@ -56,7 +56,7 @@ project/assembly_name="BestieProject"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/dialogue_manager/plugin.cfg", "res://addons/phantom_camera/plugin.cfg")
+enabled=PackedStringArray("res://addons/dialogue_manager/plugin.cfg", "res://addons/palette_picker/plugin.cfg", "res://addons/phantom_camera/plugin.cfg")
 
 [global_group]
 

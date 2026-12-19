@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_script")
-id = &"silent_archive"
-display_name = "Silent Archive"
+id = &"keeper"
+display_name = "Keeper"
 menu_color = &"blue_1"
 highlight_color = &"blue_2"
 border_color = &"grey_3"

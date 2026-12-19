@@ -6,7 +6,3 @@
 script = ExtResource("1_script")
 id = &"historia"
 display_name = "Historia"
-menu_color = &"black_1"
-highlight_color = &"blue_1"
-border_color = &"grey_3"
-accent_color = &"brown_4"
