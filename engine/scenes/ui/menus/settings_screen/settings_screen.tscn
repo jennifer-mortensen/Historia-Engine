@@ -13,7 +13,6 @@
 [ext_resource type="Script" uid="uid://cbubin1ph3c5k" path="res://engine/scenes/ui/menus/settings_screen/menu_color_option.gd" id="mcolor"]
 [ext_resource type="Script" uid="uid://bebp455tvk7ta" path="res://engine/scenes/ui/menus/settings_screen/menu_theme_option.gd" id="mtheme"]
 [ext_resource type="Script" uid="uid://4tyx4dvyn3sb" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/uses_custom_colors.gd" id="custom"]
-[ext_resource type="Script" uid="uid://dmug6gl1rdbge" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/uses_menu_theme.gd" id="themed"]
 [ext_resource type="Script" uid="uid://gcxocxi256tp" path="res://engine/scenes/ui/menus/settings_screen/menu_accent_option.gd" id="maccent"]
 [ext_resource type="Script" uid="uid://bw2u0nkscg2bd" path="res://engine/scenes/ui/menus/settings_screen/enhancement_preset_option.gd" id="preset"]
 [ext_resource type="Script" uid="uid://ckr4c6cbm7vto" path="res://engine/scenes/ui/menus/settings_screen/prompt_type_option.gd" id="ptype"]
@@ -116,7 +115,6 @@ help_text = "Stops the picture from tearing as it moves. May add a tiny input de
 script = ExtResource("setting")
 setting = &"crt_filter"
 choices = PackedStringArray("Off", "Light", "Heavy")
-off_choice = 0
 choice_help = PackedStringArray("A clean, sharp picture.", "Adds the faint scanlines of an old TV.", "The full look of an old TV. Needs a faster computer.")
 text = "CRT Filter"
 
@@ -233,7 +231,6 @@ text = "Button Prompts"
 script = ExtResource("setting")
 setting = &"edge_scrolling_fix"
 choices = PackedStringArray("Fix", "Crop", "Off")
-off_choice = 2
 choice_help = PackedStringArray("Experimental feature to hide scrolling artifacts at the edge of the screen.", "Crop the screen edge to conceal scrolling artifacts.", "Original behavior.")
 text = "Edge Scroll Fix"
 
@@ -472,20 +469,13 @@ arrow_placement = 1
 [node name="Preset" type="Node" parent="SafeArea/Lists/Theme" unique_id=731904625]
 script = ExtResource("mtheme")
 setting = &"menu_theme"
-text = "Preset"
-help_text = "A set of colors for menus and text boxes."
-disabled_help = "Turn off Use Custom to use a preset."
-enabled_when = ExtResource("themed")
+text = "Palette"
+help_text = "A set of colors for menus and text boxes. Custom lets you pick your own."
 
-[node name="UseCustom" parent="SafeArea/Lists/Theme" unique_id=1204471983 instance=ExtResource("8_xhfd3")]
-setting = &"use_custom_colors"
-text = "Use Custom"
-help_text = "Pick your own colors instead of using a preset."
-
-[node name="EnableTransparency" parent="SafeArea/Lists/Theme" unique_id=611740447 instance=ExtResource("8_xhfd3")]
-setting = &"enable_transparency"
-text = "Enable Transparency"
-help_text = "An enhancement that adds transparency to menus."
+[node name="Transparency" parent="SafeArea/Lists/Theme" unique_id=611740447 instance=ExtResource("9_volume")]
+setting = &"transparency"
+text = "Transparency"
+help_text = "An enhancement that makes menus see-through. Each step takes off 2% of their opacity."
 
 [node name="ColorsHeading" type="Node" parent="SafeArea/Lists/Theme" unique_id=560318874]
 script = ExtResource("heading")
@@ -496,7 +486,7 @@ script = ExtResource("mcolor")
 setting = &"custom_menu_color"
 text = "Menu Color"
 help_text = "The background color of menus and text boxes."
-disabled_help = "Turn on Use Custom to pick your own colors."
+disabled_help = "Set the palette to Custom to pick your own colors."
 enabled_when = ExtResource("custom")
 
 [node name="HighlightColor" type="Node" parent="SafeArea/Lists/Theme" unique_id=909475351]
@@ -504,7 +494,7 @@ script = ExtResource("mcolor")
 setting = &"custom_highlight_color"
 text = "Highlight Color"
 help_text = "The color of the bar behind the selected option."
-disabled_help = "Turn on Use Custom to pick your own colors."
+disabled_help = "Set the palette to Custom to pick your own colors."
 enabled_when = ExtResource("custom")
 
 [node name="BorderColor" type="Node" parent="SafeArea/Lists/Theme" unique_id=1481371488]
@@ -512,7 +502,7 @@ script = ExtResource("mcolor")
 setting = &"custom_border_color"
 text = "Border Color"
 help_text = "The color of the frame around menus and text boxes."
-disabled_help = "Turn on Use Custom to pick your own colors."
+disabled_help = "Set the palette to Custom to pick your own colors."
 enabled_when = ExtResource("custom")
 
 [node name="AccentColor" type="Node" parent="SafeArea/Lists/Theme" unique_id=418853206]

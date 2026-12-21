@@ -45,14 +45,6 @@ enum ControlType { CYCLE, STEPS }
 			return
 		starts_empty = value
 		changed.emit()
-## Which choice means the option is switched off, counted from 0. It shows in white, and
-## the others in color, so it's easy to see what's off. -1 if none of them does.
-@export var off_choice: int = -1:
-	set(value):
-		if off_choice == value:
-			return
-		off_choice = value
-		changed.emit()
 ## Help text for each choice, in the same order, for when they need explaining one by
 ## one. Leave empty to use Help Text for all of them.
 @export var choice_help: PackedStringArray = []
@@ -95,17 +87,6 @@ func pick(index: int) -> void:
 ## The text of the choice that's showing, or "" if there isn't one.
 func current_text() -> String:
 	return choices[current] if current >= 0 and current < choices.size() else ""
-
-
-## True if the choice that's showing means the option is switched off.
-func is_off() -> bool:
-	return off_choice >= 0 and current == off_choice
-
-
-## True if the value should be greyed out, as well as the name. Usually only the name of a
-## disabled option is.
-func has_grey_value() -> bool:
-	return false
 
 
 func get_help_text() -> String:

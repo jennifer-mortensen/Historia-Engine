@@ -2,7 +2,7 @@
 class_name MenuColorOption
 extends SettingOption
 ## One of the custom menu color rows. It offers the colors in its setting's ColorSet: see
-## Settings.COLOR_SETS. While Use Custom is off, it shows the preset's color instead.
+## Settings.COLOR_SETS. Unless the palette is Custom, it shows the preset's color instead.
 
 #region Engine Callbacks
 func _ready() -> void:
@@ -30,6 +30,6 @@ func current_text() -> String:
 #region Signal Handlers
 func _on_setting_changed(changed_setting: StringName) -> void:
 	super(changed_setting)
-	if changed_setting in [Settings.MENU_THEME, Settings.USE_CUSTOM_COLORS]:
+	if changed_setting == Settings.MENU_THEME:
 		changed.emit()
 #endregion

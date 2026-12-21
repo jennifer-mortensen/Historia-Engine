@@ -28,12 +28,6 @@ const VALUES: Array[Dictionary] = [
 ]
 #endregion
 
-#region Public Functions
-## While it's disabled, no preset applies, so its value is grey too.
-func has_grey_value() -> bool:
-	return disabled
-#endregion
-
 #region Preset Hooks
 func _preset_names() -> PackedStringArray:
 	return NAMES

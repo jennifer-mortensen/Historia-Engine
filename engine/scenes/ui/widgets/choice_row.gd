@@ -30,7 +30,7 @@ func _draw() -> void:
 	MenuStyle.draw_text(self, option.text, PADDING, variation)
 	if has_control(option):
 		var choice_option: ChoiceOption = option as ChoiceOption
-		choice_option.control().draw(self, choice_option, int(size.x) - PADDING, _value_variation(choice_option))
+		choice_option.control().draw(self, choice_option, int(size.x) - PADDING, _value_variation(choice_option, variation))
 #endregion
 
 #region Public Functions
@@ -50,12 +50,10 @@ static func width_for(canvas: Control, for_option: MenuOption) -> int:
 #endregion
 
 #region Private Functions
-## The style for an option's value: in color, or white if it's switched off. A disabled
-## option usually only greys its name, so its value still shows whether it's off.
-func _value_variation(choice_option: ChoiceOption) -> StringName:
-	if choice_option.has_grey_value():
-		return MenuStyle.text_variation(true, selected)
-	if choice_option.is_off():
-		return MenuStyle.text_variation(false, selected)
-	return MenuStyle.VARIATION_ACCENT
+## The style for an option's value: the same as its name, so the whole row matches. Only
+## the blocks of a STEPS control are in the accent color, unless the option is disabled.
+func _value_variation(choice_option: ChoiceOption, name_variation: StringName) -> StringName:
+	if choice_option.control_type == ChoiceOption.ControlType.STEPS and not choice_option.disabled:
+		return MenuStyle.VARIATION_ACCENT
+	return name_variation
 #endregion

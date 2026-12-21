@@ -77,15 +77,14 @@ const BIND_BUTTON_NEXT_TAB: StringName = &"button_next_tab"
 const MESSAGE_SPEED: StringName = &"message_speed"
 const COMBAT_SPEED: StringName = &"combat_speed"
 
-## The ID of the preset that menu colors come from: see MenuThemes.
+## The ID of the palette that menu colors come from: see MenuThemes. MenuThemes.CUSTOM
+## uses the player's own colors, below. They're kept while another palette is picked.
 const MENU_THEME: StringName = &"menu_theme"
-## Whether to use the player's own menu colors, below, in place of the preset's. They're
-## kept while this is off.
-const USE_CUSTOM_COLORS: StringName = &"use_custom_colors"
 const CUSTOM_MENU_COLOR: StringName = &"custom_menu_color"
 const CUSTOM_HIGHLIGHT_COLOR: StringName = &"custom_highlight_color"
 const CUSTOM_BORDER_COLOR: StringName = &"custom_border_color"
-const ENABLE_TRANSPARENCY: StringName = &"enable_transparency"
+## How see-through menus are, from 0 (solid) to MAX_TRANSPARENCY.
+const TRANSPARENCY: StringName = &"transparency"
 
 ## Every setting and its default. A setting that isn't listed here doesn't exist.
 ## Repeat delay is how long a direction is held in a menu before it starts
@@ -146,11 +145,10 @@ const DEFAULTS: Dictionary = {
 	COMBAT_SPEED: 5,
 
 	MENU_THEME: MenuThemes.DEFAULT,
-	USE_CUSTOM_COLORS: false,
 	CUSTOM_MENU_COLOR: &"black_1",
 	CUSTOM_HIGHLIGHT_COLOR: &"blue_2",
 	CUSTOM_BORDER_COLOR: &"grey_3",
-	ENABLE_TRANSPARENCY: false,
+	TRANSPARENCY: 0,
 }
 
 ## The highest volume setting, which plays sounds as they were made.
@@ -158,6 +156,8 @@ const MAX_VOLUME: int = 10
 ## The slowest message or combat speed. 1 is the fastest.
 const MAX_SPEED: int = 9
 const MAX_WINDOW_SCALE: int = 16
+## The most see-through menus can be. See MenuColors.TRANSPARENCY_STEP.
+const MAX_TRANSPARENCY: int = 10
 
 ## The settings that must be one of an enum's values, and which enum.
 const ENUM_SETTINGS: Dictionary = {
@@ -181,6 +181,7 @@ const RANGES: Dictionary = {
 	AMBIENT_VOLUME: Vector2(0, MAX_VOLUME),
 	MESSAGE_SPEED: Vector2(1, MAX_SPEED),
 	COMBAT_SPEED: Vector2(1, MAX_SPEED),
+	TRANSPARENCY: Vector2(0, MAX_TRANSPARENCY),
 	REPEAT_DELAY: Vector2(0.05, 2.0),
 	REPEAT_INTERVAL: Vector2(0.02, 1.0),
 }
@@ -269,7 +270,7 @@ func _is_valid(setting: StringName, value: Variant) -> bool:
 	if COLOR_SETS.has(setting):
 		return COLOR_SETS[setting].colors.has(value)
 	if setting == MENU_THEME:
-		return MenuThemes.find(value) != null
+		return value == MenuThemes.CUSTOM or MenuThemes.find(value) != null
 	if RANGES.has(setting):
 		var limits: Vector2 = RANGES[setting]
 		return value >= limits.x and value <= limits.y

@@ -37,11 +37,6 @@ func choose() -> void:
 	if code != BindPrompt.NONE:
 		UiSounds.play(UiSounds.TICK)
 		InputBindings.bind(setting, code)
-
-
-## An action with no button counts as off, so its "--" is white.
-func is_off() -> bool:
-	return for_controller and not Engine.is_editor_hint() and Settings.get_value(setting) == InputBindings.UNBOUND
 #endregion
 
 #region Private Functions

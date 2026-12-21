@@ -2,18 +2,17 @@ class_name MenuColors
 extends Node
 ## Applies the player's menu colors to the game's theme, so every menu changes at once.
 ## The colors come from a preset (see MenuThemes), or from the player's own choices while
-## Use Custom is on. The rest follow from those, so they're always easy to read.
+## the palette is Custom. The rest follow from those, so they're always easy to read.
 ## Settings adds one when the game starts. The theme file itself never changes.
 
 #region Constants
 ## The settings that change how menus look.
 const SETTINGS_USED: Array[StringName] = [
 	Settings.MENU_THEME,
-	Settings.USE_CUSTOM_COLORS,
 	Settings.CUSTOM_MENU_COLOR,
 	Settings.CUSTOM_HIGHLIGHT_COLOR,
 	Settings.CUSTOM_BORDER_COLOR,
-	Settings.ENABLE_TRANSPARENCY,
+	Settings.TRANSPARENCY,
 ]
 
 ## Disabled text uses the first of these that's readable on what's behind it.
@@ -23,8 +22,8 @@ const DISABLED_ON_HIGHLIGHT: Array[StringName] = [Palette.BLACK, Palette.DARK_GR
 ## just low enough for dark grey on Navy.
 const DISABLED_CONTRAST: float = 2.35
 
-## How solid a menu's background is with Enable Transparency on, from 0 to 1.
-const TRANSPARENT_ALPHA: float = 0.90
+## How much opacity each point of Transparency takes off a menu's background, from 0 to 1.
+const TRANSPARENCY_STEP: float = 0.02
 
 ## The colors in the frame's image that stand for its border and corners. Every other
 ## solid pixel is background.
@@ -55,10 +54,15 @@ func _ready() -> void:
 #endregion
 
 #region Public Functions
+## True while the palette is Custom: the player's own colors.
+static func is_custom() -> bool:
+	return Settings.get_value(Settings.MENU_THEME) == MenuThemes.CUSTOM
+
+
 ## The palette ID of the color in use for one of the custom color settings, such as
-## Settings.CUSTOM_MENU_COLOR. While Use Custom is off, that's the preset's color.
+## Settings.CUSTOM_MENU_COLOR. Unless the palette is Custom, that's the preset's color.
 static func color_in_use(setting: StringName) -> StringName:
-	if Settings.get_value(Settings.USE_CUSTOM_COLORS):
+	if is_custom():
 		return Settings.get_value(setting)
 	var preset: MenuTheme = MenuThemes.find(Settings.get_value(Settings.MENU_THEME))
 	match setting:
@@ -74,7 +78,7 @@ static func color_in_use(setting: StringName) -> StringName:
 ## lightest shade of the menu's own ramp, so it always suits the menu. Black has no other
 ## shades, so it uses gold.
 static func accent_in_use() -> StringName:
-	if not Settings.get_value(Settings.USE_CUSTOM_COLORS):
+	if not is_custom():
 		return MenuThemes.find(Settings.get_value(Settings.MENU_THEME)).accent_color
 	var menu: StringName = color_in_use(Settings.CUSTOM_MENU_COLOR)
 	return Palette.GOLD if menu == Palette.BLACK else Palette.lightest(menu)
@@ -110,8 +114,7 @@ func _first_readable(ids: Array[StringName], background: StringName) -> StringNa
 ## Recolors the frame's image.
 func _draw_frame(menu: StringName, border: StringName) -> void:
 	var fill_color: Color = Palette.color_of(menu)
-	if Settings.get_value(Settings.ENABLE_TRANSPARENCY):
-		fill_color.a = TRANSPARENT_ALPHA
+	fill_color.a = 1.0 - TRANSPARENCY_STEP * Settings.get_value(Settings.TRANSPARENCY)
 	var border_color: Color = Palette.color_of(border)
 	# A darker shade rounds off the corners. The shade below white is too light for that.
 	var corner: StringName = Palette.DARK_GREY if border == Palette.WHITE else Palette.darker(border)

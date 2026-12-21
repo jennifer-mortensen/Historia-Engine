@@ -9,6 +9,11 @@ extends Object
 const FOLDER: String = "res://data/ui/menu_themes"
 ## The ID of the preset the game starts with. It's listed first.
 const DEFAULT: StringName = &"historia"
+## The ID that means the player's own colors. It's always last, and has no MenuTheme file,
+## so find returns null for it.
+const CUSTOM: StringName = &"custom"
+## What the Palette row calls it.
+const CUSTOM_NAME: String = "Custom"
 #endregion
 
 #region Variables
