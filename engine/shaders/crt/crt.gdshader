@@ -53,6 +53,9 @@ group_uniforms Phosphor_Mask;
 // only makes stripes.
 uniform int mask_type : hint_enum("None", "Fine Stripes", "Slot Mask", "Coarse Dots") = 0;
 uniform float mask_strength : hint_range(0.0, 1.0) = 0.0;
+// Bright phosphors glow past the mask's gaps, so the pattern fades on bright colours (such
+// as white text) and shows most in mid-tones. How much of it is gone at full white.
+uniform float mask_highlight_fade : hint_range(0.0, 1.0, 0.05) = 0.7;
 
 group_uniforms Glow;
 // Light scattering in the screen's glass: a faint, wide haze, so dark areas beside
@@ -78,8 +81,10 @@ uniform float curvature_amount : hint_range(0.0, 1.0, 0.05) = 0.0;
 // game's pixels no longer land evenly on window pixels, so a preset that uses it needs
 // some horizontal softness, or columns come out unevenly wide.
 uniform float picture_size : hint_range(0.5, 1.0, 0.01) = 1.0;
-// Rounds the picture's corners (CrtFilters.CORNER_RADIUS).
-uniform bool rounded_corners = false;
+// How round the picture's corners are: 0 is square, 1 is CrtFilters.CORNER_RADIUS (the
+// most, so the curvature guide always shows the worst case). Older tubes are rounder;
+// later, flatter ones squarer.
+uniform float corner_roundness : hint_range(0.0, 1.0, 0.05) = 0.0;
 // Darkens towards the edges.
 uniform float vignette : hint_range(0.0, 1.0) = 0.0;
 // How grey black is: the unlit glass, the room's light on it, and a brightness knob set
@@ -437,8 +442,8 @@ void fragment() {
 	vec2 outline_point = (outline * 0.5 + 0.5) * game_size;
 	vec2 to_edge = min(outline_point, game_size - outline_point);
 	float shown = clamp(min(to_edge.x, to_edge.y) * scale + 0.5, 0.0, 1.0);
-	if (rounded_corners) {
-		float d = rounded_box(bezel * game_size * 0.5, game_size * 0.5, corner_radius);
+	if (corner_roundness > 0.0) {
+		float d = rounded_box(bezel * game_size * 0.5, game_size * 0.5, corner_radius * corner_roundness);
 		shown *= clamp(-d * scale + 0.5, 0.0, 1.0);
 	}
 
@@ -471,7 +476,8 @@ void fragment() {
 	colour *= 1.0 - glow - glass_scatter;
 	// By the picture's own scale: a smaller picture (picture_size) has smaller game pixels.
 	if (mask_type > 0 && scale >= 3.0) {
-		colour *= phosphor_mask(FRAGCOORD.xy);
+		float lit = clamp(dot(colour, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);
+		colour *= mix(vec3(1.0), phosphor_mask(FRAGCOORD.xy), 1.0 - mask_highlight_fade * lit);
 	}
 	// The haze comes after the scanlines and mask: it's light scattering in the glass in
 	// front of them, so it fills the gaps between lines instead of being striped by them.

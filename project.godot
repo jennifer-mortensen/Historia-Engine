@@ -13,6 +13,7 @@ config_version=5
 config/name="Historia: Wake of Darkness"
 run/main_scene="uid://dd7xs213onn4"
 config/features=PackedStringArray("4.8", "Forward Plus")
+run/max_fps=60
 config/icon="res://assets/textures/ui/icons/icon.svg"
 
 [audio]
@@ -408,10 +409,6 @@ locale/translations_pot_files=PackedStringArray("res://_test_campaign/dialogue/f
 2d_render/layer_2="Shadow"
 2d_physics/layer_1="TileLayer"
 2d_physics/layer_5="Actionables"
-
-[physics]
-
-common/physics_ticks_per_second=165
 
 [rendering]
 
