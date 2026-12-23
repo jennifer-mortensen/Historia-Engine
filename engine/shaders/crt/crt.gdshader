@@ -26,6 +26,9 @@ uniform sampler2D scatter_texture : hint_default_black, filter_linear, repeat_di
 // One pixel: how bright the whole picture is, eased over time (see breathing.gdshader),
 // as a square root.
 uniform sampler2D breathing_texture : hint_default_black, filter_nearest, repeat_disable;
+// A column: how strained the set's voltage is at each row, built up down the frame (see
+// scan_sag.gdshader), from 0 to 1.
+uniform sampler2D sag_texture : hint_default_black, filter_linear, repeat_disable;
 
 group_uniforms Scanlines;
 // How dark the gaps between lines get. 0 means no scanlines.
@@ -46,16 +49,26 @@ uniform float edge_softness : hint_range(0.0, 1.0, 0.01) = 0.0;
 // Red and blue drift out of line with green towards the edges, by this many game pixels
 // at the corners: the three beams never quite meet away from the middle.
 uniform float convergence : hint_range(0.0, 2.0, 0.05) = 0.0;
+// Crisper edges along each line, like the sharpness control and velocity modulation of
+// late sets (Sony's especially), which sped the beam up and slowed it down at edges.
+// Every edge gets a thin bright rim on its light side and a dark one on its dark side,
+// which also wins back crispness lost to horizontal softness. 0 is off.
+uniform float sharpness : hint_range(0.0, 1.0, 0.05) = 0.0;
 
 group_uniforms Phosphor_Mask;
 // The pattern of red, green and blue dots. Left off while a game pixel covers fewer than
 // 3 window pixels (counting picture_size), where it can't be drawn finely enough and
-// only makes stripes.
-uniform int mask_type : hint_enum("None", "Fine Stripes", "Slot Mask", "Coarse Dots") = 0;
+// only makes stripes. Aperture Grille is tall, unbroken stripes of red, green and blue
+// with a dark gap after each set, like the grille of fine wires in a Trinitron-style tube.
+uniform int mask_type : hint_enum("None", "Fine Stripes", "Slot Mask", "Coarse Dots", "Aperture Grille") = 0;
 uniform float mask_strength : hint_range(0.0, 1.0) = 0.0;
 // Bright phosphors glow past the mask's gaps, so the pattern fades on bright colours (such
 // as white text) and shows most in mid-tones. How much of it is gone at full white.
 uniform float mask_highlight_fade : hint_range(0.0, 1.0, 0.05) = 0.7;
+// An aperture grille is held steady by two thin wires stretched across it, which show as
+// faint dark lines about a third of the way down and up. How dark they are (0 is none).
+// They're part of the tube, so they stay put while the picture moves.
+uniform float grille_wires : hint_range(0.0, 0.5, 0.01) = 0.0;
 
 group_uniforms Glow;
 // Light scattering in the screen's glass: a faint, wide haze, so dark areas beside
@@ -97,6 +110,10 @@ uniform float brightness : hint_range(0.5, 2.0, 0.01) = 1.0;
 // colours richer, while black and white stay where they are. 1 is the game's own;
 // about 1.1 is a real tube's.
 uniform float gamma : hint_range(0.8, 1.5, 0.01) = 1.0;
+// The set's colour knob: how strong colours are. 1 is the game's own; higher is more
+// vivid, like the bright picture modes of later sets. Too high and strong colours flatten
+// into solid patches.
+uniform float saturation : hint_range(0.5, 1.5, 0.01) = 1.0;
 // Bright colours ease into full brightness instead of hitting a hard ceiling, like
 // phosphors nearing their limit. How far below full brightness the easing starts (0 is
 // off: a hard ceiling).
@@ -118,6 +135,13 @@ uniform float breathing : hint_range(0.0, 0.05, 0.001) = 0.0;
 // narrower, so edges beside a bright band bow outward and beside a dark one pinch in.
 // How much a white line on a black screen widens (and a black line on white narrows).
 uniform float bright_distortion : hint_range(0.0, 0.05, 0.001) = 0.0;
+// The set's voltage sags as the beam draws bright lines, and only recovers slowly, so on a
+// bright picture the lines get wider towards the bottom of the screen. How much wider the
+// bottom gets on a white screen (0.01 is 1%). Lines only ever widen, so the outline stays.
+uniform float scan_sag : hint_range(0.0, 0.05, 0.001) = 0.0;
+// How long the voltage takes to recover, in picture heights of scanning. Longer lets the
+// strain from the top reach further down. GameView reads this.
+uniform float scan_sag_recovery : hint_range(0.1, 2.0, 0.05) = 0.5;
 // One corner out of adjustment, pulled in by this many game pixels. It fades out well
 // before the middle of the screen.
 uniform float corner_warp : hint_range(0.0, 8.0, 0.1) = 0.0;
@@ -127,6 +151,45 @@ uniform vec2 warp_corner = vec2(1.0, -1.0);
 // Lines that aren't straight: the top few hook sideways, as on a worn set, and vertical
 // lines below sway in a gentle S. The hook's size at the very top, in game pixels.
 uniform float line_bend : hint_range(0.0, 8.0, 0.1) = 0.0;
+// Off, the picture is enlarged a touch so its flaws never pull it in from the bezel: they
+// move the picture inside a fixed outline. On, they move its edges too, as on flat sets,
+// whose picture often sat visibly crooked inside the bezel, leaving a black border of
+// uneven thickness.
+uniform bool flaws_move_edges = false;
+// The shape of each edge of the picture, in game pixels pulled inward (below 0, pushed
+// out). A real set's edges are mostly straight lines leaning at slightly different angles,
+// plus a gentle bow that rarely peaks in the middle; centred, symmetrical bumps look
+// engineered. Each is: x, how far in the edge's first end is pulled (the top of a side,
+// the left of the top or bottom); y, its other end; z, how far its bow pulls in beyond
+// that straight line (below 0, bulges out); w, where along the edge the bow peaks, from
+// -1 (first end) through 0 (middle) to 1 (other end). The middle of the picture follows
+// smoothly between opposite edges.
+uniform vec4 left_edge = vec4(0.0);
+uniform vec4 right_edge = vec4(0.0);
+uniform vec4 top_edge = vec4(0.0);
+uniform vec4 bottom_edge = vec4(0.0);
+// The beam doesn't sweep across each line evenly, so columns of the picture come out
+// different widths. Flat tubes needed heavy correction for this: a simple curve fighting
+// a less simple fault, so what's left over swings back and forth. Columns are widest in
+// the middle, narrowest partway out, and wide again at the edges. How much wider the
+// widest columns are than the narrowest (0.05 is about 5%); below 0 swaps wide and narrow.
+// The edges stay put. Columns come out unevenly wide unless the preset has some
+// horizontal softness.
+uniform float linearity_wave : hint_range(-0.1, 0.1, 0.005) = 0.0;
+// Where the narrowest columns are, from the middle (0) to the edges (1).
+uniform float wave_dip : hint_range(0.2, 0.8, 0.05) = 0.5;
+// Moves the narrow columns further out on the right and further in on the left (below 0,
+// the other way), by this fraction of the way to the edge, so the two sides don't mirror
+// each other.
+uniform float wave_skew : hint_range(-0.2, 0.2, 0.01) = 0.0;
+// A lopsided linearity fault: columns get steadily wider from one side to the other. How
+// much wider one at the right edge is than one at the left (0.05 is about 5%); below 0,
+// the left is wider. Needs horizontal softness too.
+uniform float side_stretch : hint_range(-0.1, 0.1, 0.005) = 0.0;
+// The same fault up and down: rows get steadily taller from the top to the bottom. How
+// much taller one at the bottom is than one at the top (0.02 is about 2%); below 0, the
+// top is taller. The top and bottom edges stay put.
+uniform float vertical_stretch : hint_range(-0.05, 0.05, 0.001) = 0.0;
 
 group_uniforms Signal;
 // Red and blue slide apart sideways, by this many game pixels.
@@ -197,8 +260,26 @@ float row_brightness(float v) {
 	return sum / 8.0;
 }
 
+// How far one edge (left_edge and the rest) is pulled in at a point along it, t, from -1 at
+// its first end to 1 at its other, in game pixels: a straight line between its two ends,
+// plus its bow. The bow rises from nothing at each end, leaving the corner at a slant
+// rather than flat, to a smooth peak wherever its w puts it.
+float edge_pull(vec4 edge, float t) {
+	t = clamp(t, -1.0, 1.0);
+	float line = mix(edge.x, edge.y, t * 0.5 + 0.5);
+	float peak = clamp(edge.w, -0.95, 0.95);
+	float towards_peak = t < peak ? (t + 1.0) / (peak + 1.0) : (1.0 - t) / (1.0 - peak);
+	return line + edge.z * sin(towards_peak * PI * 0.5);
+}
+
+// The furthest an edge pulls in anywhere along it, in game pixels (0 if it only pushes out).
+float most_pull(vec4 edge) {
+	return max(max(edge.x, edge.y) + max(edge.z, 0.0), 0.0);
+}
+
 // How far out of shape the set's geometry is at a point on the picture (-1 to 1 across):
-// an out-of-adjustment corner and bent lines. Returned in the same units, to add to it.
+// an out-of-adjustment corner, bent lines, an uneven sweep and the shape of each edge.
+// Returned in the same units, to add to it.
 vec2 geometry_flaws(vec2 p) {
 	vec2 game_pixel = 2.0 / game_size;
 	vec2 offset = vec2(0.0);
@@ -214,17 +295,65 @@ vec2 geometry_flaws(vec2 p) {
 		float sway = 0.3 * sin(p.y * 2.4 + 0.6);
 		offset.x += line_bend * game_pixel.x * (hook + sway);
 	}
+	// Both are nothing at the left and right edges, so the picture never pulls in from the
+	// bezel and needs no overscan margin. Reading from further apart squeezes columns
+	// there, and from closer together stretches them.
+	if (linearity_wave != 0.0) {
+		// How far apart columns are read swings like a cosine: closest (widest) in the
+		// middle, furthest (narrowest) at wave_dip, closest again at the edge. Each half
+		// swing averages out, so the picture is back in place at the dip and the edge.
+		// This is that swing added up; columns are read 1 - s to 1 + s apart.
+		// Each side has its own dip. Both sides start at the same width in the middle, so
+		// there's no seam there.
+		float a = min(abs(p.x), 1.0);
+		float s = linearity_wave * 0.5;
+		float dip = clamp(wave_dip + wave_skew * sign(p.x), 0.1, 0.9);
+		float swing = a < dip
+			? -dip * sin(PI * a / dip)
+			: (1.0 - dip) * sin(PI * (a - dip) / (1.0 - dip));
+		offset.x += sign(p.x) * s / PI * swing;
+	}
+	if (left_edge != vec4(0.0) || right_edge != vec4(0.0)) {
+		// Reading from further out pulls the picture in, so the left edge reads further
+		// left and the right further right. Between them it blends evenly across.
+		float left = edge_pull(left_edge, p.y);
+		float right = edge_pull(right_edge, p.y);
+		float across = clamp(p.x * 0.5 + 0.5, 0.0, 1.0);
+		offset.x += game_pixel.x * mix(-left, right, across);
+	}
+	if (top_edge != vec4(0.0) || bottom_edge != vec4(0.0)) {
+		float top = edge_pull(top_edge, p.x);
+		float bottom = edge_pull(bottom_edge, p.x);
+		float down = clamp(p.y * 0.5 + 0.5, 0.0, 1.0);
+		offset.y += game_pixel.y * mix(-top, bottom, down);
+	}
+	if (side_stretch != 0.0) {
+		// Reads columns 1 + s/2 apart at the left edge and 1 - s/2 at the right.
+		offset.x += side_stretch / 4.0 * (1.0 - p.x * p.x);
+	}
+	if (vertical_stretch != 0.0) {
+		// Reads rows 1 + v/2 apart at the top and 1 - v/2 at the bottom.
+		offset.y += vertical_stretch / 4.0 * (1.0 - p.y * p.y);
+	}
 	return offset;
 }
 
 // The most the geometry flaws and the narrowing of dim lines can pull the picture in, in
 // the same units. The picture is enlarged by this much first (overscan), so neither ever
-// pulls it in from the bezel and leaves a gap there.
+// pulls it in from the bezel and leaves a gap there. None when flaws_move_edges is on: the
+// gaps are wanted then.
 vec2 flaw_margin() {
+	if (flaws_move_edges) {
+		return vec2(0.0);
+	}
 	vec2 game_pixel = 2.0 / game_size;
 	// The hook and the S together never pass 1.3 times the bend.
+	// Edges pushed out never leave a gap, so only pulling in needs a margin.
+	vec2 edges = vec2(max(most_pull(left_edge), most_pull(right_edge)),
+		max(most_pull(top_edge), most_pull(bottom_edge)));
 	return corner_warp * game_pixel
-		+ vec2((1.3 * line_bend + line_jitter) * game_pixel.x + bright_distortion, 0.0);
+		+ vec2((1.3 * line_bend + line_jitter) * game_pixel.x + bright_distortion, 0.0)
+		+ edges * game_pixel;
 }
 
 // A soft blur around a point, out to radius: samples spread evenly over a disc in a
@@ -305,7 +434,14 @@ vec3 phosphor_mask(vec2 window_pixel) {
 	float dark = 1.0 - mask_strength;
 	float channel;
 	float row_dim = 1.0;
-	if (mask_type == 1) {
+	// How many window pixels one set of stripes or dots takes up, gap included.
+	float period = 3.0;
+	if (mask_type == 4) {
+		// Red, green, blue, then a gap (channel 3, which lights nothing), unbroken top to
+		// bottom.
+		period = 4.0;
+		channel = mod(p.x, 4.0);
+	} else if (mask_type == 1) {
 		channel = mod(p.x, 3.0);
 	} else if (mask_type == 2) {
 		channel = mod(p.x, 3.0);
@@ -317,11 +453,12 @@ vec3 phosphor_mask(vec2 window_pixel) {
 	} else {
 		channel = mod(floor(p.x / 2.0) + floor(p.y / 2.0), 3.0);
 	}
-	// 1 for the lit channel, 0 for the other two.
+	// 1 for the lit channel, 0 for the others; all 0 in an aperture grille's gap.
 	vec3 lit = 1.0 - min(abs(vec3(channel) - vec3(0.0, 1.0, 2.0)), vec3(1.0));
 	vec3 mask = mix(vec3(dark), vec3(1.0), lit);
-	// Scale up so the average brightness stays the same.
-	float average = (1.0 + 2.0 * dark) / 3.0;
+	// Scale up so the average brightness stays the same. Each channel is lit in one pixel
+	// of every period and dark in the rest.
+	float average = (1.0 + (period - 1.0) * dark) / period;
 	return mask * row_dim / average;
 }
 
@@ -421,6 +558,10 @@ void fragment() {
 		float row = row_brightness(on_picture.y * 0.5 + 0.5);
 		on_picture.x /= 1.0 + bright_distortion * (row - level);
 	}
+	if (scan_sag > 0.0) {
+		float strain = texture(sag_texture, vec2(0.5, clamp(on_picture.y * 0.5 + 0.5, 0.0, 1.0))).r;
+		on_picture.x /= 1.0 + scan_sag * strain;
+	}
 	on_picture = on_picture * (1.0 - flaw_margin()) + geometry_flaws(on_picture);
 
 	// The bend: pushes points outward more the further they are from the centre, so a
@@ -442,6 +583,12 @@ void fragment() {
 	vec2 outline_point = (outline * 0.5 + 0.5) * game_size;
 	vec2 to_edge = min(outline_point, game_size - outline_point);
 	float shown = clamp(min(to_edge.x, to_edge.y) * scale + 0.5, 0.0, 1.0);
+	if (flaws_move_edges) {
+		// The picture's own edges, where the flaws have moved them: anywhere they've
+		// pulled in from the bezel is black.
+		vec2 to_picture_edge = min(point, game_size - point);
+		shown *= clamp(min(to_picture_edge.x, to_picture_edge.y) * scale + 0.5, 0.0, 1.0);
+	}
 	if (corner_roundness > 0.0) {
 		float d = rounded_box(bezel * game_size * 0.5, game_size * 0.5, corner_radius * corner_roundness);
 		shown *= clamp(-d * scale + 0.5, 0.0, 1.0);
@@ -454,12 +601,26 @@ void fragment() {
 	// Fringing is the same everywhere; convergence error grows towards the edges.
 	vec2 misalign = vec2(colour_fringing, 0.0) + convergence * bezel * sqrt(edge);
 	vec3 colour = signal(TEXTURE, point, soft, misalign);
+	if (sharpness > 0.0) {
+		// Compared with the average half a game pixel either side: on flat colour that's
+		// the same, so nothing changes; at an edge the difference pushes the bright side
+		// brighter and the dark side darker, in rims half a game pixel wide.
+		vec3 left = signal(TEXTURE, point - vec2(0.5, 0.0), soft, misalign);
+		vec3 right = signal(TEXTURE, point + vec2(0.5, 0.0), soft, misalign);
+		colour = max(colour + sharpness * (colour - 0.5 * (left + right)), vec3(0.0));
+	}
 	if (ghosting > 0.0) {
 		colour += beam(TEXTURE, point - vec2(ghost_offset, 0.0), soft) * ghosting;
 	}
 	if (bloom > 0.0) {
 		vec3 swell = diffuse(TEXTURE, point, bloom_radius, 12);
 		colour += max(swell - bloom_threshold, vec3(0.0)) * bloom;
+	}
+	if (saturation != 1.0) {
+		// On the signal, before the scanlines and mask, so it doesn't deepen the mask's
+		// own coloured stripes.
+		float grey = dot(colour, vec3(0.2126, 0.7152, 0.0722));
+		colour = max(mix(vec3(grey), colour, saturation), vec3(0.0));
 	}
 
 	if (scanline_strength > 0.0) {
@@ -515,6 +676,21 @@ void fragment() {
 	// faintest grain in black areas into a grey haze.
 	colour = sqrt(max(colour, vec3(0.0)));
 	colour = pow(colour, vec3(gamma));
+	if (grille_wires > 0.0) {
+		// Done here, on the colour as the screen shows it: earlier, the brightest parts
+		// are still past full white (the scanlines brighten each line's middle to make up
+		// for its gaps), and a dimmed value past white still shows as white. So the wires
+		// would vanish in exactly the bright areas where real ones show best. Before the
+		// black level, which is light on the glass, in front of the wires.
+		// Measured on the bezel, so the wires stay put. A third of the way exactly would
+		// land on the dark gap between two scanlines, where there's no light to block, so
+		// they sit a little further out. How far this window pixel is from the nearer
+		// wire, in game pixels; each wire's shadow is about a third of a line thick, with
+		// soft edges a window pixel wide.
+		float from_wire = abs(abs(bezel.y) - 0.34) * 0.5 * game_size.y;
+		float shadow = clamp((0.17 - from_wire) * scale + 0.5, 0.0, 1.0);
+		colour = min(colour, vec3(1.0)) * (1.0 - grille_wires * shadow);
+	}
 	colour = black_level + colour * (1.0 - black_level);
 	if (noise > 0.0 || colour_noise > 0.0) {
 		// Grain rides on the beam, so it's on the lit lines, not in the gaps.

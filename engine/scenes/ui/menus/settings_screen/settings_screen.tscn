@@ -130,8 +130,8 @@ metadata/_custom_type_script = "uid://rm5bucjqo0p5"
 [node name="CrtFilter" type="Node" parent="SafeArea/Lists/Video" unique_id=297739289]
 script = ExtResource("setting")
 setting = &"crt_filter"
-choices = PackedStringArray("Off", "Scanlines Only", "Studio Monitor", "Living Room TV", "Bedroom TV")
-choice_help = PackedStringArray("A clean, sharp picture.", "Adds the faint scanlines of an old TV, and nothing else.", "A fine studio screen: sharp and flat, with a soft glow. Needs a faster computer.", "A good TV at home: a slight curve, a little bloom and colour bleed. Needs a faster computer.", "The old TV in the bedroom: fuzzy, with ghosting and a slow, gentle flicker. Needs a faster computer.")
+choices = PackedStringArray("Off", "Scanlines Only", "Studio", "Living Room", "Millennium", "Bedroom")
+choice_help = PackedStringArray("A clean, sharp picture.", "Adds the faint scanlines of an old TV, and nothing else.", "A fine studio screen: sharp and flat, with a soft glow. Needs a faster computer.", "A good TV at home: a slight curve, a little bloom and colour bleed. Needs a faster computer.", "A flat TV from around 2000: square and sharp, with vivid colour. Needs a faster computer.", "The old TV in the bedroom: fuzzy, with ghosting and a slow, gentle flicker. Needs a faster computer.")
 text = "CRT Filter"
 metadata/_custom_type_script = "uid://rm5bucjqo0p5"
 

@@ -6,12 +6,16 @@ extends ScrollList
 ## option needs.
 
 #region Config Parameters
-## The widest the list gets, frame included.
-const MAX_WIDTH: int = Screen.SIZE_SAFE_AREA.x
 ## The most options shown at once. With more than this, the list scrolls.
 const MAX_VISIBLE_ROWS: int = 2
 ## The space above and below a row's text, added together.
 const ROW_PADDING: int = Screen.UI_UNIT
+#endregion
+
+#region Variables
+## The widest the list gets, frame included. Set it before set_options, for example to
+## the width of the window the list sits above.
+var max_width: int = Screen.SIZE_SAFE_AREA.x
 #endregion
 
 #region Public Functions
@@ -55,7 +59,7 @@ func _option_height(option: MenuOption) -> int:
 	var font: Font = get_theme_font(&"font", MenuStyle.TYPE_TEXT)
 	var font_size: int = get_theme_font_size(&"font_size", MenuStyle.TYPE_TEXT)
 	var line_height: int = ceili(font.get_height(font_size))
-	var text_width: int = MAX_WIDTH - (frame_padding + SIDE_PADDING) * 2
+	var text_width: int = max_width - (frame_padding + SIDE_PADDING) * 2
 	var text_height: float = font.get_multiline_string_size(option.text, HORIZONTAL_ALIGNMENT_LEFT, text_width, font_size).y
 	var lines: int = maxi(roundi(text_height / line_height), 1)
 	if lines == 1:
@@ -66,5 +70,5 @@ func _option_height(option: MenuOption) -> int:
 
 
 func _option_width(option: MenuOption) -> int:
-	return mini(super(option), MAX_WIDTH - frame_padding * 2)
+	return mini(super(option), max_width - frame_padding * 2)
 #endregion

@@ -234,8 +234,11 @@ func _show_responses() -> void:
 		option.chosen.connect(_on_response_chosen.bind(response))
 		options.append(option)
 	var window_top: float = window.position.y
+	# No wider than the window, so the two line up.
+	responses_menu.max_width = int(window.size.x)
 	responses_menu.set_options(options, int(window_top))
-	responses_menu.position = Vector2(Screen.SIZE_SAFE_AREA.x - responses_menu.size.x, window_top - responses_menu.size.y)
+	var window_right: float = window.position.x + window.size.x
+	responses_menu.position = Vector2(window_right - responses_menu.size.x, window_top - responses_menu.size.y)
 	responses_menu.show()
 	MenuStack.push(responses_menu)
 	UiSounds.play(UiSoundBank.WINDOW_OPEN, UiSoundBank.BUS, UiSoundBank.Priority.SCREEN)

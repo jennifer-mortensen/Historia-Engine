@@ -21,6 +21,7 @@ const PRESETS: Array[ShaderMaterial] = [
 	preload("res://engine/shaders/crt/scanlines_only.tres"),
 	preload("res://engine/shaders/crt/studio_monitor.tres"),
 	preload("res://engine/shaders/crt/living_room_tv.tres"),
+	preload("res://engine/shaders/crt/millennium.tres"),
 	preload("res://engine/shaders/crt/bedroom_tv.tres"),
 ]
 #endregion

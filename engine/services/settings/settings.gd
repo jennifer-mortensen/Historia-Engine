@@ -15,7 +15,7 @@ enum WindowMode { WINDOWED, FULLSCREEN }
 ## The shape of the game's picture: Screen.SIZE_HD or Screen.SIZE_SD.
 enum AspectRatio { WIDESCREEN, FOUR_BY_THREE }
 ## Off, or one of the CRT presets in CrtFilters, in the same order.
-enum CrtFilter { OFF, SCANLINES_ONLY, STUDIO_MONITOR, LIVING_ROOM_TV, BEDROOM_TV }
+enum CrtFilter { OFF, SCANLINES_ONLY, STUDIO, LIVING_ROOM, MILLENNIUM, BEDROOM }
 enum EdgeScrollingFix { FIX_OVERSCAN, CROP_OVERSCAN, OFF }
 ## Which device's buttons the game shows. AUTO goes by the device in use; the rest always
 ## show that one's.

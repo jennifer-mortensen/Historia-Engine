@@ -49,6 +49,7 @@ var crt_filter: ShaderMaterial = null:
 const _GLOW_BLUR: Shader = preload("res://engine/shaders/crt/glow_blur.gdshader")
 const _GLASS_SCATTER: Shader = preload("res://engine/shaders/crt/glass_scatter.gdshader")
 const _BREATHING: Shader = preload("res://engine/shaders/crt/breathing.gdshader")
+const _SCAN_SAG: Shader = preload("res://engine/shaders/crt/scan_sag.gdshader")
 ## The glass scatter's picture is this many times smaller than the game's.
 const _SCATTER_SHRINK: int = 8
 
@@ -67,6 +68,10 @@ var _scatter_rect: ColorRect = null
 ## The breathing: one pixel holding the picture's brightness, eased over time. It's never
 ## cleared, so each frame only moves it part of the way.
 var _breathing_pass: SubViewport = null
+## The scan sag: a column, one pixel per row of the scatter picture, of how strained the
+## set's voltage is by the time the beam reaches that row.
+var _sag_pass: SubViewport = null
+var _sag_rect: ColorRect = null
 ## Holds the current scene and the overlays. It pauses with the world. The view itself
 ## never pauses, so input still reaches the menus that run while the world is paused.
 var _game: Node = Node.new()
@@ -156,6 +161,7 @@ func _update_crt_filter() -> void:
 	crt_filter.set_shader_parameter(&"glow_texture", _glow_passes.back().get_texture())
 	crt_filter.set_shader_parameter(&"scatter_texture", _scatter_pass.get_texture())
 	crt_filter.set_shader_parameter(&"breathing_texture", _breathing_pass.get_texture())
+	crt_filter.set_shader_parameter(&"sag_texture", _sag_pass.get_texture())
 	crt_filter.set_shader_parameter(&"game_size", Vector2(resolution))
 	crt_filter.set_shader_parameter(&"view_scale", float(stretch_shrink))
 	crt_filter.set_shader_parameter(&"curvature", CrtFilters.CURVATURE)
@@ -163,8 +169,8 @@ func _update_crt_filter() -> void:
 
 
 ## Makes the glow's two blur passes (the first reads the game's picture, the second reads
-## the first), then the glass scatter, which reads the second, then the breathing, which
-## reads the scatter.
+## the first), then the glass scatter, which reads the second, then the breathing and the
+## scan sag, which both read the scatter.
 func _build_glow_passes() -> void:
 	var holder: Node = Node.new()
 	holder.name = "Glow"
@@ -187,6 +193,9 @@ func _build_glow_passes() -> void:
 	_breathing_pass = breathing_rect.get_parent() as SubViewport
 	_breathing_pass.size = Vector2i.ONE
 	_breathing_pass.render_target_clear_mode = SubViewport.CLEAR_MODE_NEVER
+	_sag_rect = _add_pass(holder, "ScanSag", _SCAN_SAG)
+	(_sag_rect.material as ShaderMaterial).set_shader_parameter(&"source", _scatter_pass.get_texture())
+	_sag_pass = _sag_rect.get_parent() as SubViewport
 
 
 ## Adds a SubViewport to holder holding one ColorRect drawn with shader, and returns the
@@ -210,7 +219,8 @@ func _update_glow_passes() -> void:
 	var radius: float = _preset_value(&"glow_radius", 10.0)
 	var needs_breathing: bool = _preset_uses(&"breathing") or _preset_uses(&"bright_distortion") \
 			or _preset_uses(&"brightness_limit")
-	var needs_scatter: bool = needs_breathing or _preset_uses(&"glass_scatter")
+	var needs_sag: bool = _preset_uses(&"scan_sag")
+	var needs_scatter: bool = needs_breathing or needs_sag or _preset_uses(&"glass_scatter")
 	var needs_glow: bool = needs_scatter or _preset_uses(&"glow")
 	for i: int in _glow_passes.size():
 		_glow_passes[i].size = resolution
@@ -223,6 +233,12 @@ func _update_glow_passes() -> void:
 	_breathing_pass.render_target_update_mode = _update_mode(needs_breathing)
 	_scatter_rect.size = Vector2(scatter_size)
 	(_scatter_rect.material as ShaderMaterial).set_shader_parameter(&"game_size", Vector2(resolution))
+	_sag_pass.size = Vector2i(1, scatter_size.y)
+	_sag_pass.render_target_update_mode = _update_mode(needs_sag)
+	_sag_rect.size = Vector2(1.0, scatter_size.y)
+	var sag: ShaderMaterial = _sag_rect.material as ShaderMaterial
+	sag.set_shader_parameter(&"rows", scatter_size.y)
+	sag.set_shader_parameter(&"recovery", _preset_value(&"scan_sag_recovery", 0.5))
 
 
 ## True if there's a CRT filter and its preset turns parameter on (above 0).
