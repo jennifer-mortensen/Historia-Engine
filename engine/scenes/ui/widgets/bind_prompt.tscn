@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://bnd8pr0mpt4k"]
+
+[ext_resource type="Script" uid="uid://c2qu30cd0ytip" path="res://engine/scenes/ui/widgets/bind_prompt.gd" id="1_prompt"]
+[ext_resource type="Script" uid="uid://b8tt6lvfpyg8i" path="res://engine/scenes/ui/layout/safe_area.gd" id="2_safe"]
+[ext_resource type="Script" uid="uid://dqvgmlxqgfs42" path="res://engine/scenes/ui/widgets/message_window.gd" id="3_window"]
+
+[node name="BindPrompt" type="CanvasLayer"]
+script = ExtResource("1_prompt")
+key_question = "Press a key for %s... %d"
+button_question = "Press a button for %s... %d"
+reserved_key_message = "%s always does the same thing."
+reserved_button_message = "That button can't be used."
+in_use_message = "That button is already in use."
+
+[node name="Cover" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SafeArea" type="Control" parent="Cover"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -140.0
+offset_top = -100.0
+offset_right = 140.0
+offset_bottom = 100.0
+mouse_filter = 2
+script = ExtResource("2_safe")
+metadata/_custom_type_script = "uid://b8tt6lvfpyg8i"
+
+[node name="Window" type="Panel" parent="Cover/SafeArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -48.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("3_window")
+metadata/_custom_type_script = "uid://dqvgmlxqgfs42"

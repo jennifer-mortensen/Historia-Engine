@@ -31,6 +31,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("screen")
+save_question = "Save your changes?"
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=231111823]
 layout_mode = 1
@@ -62,7 +63,6 @@ anchor_right = 1.0
 offset_bottom = 16.0
 grow_horizontal = 2
 script = ExtResource("tabs")
-sections = PackedStringArray("Video", "Audio", "Enhancements", "Gameplay", "Keybinds", "Theme")
 
 [node name="Lists" type="Control" parent="SafeArea" unique_id=1868825546]
 unique_name_in_owner = true
@@ -85,6 +85,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("list")
+section_name = "Video"
 visible_rows = 8
 box_row = 3
 arrow_placement = 1
@@ -95,6 +96,7 @@ setting = &"window_mode"
 choices = PackedStringArray("Windowed", "Fullscreen")
 choice_help = PackedStringArray("Play in a window.", "Fill the whole screen.")
 text = "Window Mode"
+metadata/_custom_type_script = "uid://rm5bucjqo0p5"
 
 [node name="WindowScale" type="Node" parent="SafeArea/Lists/Video" unique_id=876571127]
 script = ExtResource("scale")
@@ -105,6 +107,7 @@ choice_help = PackedStringArray()
 text = "Window Scale"
 help_text = "The size of the game's window. Only used when Window Mode is Windowed."
 enabled_when = ExtResource("windowed")
+metadata/_custom_type_script = "uid://bmvt3unqvk12d"
 
 [node name="VSync" parent="SafeArea/Lists/Video" unique_id=1439164172 instance=ExtResource("8_xhfd3")]
 setting = &"vsync"
@@ -117,9 +120,7 @@ setting = &"crt_filter"
 choices = PackedStringArray("Off", "Light", "Heavy")
 choice_help = PackedStringArray("A clean, sharp picture.", "Adds the faint scanlines of an old TV.", "The full look of an old TV. Needs a faster computer.")
 text = "CRT Filter"
-
-[node name="HelpBox" parent="SafeArea/Lists/Video" unique_id=486785639 instance=ExtResource("11_help")]
-layout_mode = 1
+metadata/_custom_type_script = "uid://rm5bucjqo0p5"
 
 [node name="Audio" type="Control" parent="SafeArea/Lists" unique_id=53950257]
 visible = false
@@ -131,6 +132,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("list")
+section_name = "Audio"
 visible_rows = 8
 box_row = 3
 arrow_placement = 1
@@ -155,9 +157,6 @@ setting = &"ambient_volume"
 text = "Ambient Volume"
 help_text = "The volume of background sounds, such as wind and birdsong."
 
-[node name="HelpBox" parent="SafeArea/Lists/Audio" unique_id=811025082 instance=ExtResource("11_help")]
-layout_mode = 1
-
 [node name="Enhancements" type="Control" parent="SafeArea/Lists" unique_id=210020986]
 visible = false
 custom_minimum_size = Vector2(232, 136)
@@ -168,6 +167,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("list")
+section_name = "Enhancements"
 visible_rows = 8
 box_row = 3
 arrow_placement = 1
@@ -176,10 +176,12 @@ arrow_placement = 1
 script = ExtResource("preset")
 choice_help = PackedStringArray("Everything the modern version has to offer.", "The classic look and sound, on a wide screen.", "The classic look and sound, in the original 4:3 shape.", "The original game, flaws and all.", "Your own mix of enhancements.")
 text = "Preset"
+metadata/_custom_type_script = "uid://bw2u0nkscg2bd"
 
 [node name="VideoHeading" type="Node" parent="SafeArea/Lists/Enhancements" unique_id=1078760015]
 script = ExtResource("heading")
 text = "[Video]"
+metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="Ultrawide" parent="SafeArea/Lists/Enhancements" unique_id=598752287 instance=ExtResource("8_xhfd3")]
 setting = &"ultrawide"
@@ -233,10 +235,12 @@ setting = &"edge_scrolling_fix"
 choices = PackedStringArray("Fix", "Crop", "Off")
 choice_help = PackedStringArray("Experimental feature to hide scrolling artifacts at the edge of the screen.", "Crop the screen edge to conceal scrolling artifacts.", "Original behavior.")
 text = "Edge Scroll Fix"
+metadata/_custom_type_script = "uid://rm5bucjqo0p5"
 
 [node name="AudioHeading" type="Node" parent="SafeArea/Lists/Enhancements" unique_id=1880658798]
 script = ExtResource("heading")
 text = "[Audio]"
+metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="ModernMusic" parent="SafeArea/Lists/Enhancements" unique_id=369497485 instance=ExtResource("8_xhfd3")]
 setting = &"modern_music"
@@ -265,9 +269,6 @@ setting = &"footsteps"
 text = "Footsteps"
 help_text = "Plays a sound as you walk."
 
-[node name="HelpBox" parent="SafeArea/Lists/Enhancements" unique_id=1048362373 instance=ExtResource("11_help")]
-layout_mode = 1
-
 [node name="Gameplay" type="Control" parent="SafeArea/Lists" unique_id=1949105947]
 visible = false
 custom_minimum_size = Vector2(224, 72)
@@ -278,6 +279,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("list")
+section_name = "Gameplay"
 visible_rows = 8
 box_row = 3
 arrow_placement = 1
@@ -304,9 +306,6 @@ values = [0.2, 0.17, 0.14, 0.12, 0.1, 0.08, 0.06, 0.05, 0.04]
 text = "Menu Repeat Speed"
 help_text = "How fast the menu moves while you hold a direction. A fuller bar is faster."
 
-[node name="HelpBox" parent="SafeArea/Lists/Gameplay" unique_id=1206507019 instance=ExtResource("11_help")]
-layout_mode = 1
-
 [node name="Keybinds" type="Control" parent="SafeArea/Lists" unique_id=639105251]
 visible = false
 custom_minimum_size = Vector2(240, 136)
@@ -317,22 +316,26 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("list")
+section_name = "Keybinds"
 visible_rows = 8
 box_row = 3
 arrow_placement = 1
 
 [node name="Device" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=13100207]
+unique_name_in_owner = true
 script = ExtResource("device")
 choices = PackedStringArray("Mouse + Keyboard", "Controller")
 choice_help = PackedStringArray()
 text = "Device"
 help_text = "Choose which device's controls to show and change below."
+metadata/_custom_type_script = "uid://c2nrnelqwut6c"
 
 [node name="ControllerPreset" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=186349038]
 script = ExtResource("cpreset")
 choice_help = PackedStringArray("Confirm with the bottom button and cancel with the right one.", "Laid out like an NES controller. Cancel is the left button.", "Your own button layout.")
 text = "Preset"
 skip_when_disabled = true
+metadata/_custom_type_script = "uid://nigt0g1rmf3d"
 
 [node name="PromptType" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=749882257]
 script = ExtResource("ptype")
@@ -341,10 +344,12 @@ choices = PackedStringArray("Auto", "Mouse + Keyboard", "NES", "SNES", "PlayStat
 choice_help = PackedStringArray("Show the buttons of the device you\'re using.")
 text = "Prompt Type"
 help_text = "Always show this device's buttons."
+metadata/_custom_type_script = "uid://ckr4c6cbm7vto"
 
 [node name="ControlsHeading" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1909890049]
 script = ExtResource("heading")
 text = "[Controls]"
+metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="KeyUp" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1831256721]
 script = ExtResource("bind")
@@ -352,6 +357,7 @@ setting = &"key_up"
 choice_help = PackedStringArray()
 text = "Up"
 help_text = "Move up."
+metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="KeyDown" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1895841853]
 script = ExtResource("bind")
@@ -359,6 +365,7 @@ setting = &"key_down"
 choice_help = PackedStringArray()
 text = "Down"
 help_text = "Move down."
+metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="KeyLeft" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=959835635]
 script = ExtResource("bind")
@@ -366,6 +373,7 @@ setting = &"key_left"
 choice_help = PackedStringArray()
 text = "Left"
 help_text = "Move left."
+metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="KeyRight" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1485541349]
 script = ExtResource("bind")
@@ -373,6 +381,7 @@ setting = &"key_right"
 choice_help = PackedStringArray()
 text = "Right"
 help_text = "Move right."
+metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="KeyConfirm" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1854005157]
 script = ExtResource("bind")
@@ -380,6 +389,7 @@ setting = &"key_confirm"
 choice_help = PackedStringArray()
 text = "Confirm"
 help_text = "Choose things, talk to people and continue messages."
+metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="KeyCancel" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=362224603]
 script = ExtResource("bind")
@@ -387,6 +397,7 @@ setting = &"key_cancel"
 choice_help = PackedStringArray()
 text = "Cancel"
 help_text = "Go back, or show a whole message at once."
+metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="KeyMenu" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1693302239]
 script = ExtResource("bind")
@@ -394,6 +405,7 @@ setting = &"key_menu"
 choice_help = PackedStringArray()
 text = "Menu"
 help_text = "Open the menu."
+metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="KeyPreviousTab" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1682497785]
 script = ExtResource("bind")
@@ -401,6 +413,7 @@ setting = &"key_previous_tab"
 choice_help = PackedStringArray()
 text = "Previous Tab"
 help_text = "Go to the previous section of a menu."
+metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="KeyNextTab" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=821438510]
 script = ExtResource("bind")
@@ -408,6 +421,7 @@ setting = &"key_next_tab"
 choice_help = PackedStringArray()
 text = "Next Tab"
 help_text = "Go to the next section of a menu."
+metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="ButtonConfirm" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1839546184]
 script = ExtResource("bind")
@@ -416,6 +430,7 @@ for_controller = true
 choice_help = PackedStringArray()
 text = "Confirm"
 help_text = "Choose things, talk to people and continue messages."
+metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="ButtonCancel" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1225031867]
 script = ExtResource("bind")
@@ -424,6 +439,7 @@ for_controller = true
 choice_help = PackedStringArray()
 text = "Cancel"
 help_text = "Go back, or show a whole message at once."
+metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="ButtonMenu" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=201090494]
 script = ExtResource("bind")
@@ -432,6 +448,7 @@ for_controller = true
 choice_help = PackedStringArray()
 text = "Menu"
 help_text = "Open the menu."
+metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="ButtonPreviousTab" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=1819086749]
 script = ExtResource("bind")
@@ -440,6 +457,7 @@ for_controller = true
 choice_help = PackedStringArray()
 text = "Previous Tab"
 help_text = "Go to the previous section of a menu."
+metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="ButtonNextTab" type="Node" parent="SafeArea/Lists/Keybinds" unique_id=934624333]
 script = ExtResource("bind")
@@ -448,9 +466,7 @@ for_controller = true
 choice_help = PackedStringArray()
 text = "Next Tab"
 help_text = "Go to the next section of a menu."
-
-[node name="HelpBox" parent="SafeArea/Lists/Keybinds" unique_id=160533680 instance=ExtResource("11_help")]
-layout_mode = 1
+metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="Theme" type="Control" parent="SafeArea/Lists" unique_id=153043918]
 visible = false
@@ -462,6 +478,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("list")
+section_name = "Theme"
 visible_rows = 8
 box_row = 3
 arrow_placement = 1
@@ -471,6 +488,7 @@ script = ExtResource("mtheme")
 setting = &"menu_theme"
 text = "Palette"
 help_text = "A set of colors for menus and text boxes. Custom lets you pick your own."
+metadata/_custom_type_script = "uid://bebp455tvk7ta"
 
 [node name="Transparency" parent="SafeArea/Lists/Theme" unique_id=611740447 instance=ExtResource("9_volume")]
 setting = &"transparency"
@@ -480,6 +498,7 @@ help_text = "An enhancement that makes menus see-through. Each step takes off 2%
 [node name="ColorsHeading" type="Node" parent="SafeArea/Lists/Theme" unique_id=560318874]
 script = ExtResource("heading")
 text = "[Colors]"
+metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="MenuColor" type="Node" parent="SafeArea/Lists/Theme" unique_id=756135752]
 script = ExtResource("mcolor")
@@ -488,6 +507,7 @@ text = "Menu Color"
 help_text = "The background color of menus and text boxes."
 disabled_help = "Set the palette to Custom to pick your own colors."
 enabled_when = ExtResource("custom")
+metadata/_custom_type_script = "uid://cbubin1ph3c5k"
 
 [node name="HighlightColor" type="Node" parent="SafeArea/Lists/Theme" unique_id=909475351]
 script = ExtResource("mcolor")
@@ -496,6 +516,7 @@ text = "Highlight Color"
 help_text = "The color of the bar behind the selected option."
 disabled_help = "Set the palette to Custom to pick your own colors."
 enabled_when = ExtResource("custom")
+metadata/_custom_type_script = "uid://cbubin1ph3c5k"
 
 [node name="BorderColor" type="Node" parent="SafeArea/Lists/Theme" unique_id=1481371488]
 script = ExtResource("mcolor")
@@ -504,11 +525,17 @@ text = "Border Color"
 help_text = "The color of the frame around menus and text boxes."
 disabled_help = "Set the palette to Custom to pick your own colors."
 enabled_when = ExtResource("custom")
+metadata/_custom_type_script = "uid://cbubin1ph3c5k"
 
 [node name="AccentColor" type="Node" parent="SafeArea/Lists/Theme" unique_id=418853206]
 script = ExtResource("maccent")
 text = "Accent Color"
 help_text = "The color of names and settings. Always chosen for you, to suit the menu."
+metadata/_custom_type_script = "uid://gcxocxi256tp"
 
-[node name="HelpBox" parent="SafeArea/Lists/Theme" unique_id=82851403 instance=ExtResource("11_help")]
+[node name="HelpBox" parent="SafeArea" unique_id=486785639 instance=ExtResource("11_help")]
+unique_name_in_owner = true
 layout_mode = 1
+anchors_preset = 12
+offset_top = -48.0
+offset_bottom = 0.0

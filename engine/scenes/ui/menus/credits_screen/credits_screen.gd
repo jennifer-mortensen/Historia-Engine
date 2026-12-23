@@ -1,10 +1,10 @@
 extends Control
-## The credits. A placeholder for now.
+## The credits. A placeholder for now. Open it with Screens.open.
 
 #region Engine Callbacks
 func _ready() -> void:
 	MenuStack.push(self)
-	UiSounds.play(UiSounds.WINDOW_OPEN)
+	UiSounds.play(UiSoundBank.WINDOW_OPEN, UiSoundBank.BUS, UiSoundBank.Priority.SCREEN)
 #endregion
 
 #region Public Functions
@@ -15,6 +15,6 @@ func menu_confirm() -> void:
 
 ## Called by MenuStack while this screen has focus.
 func menu_cancel() -> void:
-	UiSounds.play(UiSounds.WINDOW_CLOSE)
+	UiSounds.play(UiSoundBank.WINDOW_CLOSE, UiSoundBank.BUS, UiSoundBank.Priority.SCREEN)
 	queue_free()
 #endregion

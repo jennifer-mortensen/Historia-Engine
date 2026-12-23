@@ -8,18 +8,22 @@ extends SettingOption
 func _ready() -> void:
 	var names: PackedStringArray = []
 	var ids: Array[StringName] = []
+	var help: PackedStringArray = []
 	for theme in MenuThemes.all():
 		names.append(theme.display_name)
 		ids.append(theme.id)
-	names.append(MenuThemes.CUSTOM_NAME)
+		help.append(theme.description)
+	names.append(SettingPresets.CUSTOM_NAME)
 	ids.append(MenuThemes.CUSTOM)
+	help.append("")  # Custom shows the row's own help text.
 	choices = names
 	values = ids
+	choice_help = help
 	super()
 
 
 func _validate_property(property: Dictionary) -> void:
 	super(property)
-	if property.name in ["choices", "values"]:
+	if property.name in ["choices", "values", "choice_help"]:
 		property.usage = PROPERTY_USAGE_NONE  # They come from the presets.
 #endregion

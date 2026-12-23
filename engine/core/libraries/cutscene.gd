@@ -18,11 +18,10 @@ static func play(dialogue: DialogueResource, title: String = Dialogue.DIALOGUE_S
 	if style != null:
 		cutscene.style = style
 
-	var was_paused: bool = tree.paused
-	tree.paused = true
+	Pause.request(Pause.Reason.CUTSCENE)
 	Soundscape.push(soundscape)
 	tree.root.add_child(cutscene)
 	await cutscene.play(dialogue, title)
 	Soundscape.pop(soundscape)
-	tree.paused = was_paused
+	Pause.release(Pause.Reason.CUTSCENE)
 #endregion

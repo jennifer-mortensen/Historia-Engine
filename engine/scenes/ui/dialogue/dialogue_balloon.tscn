@@ -7,7 +7,6 @@
 [ext_resource type="Script" path="res://engine/scenes/ui/dialogue/paged_dialogue_label.gd" id="5_paged"]
 
 [node name="DialogueBalloon" type="CanvasLayer" unique_id=38036521]
-layer = 100
 script = ExtResource("1_balloon")
 
 [node name="Balloon" type="Control" parent="." unique_id=154399927]
@@ -99,7 +98,7 @@ anchors_preset = 0
 script = ExtResource("4_list")
 skip_unselectable_options = 1
 frame_padding = 8
-selection_style = 1
+list_style = 1
 arrow_placement = 1
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1162558754]

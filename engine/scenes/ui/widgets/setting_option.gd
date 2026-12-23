@@ -58,7 +58,7 @@ func _pick(index: int) -> void:
 
 ## A volume's sound comes out of the bus it controls, so the player hears the new volume.
 func _change_sound_bus() -> StringName:
-	var bus: StringName = AudioMixer.bus_for_volume(setting)
+	var bus: StringName = AudioBuses.bus_for_volume(setting)
 	return super() if bus.is_empty() else bus
 
 

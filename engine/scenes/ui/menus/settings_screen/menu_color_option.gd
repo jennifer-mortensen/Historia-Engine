@@ -24,7 +24,7 @@ func _validate_property(property: Dictionary) -> void:
 func current_text() -> String:
 	if Engine.is_editor_hint():
 		return super()
-	return Palette.name_of(MenuColors.color_in_use(setting))
+	return Palette.name_of(MenuPalette.color_in_use(setting))
 #endregion
 
 #region Signal Handlers

@@ -9,17 +9,20 @@ extends Resource
 @export var id: StringName = &""
 ## The name shown to the player.
 @export var display_name: String = ""
+## Shown in the help box while this preset is picked. Leave empty to show the Palette
+## row's own help text.
+@export_multiline var description: String = ""
 
 @export_group("Colors")
 ## The background of menus and text boxes.
-@export var menu_color: StringName = &"black_1"
+@export var menu_color: StringName = Palette.BLACK
 ## The bar behind the selected option.
-@export var highlight_color: StringName = &"blue_2"
+@export var highlight_color: StringName = Palette.NAVY
 ## The frame around menus and text boxes.
-@export var border_color: StringName = &"grey_3"
+@export var border_color: StringName = Palette.WHITE
 ## Names and settings' values. Pick one that's easy to read on both the menu and the
 ## highlight, and doesn't look white.
-@export var accent_color: StringName = &"brown_4"
+@export var accent_color: StringName = Palette.GOLD
 #endregion
 
 #region Engine Callbacks

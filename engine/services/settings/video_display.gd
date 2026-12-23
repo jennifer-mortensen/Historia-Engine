@@ -11,14 +11,6 @@ func _ready() -> void:
 	_apply_window()
 #endregion
 
-#region Public Functions
-## The largest window scale that fits on the player's screen.
-static func max_window_scale(window: Window) -> int:
-	var space: Vector2i = DisplayServer.screen_get_usable_rect(window.current_screen).size
-	var view: Vector2i = window.content_scale_size
-	return maxi(mini(space.x / view.x, space.y / view.y), 1)
-#endregion
-
 #region Private Functions
 func _apply_vsync() -> void:
 	var on: bool = Settings.get_value(Settings.VSYNC)
@@ -39,7 +31,7 @@ func _apply_window() -> void:
 		window.mode = Window.MODE_FULLSCREEN
 		return
 	window.mode = Window.MODE_WINDOWED
-	var window_scale: int = mini(Settings.get_value(Settings.WINDOW_SCALE), max_window_scale(window))
+	var window_scale: int = mini(Settings.get_value(Settings.WINDOW_SCALE), Screen.max_window_scale(window))
 	window.size = window.content_scale_size * window_scale
 	window.move_to_center()
 #endregion

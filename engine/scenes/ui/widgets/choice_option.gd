@@ -46,13 +46,21 @@ enum ControlType { CYCLE, STEPS }
 		starts_empty = value
 		changed.emit()
 ## Help text for each choice, in the same order, for when they need explaining one by
-## one. Leave empty to use Help Text for all of them.
+## one. Leave empty to use Help Text for all of them, or leave one line empty to use Help
+## Text for that choice only.
 @export var choice_help: PackedStringArray = []
 #endregion
 
 #region Variables
 ## Made the first time it's needed: see control.
 var _control: ChoiceControl = null
+#endregion
+
+#region Engine Callbacks
+## Hides Chosen Sound from the Inspector: confirming is silent, see _play_chosen_sound.
+func _validate_property(property: Dictionary) -> void:
+	if property.name == "chosen_sound":
+		property.usage = PROPERTY_USAGE_NO_EDITOR
 #endregion
 
 #region Public Functions
@@ -91,7 +99,8 @@ func current_text() -> String:
 
 func get_help_text() -> String:
 	var explains_disabled: bool = disabled and not disabled_help.is_empty()
-	if not explains_disabled and current >= 0 and current < choice_help.size():
+	if not explains_disabled and current >= 0 and current < choice_help.size() \
+			and not choice_help[current].is_empty():
 		return choice_help[current]
 	return super()
 #endregion
@@ -106,10 +115,11 @@ func _pick(index: int) -> void:
 
 ## The audio bus the change sound comes out of.
 func _change_sound_bus() -> StringName:
-	return UiSounds.BUS
+	return UiSoundBank.BUS
 
 
-## Confirming is silent by itself: a sound plays only if the choice changes.
+## Confirming is silent by itself, whatever Chosen Sound says: a sound plays only if the
+## choice changes.
 func _play_chosen_sound() -> void:
 	pass
 #endregion

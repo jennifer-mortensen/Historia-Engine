@@ -5,7 +5,6 @@
 
 [node name="CutscenePlayer" type="CanvasLayer" unique_id=1136647242]
 process_mode = 3
-layer = 10
 script = ExtResource("1_14bk6")
 style = ExtResource("2_akcia")
 

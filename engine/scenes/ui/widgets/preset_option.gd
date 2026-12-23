@@ -7,7 +7,6 @@ extends ChoiceOption
 ## be picked. Extend it, and override the functions in Preset Hooks.
 
 #region Constants
-const CUSTOM_TEXT: String = "Custom"
 ## What _find_preset returns when the settings match no preset.
 const CUSTOM: int = SettingPresets.CUSTOM
 #endregion
@@ -15,7 +14,7 @@ const CUSTOM: int = SettingPresets.CUSTOM
 #region Engine Callbacks
 func _ready() -> void:
 	super()
-	choices = _preset_names() + PackedStringArray([CUSTOM_TEXT])
+	choices = _preset_names() + PackedStringArray([SettingPresets.CUSTOM_NAME])
 	if Engine.is_editor_hint():
 		return
 	Settings.changed.connect(_on_setting_changed)

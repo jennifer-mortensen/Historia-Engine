@@ -56,6 +56,7 @@ var _is_holding: bool = false
 
 #region Engine Callbacks
 func _ready() -> void:
+	layer = UiLayers.DIALOGUE
 	if style == null:
 		push_error("CutscenePlayer has no style set.")
 		return
@@ -79,7 +80,7 @@ func _process(_delta: float) -> void:
 			tween.set_speed_scale(speed)
 
 func _unhandled_input(_event: InputEvent) -> void:
-	# While a cutscene is on screen, nothing else gets input (Start, for example).
+	# While a cutscene is on screen, nothing else gets input (Select, for example).
 	# A arrives through MenuStack instead.
 	get_viewport().set_input_as_handled()
 #endregion

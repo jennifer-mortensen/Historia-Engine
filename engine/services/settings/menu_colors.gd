@@ -4,6 +4,7 @@ extends Node
 ## The colors come from a preset (see MenuThemes), or from the player's own choices while
 ## the palette is Custom. The rest follow from those, so they're always easy to read.
 ## Settings adds one when the game starts. The theme file itself never changes.
+## What colors are in use is answered by MenuPalette.
 
 #region Constants
 ## The settings that change how menus look.
@@ -53,47 +54,16 @@ func _ready() -> void:
 	_apply()
 #endregion
 
-#region Public Functions
-## True while the palette is Custom: the player's own colors.
-static func is_custom() -> bool:
-	return Settings.get_value(Settings.MENU_THEME) == MenuThemes.CUSTOM
-
-
-## The palette ID of the color in use for one of the custom color settings, such as
-## Settings.CUSTOM_MENU_COLOR. Unless the palette is Custom, that's the preset's color.
-static func color_in_use(setting: StringName) -> StringName:
-	if is_custom():
-		return Settings.get_value(setting)
-	var preset: MenuTheme = MenuThemes.find(Settings.get_value(Settings.MENU_THEME))
-	match setting:
-		Settings.CUSTOM_MENU_COLOR:
-			return preset.menu_color
-		Settings.CUSTOM_HIGHLIGHT_COLOR:
-			return preset.highlight_color
-		_:
-			return preset.border_color
-
-
-## The palette ID of the accent color in use. A preset has its own. Custom colors use the
-## lightest shade of the menu's own ramp, so it always suits the menu. Black has no other
-## shades, so it uses gold.
-static func accent_in_use() -> StringName:
-	if not is_custom():
-		return MenuThemes.find(Settings.get_value(Settings.MENU_THEME)).accent_color
-	var menu: StringName = color_in_use(Settings.CUSTOM_MENU_COLOR)
-	return Palette.GOLD if menu == Palette.BLACK else Palette.lightest(menu)
-#endregion
-
 #region Private Functions
 func _apply() -> void:
-	var menu: StringName = color_in_use(Settings.CUSTOM_MENU_COLOR)
-	var highlight: StringName = color_in_use(Settings.CUSTOM_HIGHLIGHT_COLOR)
-	var border: StringName = color_in_use(Settings.CUSTOM_BORDER_COLOR)
+	var menu: StringName = MenuPalette.color_in_use(Settings.CUSTOM_MENU_COLOR)
+	var highlight: StringName = MenuPalette.color_in_use(Settings.CUSTOM_HIGHLIGHT_COLOR)
+	var border: StringName = MenuPalette.color_in_use(Settings.CUSTOM_BORDER_COLOR)
 
 	_theme.set_color(MenuStyle.COLOR_FILL, MenuStyle.VARIATION_FRAME, Palette.color_of(menu))
 	_theme.set_color(MenuStyle.COLOR_BORDER, MenuStyle.VARIATION_FRAME, Palette.color_of(border))
 	_bar_style.bg_color = Palette.color_of(highlight)
-	_set_text_color(MenuStyle.VARIATION_ACCENT, accent_in_use())
+	_set_text_color(MenuStyle.VARIATION_ACCENT, MenuPalette.accent_in_use())
 	_set_text_color(MenuStyle.VARIATION_DISABLED, _first_readable(DISABLED_ON_MENU, menu))
 	_set_text_color(MenuStyle.VARIATION_DISABLED_SELECTED, _first_readable(DISABLED_ON_HIGHLIGHT, highlight))
 	_draw_frame(menu, border)

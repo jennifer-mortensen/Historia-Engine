@@ -51,6 +51,9 @@ signal chosen
 			return
 		disabled_help = value
 		changed.emit()
+## Played when the player chooses this option, such as Cancel for a No. Leave empty for
+## no sound.
+@export var chosen_sound: AudioStream = UiSoundBank.SELECT
 
 @export_group("Event Scripts")
 ## Its main() returns true if the option can be chosen. Asked when the menu opens,
@@ -91,5 +94,6 @@ func refresh_disabled() -> void:
 
 #region Private Functions
 func _play_chosen_sound() -> void:
-	UiSounds.play(UiSounds.SELECT)
+	if chosen_sound != null:
+		UiSounds.play(chosen_sound)
 #endregion

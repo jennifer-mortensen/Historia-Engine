@@ -4,7 +4,8 @@ extends CanvasLayer
 ## a keybind. Wait for the answer from any script:
 ##   var code: int = await BindPrompt.ask(self, "Confirm", Settings.BIND_KEY_CONFIRM, false)
 ## It gives up after a few seconds, or if the player clicks. (Pressing B can't cancel,
-## because B might be the button they want.)
+## because B might be the button they want.) It draws on UiLayers.PROMPT, and covers
+## the screen, so the mouse can't reach the menu underneath.
 
 #region Signals
 signal _finished(code: int)
@@ -12,12 +13,28 @@ signal _finished(code: int)
 
 #region Config Parameters
 const SECONDS_TO_ANSWER: float = 5.0
-const WINDOW_HEIGHT: int = Screen.UI_UNIT * 6
 #endregion
 
 #region Constants
 ## What ask returns if the player didn't press anything.
 const NONE: int = -1
+## This prompt's own scene, by uid, so it's still found if the file moves. (A script
+## can't preload the scene it belongs to: each would wait for the other to load.)
+const SCENE_UID: String = "uid://bnd8pr0mpt4k"
+#endregion
+
+#region Exports
+@export_group("Text")
+## Asks for a key. %s is the action's name, and %d the seconds left.
+@export var key_question: String = ""
+## Asks for a controller button. %s is the action's name, and %d the seconds left.
+@export var button_question: String = ""
+## After a key that always does the same thing, such as an arrow. %s is the key's name.
+@export var reserved_key_message: String = ""
+## After a controller button that can't be rebound.
+@export var reserved_button_message: String = ""
+## After a key or button another action already uses.
+@export var in_use_message: String = ""
 #endregion
 
 #region Variables
@@ -31,25 +48,14 @@ var _seconds_left: float = SECONDS_TO_ANSWER
 var _pressed_code: int = NONE
 ## Shown above the question, after a key that can't be used.
 var _problem: String = ""
-var _window: MessageWindow
 #endregion
 
 #region Engine Callbacks
 func _ready() -> void:
-	layer = 10
-	# Covers the screen, so the mouse can't reach the menu underneath.
-	var cover: Control = Control.new()
-	cover.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(cover)
-	var safe_area: SafeArea = SafeArea.new()
-	cover.add_child(safe_area)
-	_window = MessageWindow.new()
-	_window.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	_window.offset_top = -WINDOW_HEIGHT
-	safe_area.add_child(_window)
+	layer = UiLayers.PROMPT
 	_show_message()
 	MenuStack.push(self)
-	UiSounds.play(UiSounds.NOTICE)
+	UiSounds.play(UiSoundBank.NOTICE, UiSoundBank.BUS, UiSoundBank.Priority.PROMPT)
 
 
 func _process(delta: float) -> void:
@@ -84,7 +90,8 @@ func _input(event: InputEvent) -> void:
 ## Waits for a key (its physical keycode) or a controller button, and returns it, or
 ## NONE. asker is the node that wants to know: if it goes away, so does the prompt.
 static func ask(asker: Node, action_name: String, setting: StringName, for_controller: bool) -> int:
-	var prompt: BindPrompt = BindPrompt.new()
+	var scene: PackedScene = load(SCENE_UID)
+	var prompt: BindPrompt = scene.instantiate()
 	prompt._action_name = action_name
 	prompt._setting = setting
 	prompt._for_controller = for_controller
@@ -93,7 +100,7 @@ static func ask(asker: Node, action_name: String, setting: StringName, for_contr
 	MenuStack.pop(prompt)
 	prompt.queue_free()
 	if code == NONE:
-		UiSounds.play(UiSounds.CANCEL)
+		UiSounds.play(UiSoundBank.CANCEL, UiSoundBank.BUS, UiSoundBank.Priority.PROMPT)
 	return code
 #endregion
 
@@ -109,11 +116,11 @@ func _code_of(event: InputEvent) -> int:
 
 func _press(code: int) -> void:
 	if _for_controller and InputBindings.is_button_reserved(code):
-		_problem = "That button can't be used."
+		_problem = reserved_button_message
 	elif not _for_controller and InputBindings.is_key_reserved(code):
-		_problem = "%s always does the same thing." % InputLabels.name_of_key(code)
+		_problem = reserved_key_message % InputLabels.name_of_key(code)
 	elif not InputBindings.can_bind(_setting, code):
-		_problem = "That button is already in use."
+		_problem = in_use_message
 	else:
 		_pressed_code = code
 		return
@@ -122,7 +129,7 @@ func _press(code: int) -> void:
 
 
 func _show_message() -> void:
-	var question: String = "Press a %s for %s... %d" % ["button" if _for_controller else "key",
-		_action_name, ceili(_seconds_left)]
-	_window.message = question if _problem.is_empty() else _problem + "\n" + question
+	var format: String = button_question if _for_controller else key_question
+	var question: String = format % [_action_name, ceili(_seconds_left)]
+	%Window.message = question if _problem.is_empty() else _problem + "\n" + question
 #endregion

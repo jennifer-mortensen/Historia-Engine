@@ -3,5 +3,5 @@ extends Object
 
 #region Public Functions
 static func main(object_self: Node) -> bool:
-	return MenuColors.is_custom()
+	return MenuPalette.is_custom()
 #endregion

@@ -3,15 +3,8 @@
 [ext_resource type="Script" uid="uid://b8tt6lvfpyg8i" path="res://engine/scenes/ui/layout/safe_area.gd" id="1_tlw7c"]
 [ext_resource type="Script" uid="uid://bhjvyqbecvd1o" path="res://engine/scenes/ui/menus/title_screen/title_screen.gd" id="2_title"]
 [ext_resource type="Script" uid="uid://cwshreof38ad0" path="res://engine/scenes/ui/widgets/carousel_menu.gd" id="3_vw0x3"]
-[ext_resource type="AudioStream" uid="uid://c8exsxtx1kut8" path="res://assets/audio/music/title/birth_of_a_hero.ogg" id="3_we8ir"]
 [ext_resource type="Texture2D" uid="uid://ciqiigu5mijam" path="res://assets/textures/ui/icons/copyright_symbol.png" id="4_copy"]
-[ext_resource type="Texture2D" uid="uid://ca8t862se66q1" path="res://assets/textures/ui/patterns/title_band_cloth.png" id="5_cloth"]
 [ext_resource type="Script" uid="uid://bmn26vg1sxnhu" path="res://engine/scenes/ui/widgets/menu_option.gd" id="6_option"]
-[ext_resource type="Script" uid="uid://boonnmvf0q475" path="res://engine/scenes/ui/menus/title_screen/option_scripts/has_saves.gd" id="6_snfng"]
-[ext_resource type="Script" uid="uid://dklsq4vtl6ca4" path="res://engine/scenes/ui/menus/title_screen/option_scripts/new_adventure.gd" id="7_gd5do"]
-[ext_resource type="Script" uid="uid://cixnfs0n8syxu" path="res://engine/scenes/ui/menus/title_screen/option_scripts/open_settings.gd" id="8_gd5do"]
-[ext_resource type="Script" uid="uid://dxun7r6i20npq" path="res://engine/scenes/ui/menus/title_screen/option_scripts/open_credits.gd" id="8_ipwfo"]
-[ext_resource type="Script" uid="uid://c2jg3m1ggnf71" path="res://engine/scenes/ui/menus/title_screen/option_scripts/quit.gd" id="9_uvlqi"]
 
 [node name="TitleScreen" type="Control" unique_id=962529521]
 layout_mode = 3
@@ -32,6 +25,7 @@ grow_vertical = 2
 color = Color(0, 0, 0, 1)
 
 [node name="BackgroundArt" type="TextureRect" parent="." unique_id=559648449]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -51,7 +45,8 @@ grow_horizontal = 2
 mouse_filter = 2
 theme_type_variation = &"TitleBand"
 
-[node name="ClothLeft" type="TextureRect" parent="TitleBand" unique_id=1461643206]
+[node name="BannerLeft" type="TextureRect" parent="TitleBand" unique_id=1461643206]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 0.5
@@ -60,11 +55,11 @@ offset_top = 16.0
 offset_right = -80.0
 offset_bottom = -16.0
 mouse_filter = 2
-texture = ExtResource("5_cloth")
 expand_mode = 1
 stretch_mode = 1
 
-[node name="ClothRight" type="TextureRect" parent="TitleBand" unique_id=2066776704]
+[node name="BannerRight" type="TextureRect" parent="TitleBand" unique_id=2066776704]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
@@ -74,7 +69,6 @@ offset_left = 80.0
 offset_top = 16.0
 offset_bottom = -16.0
 mouse_filter = 2
-texture = ExtResource("5_cloth")
 expand_mode = 1
 stretch_mode = 1
 flip_h = true
@@ -93,14 +87,12 @@ alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TitleLabel"
-text = "Historia"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="TitleBand/TitleBlock" unique_id=1609361890]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SubtitleLabel"
-text = "Wake of Darkness"
 horizontal_alignment = 1
 
 [node name="SafeArea" type="Control" parent="." unique_id=2039721685]
@@ -134,48 +126,50 @@ script = ExtResource("3_vw0x3")
 visible_rows = 3
 
 [node name="Continue" type="Node" parent="SafeArea/Carousel" unique_id=1931849871]
+unique_name_in_owner = true
 script = ExtResource("6_option")
 text = "Continue"
-enabled_when = ExtResource("6_snfng")
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="LoadAdventure" type="Node" parent="SafeArea/Carousel" unique_id=1065553149]
+unique_name_in_owner = true
 script = ExtResource("6_option")
 text = "Load Adventure"
-enabled_when = ExtResource("6_snfng")
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="NewAdventure" type="Node" parent="SafeArea/Carousel" unique_id=1502844277]
+unique_name_in_owner = true
 script = ExtResource("6_option")
 text = "New Adventure"
-on_chosen = ExtResource("7_gd5do")
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="DeleteAdventure" type="Node" parent="SafeArea/Carousel" unique_id=1773163351]
+unique_name_in_owner = true
 script = ExtResource("6_option")
 text = "Delete Adventure"
-enabled_when = ExtResource("6_snfng")
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="Settings" type="Node" parent="SafeArea/Carousel" unique_id=1745473023]
+unique_name_in_owner = true
 script = ExtResource("6_option")
 text = "Settings"
-on_chosen = ExtResource("8_gd5do")
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="Credits" type="Node" parent="SafeArea/Carousel" unique_id=971502599]
+unique_name_in_owner = true
 script = ExtResource("6_option")
 text = "Credits"
-on_chosen = ExtResource("8_ipwfo")
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="Quit" type="Node" parent="SafeArea/Carousel" unique_id=1911113135]
+unique_name_in_owner = true
 script = ExtResource("6_option")
 text = "Quit"
-on_chosen = ExtResource("9_uvlqi")
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="Copyright" type="HBoxContainer" parent="SafeArea" unique_id=1360135593]
+unique_name_in_owner = true
+visible = false
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -195,11 +189,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 texture = ExtResource("4_copy")
 
-[node name="Text" type="Label" parent="SafeArea/Copyright" unique_id=1862154555]
+[node name="CopyrightText" type="Label" parent="SafeArea/Copyright" unique_id=1862154555]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"CopyrightLabel"
-text = "2026 Starcrossed"
-
-[node name="TitleTheme" type="AudioStreamPlayer" parent="." unique_id=693645847]
-stream = ExtResource("3_we8ir")
-autoplay = true

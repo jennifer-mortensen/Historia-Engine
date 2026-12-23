@@ -2,12 +2,20 @@
 class_name SectionTabs
 extends Control
 ## A row of section names, with one of them open. If they don't all fit, it shows the
-## ones around the open section. The arrows always show, because the sections wrap. It
-## only shows the sections and reports clicks; the screen it's in decides what opening one does.
+## ones around the open section. The arrows always show, because the sections wrap.
+## It's a menu for MenuStack: left and right change the section, and down, A and B are
+## reported. The screen it's in decides what going into a section or cancelling means.
 
 #region Signals
-## The player clicked a section.
-signal section_clicked(index: int)
+## The open section changed, by the player or through change_section.
+signal section_changed(index: int)
+## The player pressed down or A, to go into the open section. by_confirm is true for A.
+signal entered(by_confirm: bool)
+## The player pressed B.
+signal cancelled
+## The player clicked the tabs while they didn't have focus. The screen decides whether
+## to give it; if it does, the tabs go on to use the click.
+signal focus_requested
 #endregion
 
 #region Constants
@@ -35,19 +43,24 @@ const OUTLINE_MARGIN: int = 2
 #endregion
 
 #region Variables
-## True while the player is choosing a section: fills the open one with the selection
-## bar. Its outline always shows.
+## True while the tabs are on MenuStack: fills the open section with the selection bar.
+## Its outline always shows. It's always true in the editor, to show the bar.
 var active: bool = true:
 	set(value):
 		active = value
 		queue_redraw()
 ## The first section showing.
 var _first: int = 0
+## True after a sideways move, so a held direction changes the section only once.
+var _sideways_is_done: bool = false
 #endregion
 
 #region Engine Callbacks
 func _ready() -> void:
 	_scroll_to_current()
+	if not Engine.is_editor_hint():
+		MenuStack.focus_changed.connect(_on_focus_changed)
+		active = MenuStack.has(self)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -55,14 +68,13 @@ func _gui_input(event: InputEvent) -> void:
 	if mouse_button == null or not mouse_button.pressed or mouse_button.button_index != MOUSE_BUTTON_LEFT:
 		return
 	accept_event()
-	if mouse_button.position.x < ARROW_SPACE:
-		section_clicked.emit(posmod(_first - 1, sections.size()))
-	elif mouse_button.position.x >= size.x - ARROW_SPACE:
-		section_clicked.emit(posmod(_last() + 1, sections.size()))
-	for index in range(_first, _last() + 1):
-		if _tab_rect(index).has_point(mouse_button.position):
-			section_clicked.emit(index)
+	if not MenuStack.has_focus(self):
+		focus_requested.emit()
+		if not MenuStack.has_focus(self):
 			return
+	var index: int = _section_at(mouse_button.position)
+	if index >= 0:
+		open_section(index)
 
 
 func _notification(what: int) -> void:
@@ -83,7 +95,62 @@ func _draw() -> void:
 	MenuStyle.draw_side_arrow(self, int(size.x) - MenuStyle.SIDE_ARROW_WIDTH, 1, color)
 #endregion
 
+#region Public Functions
+## Called by MenuStack while the tabs have focus.
+func menu_navigate(direction: Vector2i) -> void:
+	_sideways_is_done = direction.x != 0
+	if direction.x != 0:
+		change_section(direction.x)
+	elif direction.y > 0:
+		entered.emit(false)
+
+
+## Called by MenuStack.
+func menu_is_busy() -> bool:
+	return _sideways_is_done
+
+
+## Called by MenuStack while the tabs have focus.
+func menu_confirm() -> void:
+	entered.emit(true)
+
+
+## Called by MenuStack while the tabs have focus.
+func menu_cancel() -> void:
+	cancelled.emit()
+
+
+## Opens the section before (-1) or after (1) the open one, wrapping around.
+func change_section(direction: int) -> void:
+	open_section(posmod(current + direction, sections.size()))
+
+
+## Opens a section with the tab sound, and reports it. Does nothing if it's already open.
+func open_section(index: int) -> void:
+	if index == current:
+		return
+	current = index
+	UiSounds.play(UiSoundBank.TAB)
+	section_changed.emit(index)
+#endregion
+
 #region Private Functions
+## The section under a point, or -1. The arrows count as the sections past each end.
+func _section_at(point: Vector2) -> int:
+	if point.x < ARROW_SPACE:
+		return posmod(_first - 1, sections.size())
+	if point.x >= size.x - ARROW_SPACE:
+		return posmod(_last() + 1, sections.size())
+	for index in range(_first, _last() + 1):
+		if _tab_rect(index).has_point(point):
+			return index
+	return -1
+
+
+func _on_focus_changed(_menu: Node) -> void:
+	active = MenuStack.has(self)
+
+
 ## Draws the open section's outline, and the selection bar inside it while active.
 func _draw_open_tab(tab: Rect2) -> void:
 	var outline: Rect2 = tab.grow_individual(-OUTLINE_MARGIN, 0, -OUTLINE_MARGIN, 0)

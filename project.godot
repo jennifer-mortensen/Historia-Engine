@@ -28,7 +28,9 @@ Soundscape="*uid://cku6m222ecys5"
 DialogueManager="*res://addons/dialogue_manager/dialogue_manager.gd"
 PhantomCameraManager="*res://addons/phantom_camera/scripts/managers/phantom_camera_manager.gd"
 Settings="*uid://baoxbpth6p62r"
+UiSounds="*uid://ju07x1f41u7i"
 MenuStack="*uid://dd25e6nrt46bm"
+Pause="*res://engine/services/pause/pause.gd"
 
 [debug]
 
@@ -66,28 +68,15 @@ Player="Player character group"
 
 theme/custom="res://data/ui/default_theme.tres"
 
+[historia]
+
+campaign="uid://gwopufig86ej"
+
 [input]
 
 right={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"pressed": false,
-"keycode": 0,
-"physical_keycode": 68,
-"key_label": 0,
-"unicode": 100,
-"location": 0,
-"echo": false,
-"script": null
-), Object(InputEventKey,
 "resource_local_to_scene": false,
 "resource_name": "",
 "device": -1,
@@ -151,23 +140,6 @@ left={
 "meta_pressed": false,
 "pressed": false,
 "keycode": 0,
-"physical_keycode": 65,
-"key_label": 0,
-"unicode": 97,
-"location": 0,
-"echo": false,
-"script": null
-), Object(InputEventKey,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"pressed": false,
-"keycode": 0,
 "physical_keycode": 4194319,
 "key_label": 0,
 "unicode": 0,
@@ -211,23 +183,6 @@ left={
 down={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"pressed": false,
-"keycode": 0,
-"physical_keycode": 83,
-"key_label": 0,
-"unicode": 115,
-"location": 0,
-"echo": false,
-"script": null
-), Object(InputEventKey,
 "resource_local_to_scene": false,
 "resource_name": "",
 "device": -1,
@@ -291,23 +246,6 @@ up={
 "meta_pressed": false,
 "pressed": false,
 "keycode": 0,
-"physical_keycode": 87,
-"key_label": 0,
-"unicode": 119,
-"location": 0,
-"echo": false,
-"script": null
-), Object(InputEventKey,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"pressed": false,
-"keycode": 0,
 "physical_keycode": 4194320,
 "key_label": 0,
 "unicode": 0,
@@ -350,32 +288,7 @@ up={
 }
 menu={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"pressed": false,
-"keycode": 0,
-"physical_keycode": 4194305,
-"key_label": 0,
-"unicode": 0,
-"location": 0,
-"echo": false,
-"script": null
-), Object(InputEventJoypadButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"button_index": 6,
-"pressure": 0.0,
-"pressed": true,
-"script": null
-)]
+"events": []
 }
 toggle_time={
 "deadzone": 0.5,
@@ -421,15 +334,7 @@ DEBUG={
 }
 confirm={
 "deadzone": 0.2,
-"events": [Object(InputEventJoypadButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"button_index": 1,
-"pressure": 0.0,
-"pressed": true,
-"script": null
-), Object(InputEventKey,
+"events": [Object(InputEventKey,
 "resource_local_to_scene": false,
 "resource_name": "",
 "device": -1,
@@ -463,53 +368,11 @@ confirm={
 "location": 0,
 "echo": false,
 "script": null
-), Object(InputEventKey,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"pressed": false,
-"keycode": 0,
-"physical_keycode": 88,
-"key_label": 0,
-"unicode": 120,
-"location": 0,
-"echo": false,
-"script": null
 )]
 }
 cancel={
 "deadzone": 0.2,
-"events": [Object(InputEventJoypadButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"button_index": 0,
-"pressure": 0.0,
-"pressed": true,
-"script": null
-), Object(InputEventKey,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"pressed": false,
-"keycode": 0,
-"physical_keycode": 90,
-"key_label": 0,
-"unicode": 122,
-"location": 0,
-"echo": false,
-"script": null
-), Object(InputEventKey,
+"events": [Object(InputEventKey,
 "resource_local_to_scene": false,
 "resource_name": "",
 "device": -1,
@@ -530,61 +393,11 @@ cancel={
 }
 previous_tab={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"pressed": false,
-"keycode": 0,
-"physical_keycode": 81,
-"key_label": 0,
-"unicode": 0,
-"location": 0,
-"echo": false,
-"script": null
-), Object(InputEventJoypadButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"button_index": 9,
-"pressure": 0.0,
-"pressed": true,
-"script": null
-)]
+"events": []
 }
 next_tab={
 "deadzone": 0.5,
-"events": [Object(InputEventKey,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"pressed": false,
-"keycode": 0,
-"physical_keycode": 69,
-"key_label": 0,
-"unicode": 0,
-"location": 0,
-"echo": false,
-"script": null
-), Object(InputEventJoypadButton,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"button_index": 10,
-"pressure": 0.0,
-"pressed": true,
-"script": null
-)]
+"events": []
 }
 
 [internationalization]

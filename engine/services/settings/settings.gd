@@ -137,7 +137,7 @@ const DEFAULTS: Dictionary = {
 	BIND_KEY_NEXT_TAB: KEY_E,
 	BIND_BUTTON_CONFIRM: JOY_BUTTON_A,
 	BIND_BUTTON_CANCEL: JOY_BUTTON_B,
-	BIND_BUTTON_MENU: JOY_BUTTON_START,
+	BIND_BUTTON_MENU: JOY_BUTTON_BACK,
 	BIND_BUTTON_PREVIOUS_TAB: JOY_BUTTON_LEFT_SHOULDER,
 	BIND_BUTTON_NEXT_TAB: JOY_BUTTON_RIGHT_SHOULDER,
 
@@ -145,9 +145,9 @@ const DEFAULTS: Dictionary = {
 	COMBAT_SPEED: 5,
 
 	MENU_THEME: MenuThemes.DEFAULT,
-	CUSTOM_MENU_COLOR: &"black_1",
-	CUSTOM_HIGHLIGHT_COLOR: &"blue_2",
-	CUSTOM_BORDER_COLOR: &"grey_3",
+	CUSTOM_MENU_COLOR: Palette.BLACK,
+	CUSTOM_HIGHLIGHT_COLOR: Palette.NAVY,
+	CUSTOM_BORDER_COLOR: Palette.WHITE,
 	TRANSPARENCY: 0,
 }
 
@@ -200,7 +200,7 @@ func _ready() -> void:
 		_load()
 	add_child(VideoDisplay.new())
 	add_child(AudioMixer.new())
-	add_child(InputBindings.new())
+	add_child(InputMapper.new())
 	add_child(MenuColors.new())
 #endregion
 

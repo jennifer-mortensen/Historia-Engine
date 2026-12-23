@@ -14,6 +14,7 @@ const DARK_GREY: StringName = &"grey_1"
 const GREY: StringName = &"grey_2"
 const WHITE: StringName = &"grey_3"
 const GOLD: StringName = &"brown_4"
+const NAVY: StringName = &"blue_2"
 ## What a missing color shows as, so mistakes are easy to see.
 const MISSING: Color = Color.MAGENTA
 #endregion

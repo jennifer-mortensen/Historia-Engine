@@ -32,7 +32,7 @@ func click(option: ChoiceOption, _x: float) -> void:
 
 
 func play_change_sound(_direction: int, bus: StringName) -> void:
-	UiSounds.play(UiSounds.TICK, bus)
+	UiSounds.play(UiSoundBank.TICK, bus)
 
 
 func repeats() -> bool:

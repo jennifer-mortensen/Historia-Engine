@@ -1,9 +1,12 @@
+@abstract
 class_name InputBindings
-extends Node
-## Applies the player's keybinds to the Input Map. Settings adds one when the game
-## starts. Each action has one key and, for some, one controller button the player can
-## change. Everything else set up in Project Settings > Input Map (the arrow keys,
-## Enter, the D-pad and sticks) always works, so the menus can't become unusable.
+extends Object
+## Questions and changes about the player's keybinds. Each action has one key and, for
+## some, one controller button the player can change: those are settings, and
+## InputMapper puts them in the Input Map. Everything set up in Project Settings > Input
+## Map (the arrow keys, Enter, the D-pad and sticks) always works, so the menus can't
+## become unusable. The rebindable keys and buttons aren't in the Input Map file: their
+## defaults are Settings.DEFAULTS.
 
 #region Constants
 ## The value of a button setting whose action has no button.
@@ -12,21 +15,6 @@ const UNBOUND: int = JOY_BUTTON_INVALID
 ## computer uses itself.
 const RESERVED_BUTTONS: Array[JoyButton] = [JOY_BUTTON_GUIDE, JOY_BUTTON_DPAD_UP,
 	JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT]
-#endregion
-
-#region Variables
-## Keys that always do the same thing, so they can't be chosen for something else.
-static var _reserved_keys: Array[Key] = []
-
-## Each action's events that always work.
-var _fixed_events: Dictionary[StringName, Array] = {}
-#endregion
-
-#region Engine Callbacks
-func _ready() -> void:
-	_collect_fixed_events()
-	_apply()
-	Settings.changed.connect(_on_setting_changed)
 #endregion
 
 #region Public Functions
@@ -75,8 +63,18 @@ static func can_bind(setting: StringName, code: int) -> bool:
 		Settings.BIND_BUTTON_NEXT_TAB]
 
 
+## True if a key always does something, so it can't be chosen for something else. That's
+## any key in the Input Map besides the ones the player's own keybinds put there.
 static func is_key_reserved(key: Key) -> bool:
-	return key in _reserved_keys
+	var settings: Dictionary[StringName, StringName] = key_settings()
+	for action in settings:
+		if key == Settings.get_value(settings[action]):
+			continue  # That's this action's own key, which the player can still move.
+		for event in InputMap.action_get_events(action):
+			var key_event: InputEventKey = event as InputEventKey
+			if key_event != null and key_event.physical_keycode == key:
+				return true
+	return false
 
 
 static func is_button_reserved(button: JoyButton) -> bool:
@@ -93,44 +91,4 @@ static func _setting_using(code: int, except: StringName) -> StringName:
 		if setting != except and Settings.get_value(setting) == code:
 			return setting
 	return &""
-
-
-## Sorts the Input Map's events into the ones that always work and the ones the
-## settings replace.
-func _collect_fixed_events() -> void:
-	for action in key_settings():
-		_fixed_events[action] = []
-		var default_key: int = Settings.DEFAULTS[key_settings()[action]]
-		for event in InputMap.action_get_events(action):
-			if event is InputEventKey:
-				if event.physical_keycode == default_key:
-					continue
-				_reserved_keys.append(event.physical_keycode)
-			elif event is InputEventJoypadButton and button_settings().has(action):
-				continue
-			_fixed_events[action].append(event)
-
-
-func _apply() -> void:
-	for action in _fixed_events:
-		InputMap.action_erase_events(action)
-		for event: InputEvent in _fixed_events[action]:
-			InputMap.action_add_event(action, event)
-		var key: InputEventKey = InputEventKey.new()
-		key.device = -1  # Any device.
-		key.physical_keycode = Settings.get_value(key_settings()[action])
-		InputMap.action_add_event(action, key)
-		if button_settings().has(action) and Settings.get_value(button_settings()[action]) != UNBOUND:
-			var button: InputEventJoypadButton = InputEventJoypadButton.new()
-			button.device = -1
-			button.button_index = Settings.get_value(button_settings()[action])
-			InputMap.action_add_event(action, button)
-		# If its old button is down right now, letting go of it won't count any more.
-		Input.action_release(action)
-#endregion
-
-#region Signal Handlers
-func _on_setting_changed(setting: StringName) -> void:
-	if setting in key_settings().values() or setting in button_settings().values():
-		_apply()
 #endregion

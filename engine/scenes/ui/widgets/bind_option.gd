@@ -29,13 +29,18 @@ func _validate_property(property: Dictionary) -> void:
 #endregion
 
 #region Public Functions
+## Shows this keybind only while the list is showing its device.
+func show_for_device(device: KeybindDeviceOption.Device) -> void:
+	hidden = for_controller != (device == KeybindDeviceOption.Device.CONTROLLER)
+
+
 func choose() -> void:
 	if disabled:
 		return
 	super()
 	var code: int = await BindPrompt.ask(self, text, setting, for_controller)
 	if code != BindPrompt.NONE:
-		UiSounds.play(UiSounds.TICK)
+		UiSounds.play(UiSoundBank.TICK)
 		InputBindings.bind(setting, code)
 #endregion
 

@@ -3,9 +3,7 @@ extends Node
 ## Main Game Controller
 
 #region Constants
-const SETTINGS_SCREEN: PackedScene = preload("res://engine/scenes/ui/menus/settings_screen/settings_screen.tscn")
-## Above the HUD, and below prompts such as ConfirmPrompt.
-const SETTINGS_LAYER: int = 5
+const GAME_MENU: PackedScene = preload("res://engine/scenes/ui/menus/game_menu/game_menu.tscn")
 #endregion
 
 #region Engine Callbacks
@@ -18,29 +16,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			GameTime.freeze_time(true)
 		else:
 			GameTime.freeze_time(false)
-	# Not while another menu or a conversation is open.
+	# Not while another menu or a conversation is open: whatever is on MenuStack has the
+	# player's attention. (Pausing is safe either way: Pause keeps each reason separate,
+	# so closing the Game menu never unpauses a cutscene.)
 	elif event.is_action_pressed(InputActions.MENU) and MenuStack.is_empty():
-		_open_settings()
+		_open_game_menu()
 		get_viewport().set_input_as_handled()
 #endregion
 
 #region Private Functions
-## Opens the settings over the world, and pauses it until they close.
-## TODO: A stopgap until there's a real pause menu.
-func _open_settings() -> void:
-	# Its own layer, so it stays on the screen instead of moving with the camera.
-	var layer: CanvasLayer = CanvasLayer.new()
-	layer.layer = SETTINGS_LAYER
-	var screen: Node = SETTINGS_SCREEN.instantiate()
-	screen.tree_exited.connect(_on_settings_closed.bind(layer))
-	layer.add_child(screen)
-	get_tree().paused = true
-	add_child(layer)
-#endregion
-
-#region Signal Handlers
-func _on_settings_closed(layer: CanvasLayer) -> void:
-	layer.queue_free()
-	if is_inside_tree():  # It isn't if the whole game is closing.
-		get_tree().paused = false
+## Opens the Game menu over the world. It pauses the world while it's open.
+func _open_game_menu() -> void:
+	Screens.open(GAME_MENU, self, UiLayers.MENU)
 #endregion

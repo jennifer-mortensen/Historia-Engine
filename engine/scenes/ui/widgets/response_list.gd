@@ -14,18 +14,14 @@ const MAX_VISIBLE_ROWS: int = 2
 const ROW_PADDING: int = Screen.UI_UNIT
 #endregion
 
-#region Engine Callbacks
-func _init() -> void:
-	move_sound = UiSounds.SELECT_SOFT
-#endregion
-
 #region Public Functions
 ## Replaces every option, in a list no taller than max_height. It scrolls if they
 ## don't all fit.
 func set_options(options: Array[MenuOption], max_height: int) -> void:
-	for old_option in _collect_options():
-		remove_child(old_option)
-		old_option.queue_free()
+	for child in get_children():
+		if child is MenuOption:
+			remove_child(child)
+			child.queue_free()
 	for option in options:
 		add_child(option)
 	# Show as many rows as fit: the most that still leaves any run of them under max_height.
@@ -41,11 +37,10 @@ func set_options(options: Array[MenuOption], max_height: int) -> void:
 	size = custom_minimum_size
 #endregion
 
-#region Row Hooks
+#region Hooks
 func _make_row() -> Control:
 	var label: Label = super() as Label
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	# An empty style with side margins, so the text doesn't touch the bar's ends.
 	var margins: StyleBoxEmpty = StyleBoxEmpty.new()
 	margins.content_margin_left = SIDE_PADDING
@@ -72,7 +67,4 @@ func _option_height(option: MenuOption) -> int:
 
 func _option_width(option: MenuOption) -> int:
 	return mini(super(option), MAX_WIDTH - frame_padding * 2)
-#endregion
-
-#region Private Functions
 #endregion

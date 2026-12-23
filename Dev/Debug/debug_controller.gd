@@ -15,6 +15,11 @@ var debug_info: Array = []
 
 #region Engine Callbacks
 func _ready() -> void:
+	# Only for development: release builds remove it.
+	if not OS.is_debug_build():
+		set_process(false)
+		queue_free()
+		return
 	label.text = print_debug_info()
 
 ## Called every frame. 'delta' is the elapsed time since the previous frame.

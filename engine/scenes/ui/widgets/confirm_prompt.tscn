@@ -1,13 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cf4pr0mpt7yn"]
 
 [ext_resource type="Script" path="res://engine/scenes/ui/widgets/confirm_prompt.gd" id="1_prompt"]
 [ext_resource type="Script" path="res://engine/scenes/ui/layout/safe_area.gd" id="2_safe"]
 [ext_resource type="Script" path="res://engine/scenes/ui/widgets/response_list.gd" id="3_list"]
 [ext_resource type="Script" path="res://engine/scenes/ui/widgets/menu_option.gd" id="4_option"]
 [ext_resource type="Script" path="res://engine/scenes/ui/widgets/message_window.gd" id="5_window"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ui/ui_soft_cancel.wav" id="6_cancel"]
 
 [node name="ConfirmPrompt" type="CanvasLayer"]
-layer = 10
 script = ExtResource("1_prompt")
 
 [node name="Root" type="Control" parent="."]
@@ -59,15 +59,18 @@ grow_horizontal = 0
 grow_vertical = 0
 script = ExtResource("3_list")
 frame_padding = 8
-selection_style = 1
+list_style = 1
 arrow_placement = 2
 
 [node name="Yes" type="Node" parent="Root/SafeArea/Answers"]
 unique_name_in_owner = true
 script = ExtResource("4_option")
 text = "Yes"
+metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="No" type="Node" parent="Root/SafeArea/Answers"]
 unique_name_in_owner = true
 script = ExtResource("4_option")
 text = "No"
+chosen_sound = ExtResource("6_cancel")
+metadata/_custom_type_script = "uid://bmn26vg1sxnhu"

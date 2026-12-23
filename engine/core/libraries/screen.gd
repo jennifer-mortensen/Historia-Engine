@@ -20,3 +20,11 @@ const UI_UNIT: int = 8
 ## Half a unit, allowed only for padding and gaps.
 const UI_HALF_UNIT: int = 4
 #endregion
+
+#region Public Functions
+## The largest window scale that fits on the player's screen.
+static func max_window_scale(window: Window) -> int:
+	var space: Vector2i = DisplayServer.screen_get_usable_rect(window.current_screen).size
+	var view: Vector2i = window.content_scale_size
+	return maxi(mini(space.x / view.x, space.y / view.y), 1)
+#endregion

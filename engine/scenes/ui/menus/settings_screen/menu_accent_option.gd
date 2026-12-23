@@ -2,7 +2,7 @@
 class_name MenuAccentOption
 extends ChoiceOption
 ## The Accent Color row in Theme. It only shows the accent color in use. The player can't
-## change it, so it's always disabled: see MenuColors.accent_in_use.
+## change it, so it's always disabled: see MenuPalette.accent_in_use.
 
 #region Engine Callbacks
 func _ready() -> void:
@@ -21,7 +21,7 @@ func _validate_property(property: Dictionary) -> void:
 
 #region Private Functions
 func _show_accent() -> void:
-	choices = [Palette.name_of(MenuColors.accent_in_use())]
+	choices = [Palette.name_of(MenuPalette.accent_in_use())]
 #endregion
 
 #region Signal Handlers

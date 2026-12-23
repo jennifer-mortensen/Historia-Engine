@@ -56,11 +56,16 @@ func click(option: ChoiceOption, x: float) -> void:
 
 
 func play_change_sound(direction: int, bus: StringName) -> void:
-	UiSounds.play(UiSounds.SLIDER if direction > 0 else UiSounds.SLIDER_DOWN, bus)
+	UiSounds.play(UiSoundBank.SLIDER if direction > 0 else UiSoundBank.SLIDER_DOWN, bus)
 
 
 func repeats() -> bool:
 	return true
+
+
+## The blocks are in the accent color, unless the option is disabled.
+func value_variation(option: ChoiceOption, name_variation: StringName) -> StringName:
+	return name_variation if option.disabled else MenuStyle.VARIATION_ACCENT
 #endregion
 
 #region Private Functions

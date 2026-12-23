@@ -40,4 +40,10 @@ const PADDING: int = Screen.UI_HALF_UNIT
 
 ## True if holding left or right should keep changing the value.
 @abstract func repeats() -> bool
+
+
+## The text style to draw the value in. name_variation is the style of the option's name:
+## by default the value matches it, so the whole row looks the same.
+func value_variation(_option: ChoiceOption, name_variation: StringName) -> StringName:
+	return name_variation
 #endregion

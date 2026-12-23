@@ -5,8 +5,26 @@ extends ScrollList
 ## value: a CycleControl or a StepControl. Left, right, confirm and clicks on the
 ## control go to it. Clicking a name only selects it.
 
+#region Exports
+## The name of this list's tab, when it's one section of a screen with SectionTabs.
+## Leave empty to use the node's name.
+@export var section_name: String = ""
+#endregion
+
+#region Variables
+## True after a left or right move that shouldn't repeat while the direction is held, so
+## most values change once per press.
+var _sideways_is_done: bool = false
+#endregion
+
 #region Public Functions
+## The name of this list's tab.
+func get_section_name() -> String:
+	return str(name) if section_name.is_empty() else section_name
+
+
 func menu_navigate(direction: Vector2i) -> void:
+	_sideways_is_done = direction.x != 0 and not repeats_sideways()
 	if direction.x == 0:
 		super(direction)
 		return
@@ -15,13 +33,18 @@ func menu_navigate(direction: Vector2i) -> void:
 		option.control().move(option, direction.x)
 
 
+## Called by MenuStack: a held direction waits after a sideways move that doesn't repeat.
+func menu_is_busy() -> bool:
+	return _sideways_is_done or super()
+
+
 ## True if holding left or right should keep changing the selected option.
 func repeats_sideways() -> bool:
 	var option: ChoiceOption = selected_option() as ChoiceOption
 	return option != null and option.control().repeats()
 #endregion
 
-#region Row Hooks
+#region Hooks
 func _make_row() -> Control:
 	return ChoiceRow.new()
 
@@ -35,20 +58,17 @@ func _show_option(row: Control, option: MenuOption, selected: bool) -> void:
 
 func _option_width(option: MenuOption) -> int:
 	return ChoiceRow.width_for(self, option)
-#endregion
 
-#region Private Functions
-## Clicking a row selects it. Clicking its control uses that too.
-func _click(point: Vector2) -> void:
-	var index: int = _option_at(point)
-	if index < 0 or not _can_select(index):
+
+## Clicking a row selects it. Clicking its control uses that too: the row says where
+## its control is.
+func _click_option(index: int, row: Control, point: Vector2) -> void:
+	if not can_select(index):
 		return
-	_select(index)
-	if not ChoiceRow.has_control(_options[index]):
-		return
-	var option: ChoiceOption = _options[index] as ChoiceOption
-	var control_right: float = size.x - frame_padding - ChoiceRow.PADDING
-	var x: float = point.x - (control_right - option.control().width(self, option))
-	if x >= 0.0:
+	# Asked before selecting, while the row still shows this option.
+	var x: float = (row as ChoiceRow).control_x_at(point)
+	select(index)
+	var option: ChoiceOption = get_option(index) as ChoiceOption
+	if option != null and x >= 0.0:
 		option.control().click(option, x)
 #endregion

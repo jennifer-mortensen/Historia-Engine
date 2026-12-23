@@ -7,6 +7,8 @@ extends Object
 #region Constants
 ## What find returns when the settings match no preset.
 const CUSTOM: int = -1
+## What a preset row shows while the settings match none of its presets.
+const CUSTOM_NAME: String = "Custom"
 #endregion
 
 #region Public Functions

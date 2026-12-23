@@ -2,7 +2,8 @@
 class_name ChoiceRow
 extends Control
 ## Draws one ChoiceOption: its name on the left, and its control on the right. It only
-## draws; ChoiceList makes the rows and handles the player's input.
+## draws, and says where its control is; ChoiceList makes the rows and handles the
+## player's input.
 
 #region Constants
 ## The space at each end of the row, and between the name and the control.
@@ -30,7 +31,8 @@ func _draw() -> void:
 	MenuStyle.draw_text(self, option.text, PADDING, variation)
 	if has_control(option):
 		var choice_option: ChoiceOption = option as ChoiceOption
-		choice_option.control().draw(self, choice_option, int(size.x) - PADDING, _value_variation(choice_option, variation))
+		var control: ChoiceControl = choice_option.control()
+		control.draw(self, choice_option, _control_right(), control.value_variation(choice_option, variation))
 #endregion
 
 #region Public Functions
@@ -47,13 +49,20 @@ static func width_for(canvas: Control, for_option: MenuOption) -> int:
 		var choice_option: ChoiceOption = for_option as ChoiceOption
 		width += choice_option.control().width(canvas, choice_option) + PADDING
 	return width
+
+
+## Where a point (in this row's coordinates) is on the control, measured from the
+## control's left edge. -1 if the point isn't on the control, or there isn't one.
+func control_x_at(point: Vector2) -> float:
+	if option == null or not has_control(option):
+		return -1.0
+	var choice_option: ChoiceOption = option as ChoiceOption
+	var x: float = point.x - (_control_right() - choice_option.control().width(self, choice_option))
+	return x if x >= 0.0 else -1.0
 #endregion
 
 #region Private Functions
-## The style for an option's value: the same as its name, so the whole row matches. Only
-## the blocks of a STEPS control are in the accent color, unless the option is disabled.
-func _value_variation(choice_option: ChoiceOption, name_variation: StringName) -> StringName:
-	if choice_option.control_type == ChoiceOption.ControlType.STEPS and not choice_option.disabled:
-		return MenuStyle.VARIATION_ACCENT
-	return name_variation
+## Where the control's right edge is.
+func _control_right() -> int:
+	return int(size.x) - PADDING
 #endregion

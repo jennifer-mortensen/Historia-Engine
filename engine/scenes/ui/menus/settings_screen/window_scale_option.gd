@@ -12,7 +12,7 @@ func _ready() -> void:
 
 #region Private Functions
 func _list_scales() -> void:
-	var scales: Array = range(1, VideoDisplay.max_window_scale(get_window()) + 1)
+	var scales: Array = range(1, Screen.max_window_scale(get_window()) + 1)
 	var names: PackedStringArray = []
 	for window_scale: int in scales:
 		names.append("%dx" % window_scale)
