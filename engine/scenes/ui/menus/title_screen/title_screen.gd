@@ -66,7 +66,7 @@ func _on_new_adventure_chosen() -> void:
 	# Out of the way while the campaign's script runs, so it can't be chosen twice.
 	MenuStack.pop(%Carousel)
 	await Scripting.execute(self, _campaign.on_new_adventure)
-	get_tree().change_scene_to_file(_campaign.starting_area)
+	GameView.change_scene_to_file(_campaign.starting_area)
 
 
 func _on_settings_chosen() -> void:

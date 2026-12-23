@@ -102,6 +102,12 @@ static func ask(asker: Node, action_name: String, setting: StringName, for_contr
 	if code == NONE:
 		UiSounds.play(UiSoundBank.CANCEL, UiSoundBank.BUS, UiSoundBank.Priority.PROMPT)
 	return code
+
+
+## Tells MenuStack to leave every key and button to this prompt, Confirm and Cancel too,
+## since any of them may be the one being bound.
+func menu_reads_all_input() -> bool:
+	return true
 #endregion
 
 #region Private Functions

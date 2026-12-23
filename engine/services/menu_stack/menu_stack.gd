@@ -15,6 +15,9 @@ extends Node
 ##   menu_confirm()                       A
 ##   menu_cancel()                        B
 ##   menu_is_busy() -> bool              true to make a held direction wait
+##   menu_reads_all_input() -> bool      true to read every key and button itself, such
+##                                        as a prompt waiting for a key to bind; this
+##                                        then leaves all input to it
 ## While any menu is open, direction, A and B input is used up here, so the world
 ## doesn't also react. With no menu open, this reads nothing. The Previous Tab and Next
 ## Tab buttons are left for windows to read: changing section means something to the
@@ -71,7 +74,7 @@ func _process(delta: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	var menu: Node = top()
-	if menu == null:
+	if menu == null or _reads_all_input(menu):
 		return
 	if event.is_action_pressed(InputActions.CONFIRM):
 		_call_if_present(menu, &"menu_confirm")
@@ -166,6 +169,10 @@ func _call_if_present(menu: Node, method: StringName) -> void:
 ## True if the menu is still catching up with the last move.
 func _is_busy(menu: Node) -> bool:
 	return menu.has_method(&"menu_is_busy") and menu.menu_is_busy()
+
+
+func _reads_all_input(menu: Node) -> bool:
+	return menu.has_method(&"menu_reads_all_input") and menu.menu_reads_all_input()
 
 
 func _is_menu_action(event: InputEvent) -> bool:

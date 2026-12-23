@@ -1,0 +1,34 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bmwimd3okyeim"]
+
+[ext_resource type="Shader" uid="uid://dsj5t7jjfw55d" path="res://engine/shaders/crt/crt.gdshader" id="1_crt"]
+
+[resource]
+shader = ExtResource("1_crt")
+shader_parameter/game_size = Vector2(384, 216)
+shader_parameter/view_scale = 1.0
+shader_parameter/curvature = Vector2(0, 0)
+shader_parameter/corner_radius = 0.0
+shader_parameter/scanline_strength = 0.5
+shader_parameter/scanline_width = 0.25
+shader_parameter/bright_line_widen = 0.0
+shader_parameter/horizontal_softness = 0.0
+shader_parameter/vertical_softness = 0.0
+shader_parameter/mask_type = 0
+shader_parameter/mask_strength = 0.0
+shader_parameter/glow = 0.0
+shader_parameter/glow_radius = 10.0
+shader_parameter/glass_scatter = 0.0
+shader_parameter/bloom = 0.0
+shader_parameter/bloom_radius = 2.0
+shader_parameter/bloom_threshold = 0.5
+shader_parameter/curvature_amount = 0.0
+shader_parameter/picture_size = 1.0
+shader_parameter/rounded_corners = false
+shader_parameter/vignette = 0.0
+shader_parameter/black_level = 0.0
+shader_parameter/brightness = 1.0
+shader_parameter/colour_fringing = 0.0
+shader_parameter/ghosting = 0.0
+shader_parameter/ghost_offset = 2.5
+shader_parameter/noise = 0.0
+shader_parameter/flicker = 0.0

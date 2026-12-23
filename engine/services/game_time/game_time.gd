@@ -5,6 +5,14 @@ extends Node
 signal time_tick(day: int, hour: int, minute: int)
 #endregion
 
+#region Constants
+## TODO: Turn this off when testing is done. While it's on, the clock stays at noon, so
+## the day/night cycle shows full daylight (no tint) and every scene is lit the same,
+## which makes the CRT filter easier to judge. The time still ticks once, at noon.
+const ALWAYS_NOON: bool = true
+const NOON: int = 12
+#endregion
+
 #region Exports
 @export var in_game_speed: float = 10.0
 @export var initial_hour: int = 24:
@@ -26,10 +34,12 @@ var in_game_to_real_minute_duration: float = TimeConstants.IN_GAME_TO_REAL_MINUT
 
 #region Engine Callbacks
 func _ready() -> void:
-	time = in_game_to_real_minute_duration * initial_hour * minutes_per_hour
+	var start_hour: int = NOON if ALWAYS_NOON else initial_hour
+	time = in_game_to_real_minute_duration * start_hour * minutes_per_hour
 
 func _process(delta: float) -> void:
-	time += delta * in_game_to_real_minute_duration * in_game_speed * game_time_active
+	if not ALWAYS_NOON:
+		time += delta * in_game_to_real_minute_duration * in_game_speed * game_time_active
 
 	_calculate_time()
 #endregion

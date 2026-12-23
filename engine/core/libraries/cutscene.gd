@@ -13,14 +13,13 @@ const PLAYER_SCENE: PackedScene = preload("res://engine/scenes/ui/cutscenes/cuts
 ## given, the cutscene player's default style is used. If a soundscape is given,
 ## it plays during the cutscene and the previous sound returns afterwards.
 static func play(dialogue: DialogueResource, title: String = Dialogue.DIALOGUE_START_TAG, style: CutsceneStyle = null, soundscape: SoundscapeData = null) -> void:
-	var tree: SceneTree = Engine.get_main_loop() as SceneTree
 	var cutscene: CutscenePlayer = PLAYER_SCENE.instantiate()
 	if style != null:
 		cutscene.style = style
 
 	Pause.request(Pause.Reason.CUTSCENE)
 	Soundscape.push(soundscape)
-	tree.root.add_child(cutscene)
+	GameView.add_overlay(cutscene)
 	await cutscene.play(dialogue, title)
 	Soundscape.pop(soundscape)
 	Pause.release(Pause.Reason.CUTSCENE)

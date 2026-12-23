@@ -12,7 +12,10 @@ signal changed(setting: StringName)
 
 #region Enums
 enum WindowMode { WINDOWED, FULLSCREEN }
-enum CrtFilter { OFF, LIGHT, HEAVY }
+## The shape of the game's picture: Screen.SIZE_HD or Screen.SIZE_SD.
+enum AspectRatio { WIDESCREEN, FOUR_BY_THREE }
+## Off, or one of the CRT presets in CrtFilters, in the same order.
+enum CrtFilter { OFF, SCANLINES_ONLY, STUDIO_MONITOR, LIVING_ROOM_TV, BEDROOM_TV }
 enum EdgeScrollingFix { FIX_OVERSCAN, CROP_OVERSCAN, OFF }
 ## Which device's buttons the game shows. AUTO goes by the device in use; the rest always
 ## show that one's.
@@ -32,9 +35,9 @@ const REPEAT_INTERVAL: StringName = &"repeat_interval"
 const WINDOW_MODE: StringName = &"window_mode"
 const WINDOW_SCALE: StringName = &"window_scale"
 const VSYNC: StringName = &"vsync"
+const ASPECT_RATIO: StringName = &"aspect_ratio"
 const CRT_FILTER: StringName = &"crt_filter"
 
-const ULTRAWIDE: StringName = &"ultrawide"
 const DISABLE_SPRITE_FLICKER: StringName = &"disable_sprite_flicker"
 const OUTLINES_ARE_FREE: StringName = &"outlines_are_free"
 const AMBIENT_LIGHT: StringName = &"ambient_light"
@@ -100,9 +103,9 @@ const DEFAULTS: Dictionary = {
 	WINDOW_MODE: WindowMode.WINDOWED,
 	WINDOW_SCALE: 3,
 	VSYNC: true,
-	CRT_FILTER: CrtFilter.LIGHT,
+	ASPECT_RATIO: AspectRatio.WIDESCREEN,
+	CRT_FILTER: CrtFilter.SCANLINES_ONLY,
 
-	ULTRAWIDE: true,
 	DISABLE_SPRITE_FLICKER: true,
 	OUTLINES_ARE_FREE: true,
 	AMBIENT_LIGHT: true,
@@ -162,6 +165,7 @@ const MAX_TRANSPARENCY: int = 10
 ## The settings that must be one of an enum's values, and which enum.
 const ENUM_SETTINGS: Dictionary = {
 	WINDOW_MODE: WindowMode,
+	ASPECT_RATIO: AspectRatio,
 	CRT_FILTER: CrtFilter,
 	EDGE_SCROLLING_FIX: EdgeScrollingFix,
 	PROMPT_TYPE: PromptType,

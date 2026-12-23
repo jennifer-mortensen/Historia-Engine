@@ -2,16 +2,16 @@
 class_name EnhancementPresets
 extends Object
 ## The named sets of enhancements. A preset only changes the settings it lists, so the
-## standard video and audio settings aren't touched. Neither is Modern Music.
+## standard video and audio settings (Aspect Ratio and CRT Filter included) aren't touched.
+## Neither is Modern Music.
 
 #region Constants
 const SETTINGS: Script = preload("res://engine/services/settings/settings.gd")
 
-const NAMES: PackedStringArray = ["Enhanced", "Classic (Ultrawide)", "Classic", "Purist"]
+const NAMES: PackedStringArray = ["Enhanced", "Classic", "Purist"]
 ## Each preset's values, in the same order as NAMES.
 const VALUES: Array[Dictionary] = [
 	{
-		SETTINGS.ULTRAWIDE: true,
 		SETTINGS.DISABLE_SPRITE_FLICKER: true,
 		SETTINGS.OUTLINES_ARE_FREE: true,
 		SETTINGS.AMBIENT_LIGHT: true,
@@ -27,7 +27,6 @@ const VALUES: Array[Dictionary] = [
 		SETTINGS.FOOTSTEPS: true,
 	},
 	{
-		SETTINGS.ULTRAWIDE: true,
 		SETTINGS.DISABLE_SPRITE_FLICKER: true,
 		SETTINGS.OUTLINES_ARE_FREE: false,
 		SETTINGS.AMBIENT_LIGHT: false,
@@ -43,23 +42,6 @@ const VALUES: Array[Dictionary] = [
 		SETTINGS.FOOTSTEPS: false,
 	},
 	{
-		SETTINGS.ULTRAWIDE: false,
-		SETTINGS.DISABLE_SPRITE_FLICKER: true,
-		SETTINGS.OUTLINES_ARE_FREE: false,
-		SETTINGS.AMBIENT_LIGHT: false,
-		SETTINGS.DYNAMIC_SHADOWS: false,
-		SETTINGS.WEATHER: false,
-		SETTINGS.SMOOTH_DAY_NIGHT: false,
-		SETTINGS.SPRITE_ENHANCEMENTS: false,
-		SETTINGS.EDGE_SCROLLING_FIX: SETTINGS.EdgeScrollingFix.CROP_OVERSCAN,
-		SETTINGS.BUTTON_PROMPTS: true,
-		SETTINGS.AUDIO_PROCESSING: true,
-		SETTINGS.AMBIENT_SOUNDS: false,
-		SETTINGS.MUMBLE_SPEECH: false,
-		SETTINGS.FOOTSTEPS: false,
-	},
-	{
-		SETTINGS.ULTRAWIDE: false,
 		SETTINGS.DISABLE_SPRITE_FLICKER: false,
 		SETTINGS.OUTLINES_ARE_FREE: false,
 		SETTINGS.AMBIENT_LIGHT: false,

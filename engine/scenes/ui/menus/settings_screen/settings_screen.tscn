@@ -114,11 +114,24 @@ setting = &"vsync"
 text = "VSync"
 help_text = "Stops the picture from tearing as it moves. May add a tiny input delay."
 
+[node name="ViewportHeading" type="Node" parent="SafeArea/Lists/Video" unique_id=1734902516]
+script = ExtResource("heading")
+text = "[Viewport Settings]"
+metadata/_custom_type_script = "uid://8vcf0bhr426s"
+
+[node name="AspectRatio" type="Node" parent="SafeArea/Lists/Video" unique_id=905127348]
+script = ExtResource("setting")
+setting = &"aspect_ratio"
+choices = PackedStringArray("Widescreen", "4:3")
+choice_help = PackedStringArray("See more of the world at the sides.", "The original 4:3 shape.")
+text = "Aspect Ratio"
+metadata/_custom_type_script = "uid://rm5bucjqo0p5"
+
 [node name="CrtFilter" type="Node" parent="SafeArea/Lists/Video" unique_id=297739289]
 script = ExtResource("setting")
 setting = &"crt_filter"
-choices = PackedStringArray("Off", "Light", "Heavy")
-choice_help = PackedStringArray("A clean, sharp picture.", "Adds the faint scanlines of an old TV.", "The full look of an old TV. Needs a faster computer.")
+choices = PackedStringArray("Off", "Scanlines Only", "Studio Monitor", "Living Room TV", "Bedroom TV")
+choice_help = PackedStringArray("A clean, sharp picture.", "Adds the faint scanlines of an old TV, and nothing else.", "A fine studio screen: sharp and flat, with a soft glow. Needs a faster computer.", "A good TV at home: a slight curve, a little bloom and colour bleed. Needs a faster computer.", "The old TV in the bedroom: fuzzy, with ghosting and a slow, gentle flicker. Needs a faster computer.")
 text = "CRT Filter"
 metadata/_custom_type_script = "uid://rm5bucjqo0p5"
 
@@ -174,7 +187,7 @@ arrow_placement = 1
 
 [node name="Preset" type="Node" parent="SafeArea/Lists/Enhancements" unique_id=1627873419]
 script = ExtResource("preset")
-choice_help = PackedStringArray("Everything the modern version has to offer.", "The classic look and sound, on a wide screen.", "The classic look and sound, in the original 4:3 shape.", "The original game, flaws and all.", "Your own mix of enhancements.")
+choice_help = PackedStringArray("Everything the modern version has to offer.", "The classic look and sound.", "The original game, flaws and all.", "Your own mix of enhancements.")
 text = "Preset"
 metadata/_custom_type_script = "uid://bw2u0nkscg2bd"
 
@@ -182,11 +195,6 @@ metadata/_custom_type_script = "uid://bw2u0nkscg2bd"
 script = ExtResource("heading")
 text = "[Video]"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
-
-[node name="Ultrawide" parent="SafeArea/Lists/Enhancements" unique_id=598752287 instance=ExtResource("8_xhfd3")]
-setting = &"ultrawide"
-text = "Ultrawide"
-help_text = "See more of the world at the sides. Off uses the original 4:3 shape."
 
 [node name="DisableSpriteFlicker" parent="SafeArea/Lists/Enhancements" unique_id=2064140927 instance=ExtResource("8_xhfd3")]
 setting = &"disable_sprite_flicker"

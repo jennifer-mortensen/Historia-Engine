@@ -21,6 +21,7 @@ buses/default_bus_layout="uid://x4dqedkys5m5"
 
 [autoload]
 
+GameView="*res://engine/services/game_view/game_view.gd"
 SaveSystem="*res://engine/services/save_system/save_system.gd"
 GameTime="*res://engine/services/game_time/game_time.gd"
 GameEvents="*res://engine/services/game_events/game_events.gd"
@@ -49,8 +50,6 @@ window/size/viewport_width=384
 window/size/viewport_height=216
 window/size/window_width_override=1536
 window/size/window_height_override=864
-window/stretch/mode="viewport"
-window/stretch/scale_mode="integer"
 
 [dotnet]
 

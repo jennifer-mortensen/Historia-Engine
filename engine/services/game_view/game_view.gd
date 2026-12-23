@@ -1,0 +1,289 @@
+extends SubViewportContainer
+## Shows the game. The game is drawn at its own small resolution (Screen.SIZE_HD, or
+## Screen.SIZE_SD in 4:3 mode) inside a SubViewport, and this scales that picture up by a
+## whole number to fit the window, with black bars around it. It's done here, not by the
+## window's own stretch setting, so the CRT filter can work at the window's real size and
+## draw details finer than one game pixel, such as thin scanlines.
+##
+## Change scenes with GameView.change_scene_to_file() or change_scene_to_packed(), never
+## with get_tree()'s: Godot would start the new scene under the root, outside the view.
+## A scene can't simply be moved once it has started, because moving makes it leave the
+## tree, and scenes tidy up when they leave (menus close, music stops). So a scene that
+## Godot starts under the root (the first scene, a scene run on its own with F6, or a
+## get_tree() scene change by mistake) is freed and started again inside the view, before
+## anything is drawn.
+## The current scene is GameView.scene. get_tree().current_scene is always null, because
+## Godot only lets a direct child of the root be the current scene.
+## Anything else that shows over the game and outlives a scene change, such as a cutscene,
+## goes in with add_overlay(). Never add game nodes to the root yourself: they would be
+## drawn at the window's size, outside the view.
+##
+## This must stay the first autoload, so it's the root's first child. Godot hands input to
+## the root's children last to first, so MenuStack reads menu input before the game does.
+
+#region Variables
+## The game's resolution: Screen.SIZE_HD, or Screen.SIZE_SD in 4:3 mode. VideoDisplay sets
+## it from the Aspect Ratio setting.
+var resolution: Vector2i = Screen.SIZE_HD:
+	set(value):
+		resolution = value
+		_fit()
+		_recentre_camera.call_deferred()
+## The whole number the game's picture is scaled up by to fit the window.
+var view_scale: int:
+	get:
+		return stretch_shrink
+## The scene being played, such as the title screen or an area. Read it, don't set it.
+var scene: Node = null
+## The CRT filter the picture is drawn through: one of CrtFilters.PRESETS, or null for a
+## clean picture. VideoDisplay sets it from the CRT Filter setting.
+var crt_filter: ShaderMaterial = null:
+	set(value):
+		crt_filter = value
+		material = value
+		# The filter reads sharp game pixels itself, and uses smooth filtering only for its
+		# glow. Without a filter, the picture must be drawn sharp.
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if value else CanvasItem.TEXTURE_FILTER_NEAREST
+		_update_crt_filter()
+
+const _GLOW_BLUR: Shader = preload("res://engine/shaders/crt/glow_blur.gdshader")
+const _GLASS_SCATTER: Shader = preload("res://engine/shaders/crt/glass_scatter.gdshader")
+const _BREATHING: Shader = preload("res://engine/shaders/crt/breathing.gdshader")
+## The glass scatter's picture is this many times smaller than the game's.
+const _SCATTER_SHRINK: int = 8
+
+var _viewport: SubViewport = SubViewport.new()
+## The CRT filter's glow: the game's picture blurred across, then down, at its own small
+## size, so the filter reads a smooth haze with one lookup. Each pass is a SubViewport
+## with one ColorRect drawing it, and each is only drawn while the filter needs it (the
+## later passes read the earlier ones). They sit under a plain Node, because this
+## container would show any SubViewport that is its direct child.
+var _glow_passes: Array[SubViewport] = []
+var _glow_rects: Array[ColorRect] = []
+## The glass scatter: the haze spread right across the screen, in a tiny picture. The
+## breathing and bright-area distortion read it too.
+var _scatter_pass: SubViewport = null
+var _scatter_rect: ColorRect = null
+## The breathing: one pixel holding the picture's brightness, eased over time. It's never
+## cleared, so each frame only moves it part of the way.
+var _breathing_pass: SubViewport = null
+## Holds the current scene and the overlays. It pauses with the world. The view itself
+## never pauses, so input still reaches the menus that run while the world is paused.
+var _game: Node = Node.new()
+#endregion
+
+#region Engine Callbacks
+func _init() -> void:
+	stretch = true
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_viewport.name = "Viewport"
+	_game.name = "Game"
+	_game.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_viewport.add_child(_game)
+	add_child(_viewport)
+	_build_glow_passes()
+
+
+func _ready() -> void:
+	var root: Window = get_tree().root
+	# The window doesn't stretch anything itself: the view does all the scaling.
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	_copy_render_settings(root)
+	root.size_changed.connect(_fit)
+	get_tree().scene_changed.connect(_on_tree_scene_changed)
+	# The first scene is added after the autoloads are ready.
+	_restart_root_scene.call_deferred()
+	# Dialogue Manager adds its balloons to, and reads variables from, the current scene.
+	DialogueManager.get_current_scene = func() -> Node: return scene
+	_fit()
+#endregion
+
+#region Public Functions
+## Swaps the current scene for the scene at path. Like Godot's own, the swap happens at
+## the end of the frame, so it's safe to call from anywhere, such as a physics callback.
+func change_scene_to_file(path: String) -> void:
+	var packed: PackedScene = load(path) as PackedScene
+	if packed == null:
+		push_error("GameView: '%s' isn't a scene." % path)
+		return
+	change_scene_to_packed(packed)
+
+
+## Swaps the current scene for a new instance of packed, at the end of the frame.
+func change_scene_to_packed(packed: PackedScene) -> void:
+	_swap_scene.call_deferred(packed)
+
+
+## Adds a node over the game that stays when the scene changes, such as a cutscene.
+## It pauses with the world unless it says otherwise.
+func add_overlay(node: Node) -> void:
+	_game.add_child(node)
+#endregion
+
+#region Private Functions
+## Scales the view by the largest whole number that fits the window, and centres it.
+func _fit() -> void:
+	if not is_inside_tree():
+		return
+	var window_size: Vector2i = get_tree().root.size
+	var fits: Vector2i = window_size / resolution
+	var new_scale: int = maxi(mini(fits.x, fits.y), 1)
+	stretch_shrink = new_scale
+	size = resolution * new_scale
+	position = (window_size - resolution * new_scale) / 2
+	_update_crt_filter()
+
+
+## Brings the world's camera in line with the picture's new shape. A camera only catches up
+## while the world runs, so after Aspect Ratio changes in a menu the paused world would sit
+## off-centre behind it, then jump into place when play resumed. With physics
+## interpolation on, the camera would also glide there from where it was, so it forgets
+## that first.
+func _recentre_camera() -> void:
+	var camera: Camera2D = _viewport.get_camera_2d()
+	if camera != null:
+		camera.reset_physics_interpolation()
+		camera.force_update_scroll()
+
+
+## Tells the CRT filter what it can't know by itself: the picture's size and scale, and
+## the amounts every preset shares.
+func _update_crt_filter() -> void:
+	_update_glow_passes()
+	if crt_filter == null:
+		return
+	crt_filter.set_shader_parameter(&"glow_texture", _glow_passes.back().get_texture())
+	crt_filter.set_shader_parameter(&"scatter_texture", _scatter_pass.get_texture())
+	crt_filter.set_shader_parameter(&"breathing_texture", _breathing_pass.get_texture())
+	crt_filter.set_shader_parameter(&"game_size", Vector2(resolution))
+	crt_filter.set_shader_parameter(&"view_scale", float(stretch_shrink))
+	crt_filter.set_shader_parameter(&"curvature", CrtFilters.CURVATURE)
+	crt_filter.set_shader_parameter(&"corner_radius", CrtFilters.CORNER_RADIUS)
+
+
+## Makes the glow's two blur passes (the first reads the game's picture, the second reads
+## the first), then the glass scatter, which reads the second, then the breathing, which
+## reads the scatter.
+func _build_glow_passes() -> void:
+	var holder: Node = Node.new()
+	holder.name = "Glow"
+	add_child(holder)
+	var source: Texture2D = _viewport.get_texture()
+	for direction: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
+		var rect: ColorRect = _add_pass(holder, "BlurAcross" if direction == Vector2.RIGHT else "BlurDown", _GLOW_BLUR)
+		var blur: ShaderMaterial = rect.material as ShaderMaterial
+		blur.set_shader_parameter(&"source", source)
+		blur.set_shader_parameter(&"direction", direction)
+		_glow_rects.append(rect)
+		_glow_passes.append(rect.get_parent() as SubViewport)
+		source = _glow_passes.back().get_texture()
+	_scatter_rect = _add_pass(holder, "GlassScatter", _GLASS_SCATTER)
+	(_scatter_rect.material as ShaderMaterial).set_shader_parameter(&"source", source)
+	_scatter_pass = _scatter_rect.get_parent() as SubViewport
+	var breathing_rect: ColorRect = _add_pass(holder, "Breathing", _BREATHING)
+	(breathing_rect.material as ShaderMaterial).set_shader_parameter(&"source", _scatter_pass.get_texture())
+	breathing_rect.size = Vector2.ONE
+	_breathing_pass = breathing_rect.get_parent() as SubViewport
+	_breathing_pass.size = Vector2i.ONE
+	_breathing_pass.render_target_clear_mode = SubViewport.CLEAR_MODE_NEVER
+
+
+## Adds a SubViewport to holder holding one ColorRect drawn with shader, and returns the
+## ColorRect. It isn't drawn until _update_glow_passes() says so.
+func _add_pass(holder: Node, pass_name: String, shader: Shader) -> ColorRect:
+	var pass_material: ShaderMaterial = ShaderMaterial.new()
+	pass_material.shader = shader
+	var rect: ColorRect = ColorRect.new()
+	rect.material = pass_material
+	var pass_viewport: SubViewport = SubViewport.new()
+	pass_viewport.name = pass_name
+	pass_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	pass_viewport.add_child(rect)
+	holder.add_child(pass_viewport)
+	return rect
+
+
+## Sizes the passes to the game's picture and gives them the preset's glow radius. Each is
+## only drawn while the filter needs it, so it costs nothing otherwise.
+func _update_glow_passes() -> void:
+	var radius: float = _preset_value(&"glow_radius", 10.0)
+	var needs_breathing: bool = _preset_uses(&"breathing") or _preset_uses(&"bright_distortion") \
+			or _preset_uses(&"brightness_limit")
+	var needs_scatter: bool = needs_breathing or _preset_uses(&"glass_scatter")
+	var needs_glow: bool = needs_scatter or _preset_uses(&"glow")
+	for i: int in _glow_passes.size():
+		_glow_passes[i].size = resolution
+		_glow_passes[i].render_target_update_mode = _update_mode(needs_glow)
+		_glow_rects[i].size = Vector2(resolution)
+		(_glow_rects[i].material as ShaderMaterial).set_shader_parameter(&"radius", radius)
+	var scatter_size: Vector2i = resolution / _SCATTER_SHRINK
+	_scatter_pass.size = scatter_size
+	_scatter_pass.render_target_update_mode = _update_mode(needs_scatter)
+	_breathing_pass.render_target_update_mode = _update_mode(needs_breathing)
+	_scatter_rect.size = Vector2(scatter_size)
+	(_scatter_rect.material as ShaderMaterial).set_shader_parameter(&"game_size", Vector2(resolution))
+
+
+## True if there's a CRT filter and its preset turns parameter on (above 0).
+func _preset_uses(parameter: StringName) -> bool:
+	return crt_filter != null and _preset_value(parameter, 0.0) > 0.0
+
+
+## Drawn every frame while needed, otherwise not at all.
+func _update_mode(needed: bool) -> SubViewport.UpdateMode:
+	return SubViewport.UPDATE_ALWAYS if needed else SubViewport.UPDATE_DISABLED
+
+
+## A value from the CRT filter's preset, or fallback if there's no filter or the preset
+## leaves it at the shader's default.
+func _preset_value(parameter: StringName, fallback: float) -> float:
+	if crt_filter == null:
+		return fallback
+	var value: Variant = crt_filter.get_shader_parameter(parameter)
+	return fallback if value == null else float(value)
+
+
+## Frees the current scene and starts a new instance of packed inside the view. The old
+## scene leaves the tree before the new one starts, as with Godot's own scene changes.
+func _swap_scene(packed: PackedScene) -> void:
+	if is_instance_valid(scene):
+		_game.remove_child(scene)
+		scene.queue_free()
+	scene = packed.instantiate()
+	_game.add_child(scene)
+
+
+## Replaces a scene Godot started under the root with a fresh one inside the view.
+## Returns false if there was none.
+func _restart_root_scene() -> bool:
+	var root_scene: Node = get_tree().current_scene
+	if root_scene == null or root_scene.get_parent() != get_tree().root:
+		return false
+	var path: String = root_scene.scene_file_path
+	get_tree().root.remove_child(root_scene)
+	root_scene.queue_free()
+	if path.is_empty():
+		push_error("GameView: the scene '%s' wasn't loaded from a file, so it can't be restarted in the view." % root_scene.name)
+		return true
+	_swap_scene(load(path))
+	return true
+
+
+## The root reads these from the project settings; a SubViewport doesn't.
+func _copy_render_settings(root: Window) -> void:
+	_viewport.snap_2d_transforms_to_pixel = root.snap_2d_transforms_to_pixel
+	_viewport.snap_2d_vertices_to_pixel = root.snap_2d_vertices_to_pixel
+	_viewport.canvas_item_default_texture_filter = root.canvas_item_default_texture_filter
+	_viewport.canvas_item_default_texture_repeat = root.canvas_item_default_texture_repeat
+	_viewport.physics_object_picking = root.physics_object_picking
+	_viewport.msaa_2d = root.msaa_2d
+	_viewport.use_hdr_2d = root.use_hdr_2d
+#endregion
+
+#region Signal Handlers
+## Someone changed scene with get_tree() instead of GameView.
+func _on_tree_scene_changed() -> void:
+	if _restart_root_scene():
+		push_warning("GameView: change scenes with GameView.change_scene_to_file(), not get_tree(). The scene was started twice.")
+#endregion

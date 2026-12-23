@@ -63,7 +63,7 @@ func _on_load_adventure_chosen() -> void:
 
 func _on_quit_to_menu_chosen() -> void:
 	if await _confirmed(quit_to_menu_question):
-		get_tree().change_scene_to_packed(TITLE_SCREEN)
+		GameView.change_scene_to_packed(TITLE_SCREEN)
 
 
 func _on_quit_to_desktop_chosen() -> void:

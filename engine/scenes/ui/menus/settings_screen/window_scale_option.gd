@@ -12,7 +12,7 @@ func _ready() -> void:
 
 #region Private Functions
 func _list_scales() -> void:
-	var scales: Array = range(1, Screen.max_window_scale(get_window()) + 1)
+	var scales: Array = range(1, Screen.max_window_scale(get_window(), GameView.resolution) + 1)
 	var names: PackedStringArray = []
 	for window_scale: int in scales:
 		names.append("%dx" % window_scale)
@@ -22,7 +22,7 @@ func _list_scales() -> void:
 
 #region Signal Handlers
 func _on_setting_changed(changed_setting: StringName) -> void:
-	if changed_setting == Settings.ULTRAWIDE:
+	if changed_setting == Settings.ASPECT_RATIO:
 		_list_scales()  # A 4:3 window is narrower, so more sizes may fit.
 	super(changed_setting)
 #endregion

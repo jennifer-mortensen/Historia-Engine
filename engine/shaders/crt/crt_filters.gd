@@ -1,0 +1,26 @@
+class_name CrtFilters
+## The CRT filter's presets, and the amounts they all share. Each preset is a
+## ShaderMaterial in this folder using crt.gdshader; GameView wears one as its material.
+## Tune a preset by opening its .tres in the Inspector.
+##
+## The curvature and corner radius live here, not in the presets, because the curvature
+## guide reads them too: keeping them in one place means the guide and the shader never
+## disagree. A preset only picks how much of the curvature it uses (its curvature_amount,
+## from 0 to 1), so the guide shows the full amount, the most any preset hides.
+
+#region Constants
+## How far the picture bends at a curvature_amount of 1. 0.015 pushes the middle of the
+## left and right edges out by 0.75% of the width, and the corners by twice that. A real
+## TV's amount; never exaggerate it.
+const CURVATURE: Vector2 = Vector2(0.015, 0.02)
+## The rounded corners' radius, in game pixels.
+const CORNER_RADIUS: float = 6.0
+
+## The presets, in the order of Settings.CrtFilter (after Off).
+const PRESETS: Array[ShaderMaterial] = [
+	preload("res://engine/shaders/crt/scanlines_only.tres"),
+	preload("res://engine/shaders/crt/studio_monitor.tres"),
+	preload("res://engine/shaders/crt/living_room_tv.tres"),
+	preload("res://engine/shaders/crt/bedroom_tv.tres"),
+]
+#endregion

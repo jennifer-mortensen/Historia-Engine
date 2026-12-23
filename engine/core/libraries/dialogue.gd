@@ -54,7 +54,7 @@ static func start_dialogue(npc_speaker: Node, pc_speaker: Node2D, dialogue: Dial
 		push_warning("Attempted to load invalid dialogue scene.")
 		return
 
-	pc_speaker.get_tree().current_scene.add_child(dialogue_scene)
+	GameView.scene.add_child(dialogue_scene)
 	GameEvents.dialogue_started(dialogue, pc_speaker, npc_speaker)
 	dialogue_scene.start(dialogue, DIALOGUE_START_TAG)
 

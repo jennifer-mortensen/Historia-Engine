@@ -11,13 +11,13 @@ extends Area2D
 #endregion
 
 #region Private Functions
-## Swaps the current area for the target area. Godot frees the old area.
-## Deferred to the end of the frame, because this runs during the physics update.
+## Swaps the current area for the target area. The old area is freed. GameView makes the
+## swap at the end of the frame, so it's safe during the physics update.
 func _transition_scene() -> void:
 	if target_area.is_empty():
 		push_error("%s leads nowhere: its Target Area isn't set." % get_parent().name)
 		return
-	get_tree().call_deferred("change_scene_to_file", target_area)
+	GameView.change_scene_to_file(target_area)
 #endregion
 
 #region Signal Handlers
