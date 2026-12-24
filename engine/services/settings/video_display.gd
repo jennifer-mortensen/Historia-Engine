@@ -4,6 +4,11 @@ extends Node
 ## and shape, and the CRT preset and TV controls the picture is drawn through. Settings adds one when the
 ## game starts.
 
+#region Variables
+## The window_resolution the window was last sized for.
+var _window_resolution: Vector2i = Vector2i.ZERO
+#endregion
+
 #region Engine Callbacks
 func _ready() -> void:
 	Settings.changed.connect(_on_setting_changed)
@@ -15,10 +20,12 @@ func _ready() -> void:
 #endregion
 
 #region Public Functions
-## The game's size in the shape the player picked. The window goes by this, even while a
-## 4:3 TV leaves its sides black, so it doesn't jump about as they flick through TVs.
+## The game's size in the wider of the player's two shapes: Aspect Ratio, and the TVs' own.
+## The window goes by this, even while a 4:3 picture leaves its sides black, so it doesn't
+## jump about as they flick through the CRT presets.
 static func window_resolution() -> Vector2i:
-	return _size_of(Settings.get_value(Settings.ASPECT_RATIO))
+	var normal: Vector2i = _size_of(Settings.get_value(Settings.ASPECT_RATIO))
+	return normal.max(_size_of(Settings.get_value(Settings.TV_ASPECT_RATIO)))
 #endregion
 
 #region Private Functions
@@ -59,9 +66,10 @@ func _apply_window() -> void:
 		window.mode = Window.MODE_FULLSCREEN
 		return
 	window.mode = Window.MODE_WINDOWED
+	_window_resolution = window_resolution()
 	var window_scale: int = mini(Settings.get_value(Settings.WINDOW_SCALE),
-		Screen.max_window_scale(window, window_resolution()))
-	window.size = window_resolution() * window_scale
+		Screen.max_window_scale(window, _window_resolution))
+	window.size = _window_resolution * window_scale
 	window.move_to_center()
 #endregion
 
@@ -70,11 +78,12 @@ func _on_setting_changed(setting: StringName) -> void:
 	match setting:
 		Settings.VSYNC:
 			_apply_vsync()
-		Settings.ASPECT_RATIO:
+		Settings.ASPECT_RATIO, Settings.TV_ASPECT_RATIO:
 			_apply_aspect_ratio()
 			# Only a window at its chosen size changes shape. A maximized or fullscreen one
 			# stays as it is, and GameView refits the picture inside it.
-			if get_window().mode == Window.MODE_WINDOWED:
+			if get_window().mode == Window.MODE_WINDOWED \
+					and _window_resolution != window_resolution():
 				_apply_window()
 		Settings.WINDOW_MODE, Settings.WINDOW_SCALE:
 			_apply_window()

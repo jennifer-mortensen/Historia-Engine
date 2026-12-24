@@ -36,6 +36,8 @@ const WINDOW_MODE: StringName = &"window_mode"
 const WINDOW_SCALE: StringName = &"window_scale"
 const VSYNC: StringName = &"vsync"
 const ASPECT_RATIO: StringName = &"aspect_ratio"
+## The shape of the picture on TV_SETS, which share one of their own. See picture_shape.
+const TV_ASPECT_RATIO: StringName = &"tv_aspect_ratio"
 const CRT_PRESET: StringName = &"crt_preset"
 ## The knobs of an old TV, which adjust the picture whether or not there's a CRT preset.
 ## Each holds a list with one value per CrtPreset, in the same order, because every TV
@@ -116,6 +118,7 @@ const DEFAULTS: Dictionary = {
 	WINDOW_SCALE: 3,
 	VSYNC: true,
 	ASPECT_RATIO: AspectRatio.WIDESCREEN,
+	TV_ASPECT_RATIO: AspectRatio.FOUR_BY_THREE,
 	CRT_PRESET: CrtPreset.SCANLINE_FILTER,
 	TV_CONTRAST: [25, 25, 25, 25, 25, 25],
 	TV_BRIGHTNESS: [25, 25, 25, 25, 25, 25],
@@ -174,8 +177,8 @@ const DEFAULTS: Dictionary = {
 ## The highest volume setting, which plays sounds as they were made.
 const MAX_VOLUME: int = 10
 const MAX_TV_CONTROL: int = 50
-## The CRT presets that stand for a whole TV. These are always 4:3, and show the TV's own
-## bar when its controls change.
+## The CRT presets that stand for a whole TV. These are meant to be 4:3, so they
+## go by TV_ASPECT_RATIO, and show the TV's own bar when its controls change.
 const TV_SETS: Array[CrtPreset] = [CrtPreset.STUDIO, CrtPreset.LIVING_ROOM,
 	CrtPreset.MILLENNIUM, CrtPreset.BEDROOM]
 ## The slowest message or combat speed. 1 is the fastest.
@@ -188,6 +191,7 @@ const MAX_TRANSPARENCY: int = 10
 const ENUM_SETTINGS: Dictionary = {
 	WINDOW_MODE: WindowMode,
 	ASPECT_RATIO: AspectRatio,
+	TV_ASPECT_RATIO: AspectRatio,
 	CRT_PRESET: CrtPreset,
 	EDGE_SCROLLING_FIX: EdgeScrollingFix,
 	PROMPT_TYPE: PromptType,
@@ -271,10 +275,10 @@ func is_tv_set() -> bool:
 	return get_value(CRT_PRESET) in TV_SETS
 
 
-## The shape the picture really is: a TV's own 4:3, or else the player's Aspect Ratio,
-## which is kept for when they go back to another preset.
+## The shape of the picture with the CRT preset in use. The TVs have a shape of their own,
+## so stretching them leaves the other presets alone, and the other way round.
 func picture_shape() -> AspectRatio:
-	return AspectRatio.FOUR_BY_THREE if is_tv_set() else get_value(ASPECT_RATIO)
+	return get_value(TV_ASPECT_RATIO if is_tv_set() else ASPECT_RATIO)
 
 
 ## The value of one of TV_CONTROLS for the CRT preset in use.

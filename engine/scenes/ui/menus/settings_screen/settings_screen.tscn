@@ -24,7 +24,6 @@
 [ext_resource type="Script" uid="uid://bdgch8025xj71" path="res://engine/scenes/ui/widgets/section_tabs.gd" id="tabs"]
 [ext_resource type="Script" uid="uid://bjophyjshqv6w" path="res://engine/scenes/ui/menus/settings_screen/aspect_ratio_option.gd" id="aspect"]
 [ext_resource type="Script" uid="uid://bhmvdq26bfho2" path="res://engine/scenes/ui/menus/settings_screen/settings_backdrop.gd" id="backdrop"]
-[ext_resource type="Script" uid="uid://cfj0ncri6brot" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/can_pick_aspect_ratio.gd" id="canaspect"]
 [ext_resource type="PackedScene" uid="uid://dv1de0adjw7n2" path="res://engine/scenes/ui/menus/settings_screen/video_adjust.tscn" id="vadjust"]
 [ext_resource type="Script" uid="uid://28o10oyabqak" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/is_windowed.gd" id="windowed"]
 
@@ -124,12 +123,13 @@ help_text = "Stops the picture from tearing as it moves. May add a tiny input de
 
 [node name="AspectRatio" type="Node" parent="SafeArea/Lists/Video" unique_id=905127348]
 script = ExtResource("aspect")
+tv_choice_help = PackedStringArray("Wider than this TV ever was. 4:3 is the intended look.", "The intended look: these TVs were all 4:3.")
 setting = &"aspect_ratio"
+confirm_choice = 0
+confirm_question = "These TVs were never this wide. Stretch the cabinet anyway?"
 choices = PackedStringArray("Widescreen", "4:3")
 choice_help = PackedStringArray("See more of the world at the sides.", "The original 4:3 shape.")
 text = "Aspect Ratio"
-disabled_help = "This TV is 4:3. Set CRT Preset to Scanline Filter or Off to pick the shape."
-enabled_when = ExtResource("canaspect")
 metadata/_custom_type_script = "uid://bjophyjshqv6w"
 
 [node name="CrtPreset" type="Node" parent="SafeArea/Lists/Video" unique_id=297739289]

@@ -22,7 +22,7 @@ func _list_scales() -> void:
 
 #region Signal Handlers
 func _on_setting_changed(changed_setting: StringName) -> void:
-	if changed_setting == Settings.ASPECT_RATIO:
+	if changed_setting in [Settings.ASPECT_RATIO, Settings.TV_ASPECT_RATIO]:
 		_list_scales()  # A 4:3 window is narrower, so more sizes may fit.
 	super(changed_setting)
 #endregion

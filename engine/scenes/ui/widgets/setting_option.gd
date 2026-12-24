@@ -48,12 +48,17 @@ func _validate_property(property: Dictionary) -> void:
 
 #region Private Functions
 func _pick(index: int) -> void:
-	if index == confirm_choice:
+	if _asks_first(index):
 		var answer: ConfirmPrompt.Answer = await ConfirmPrompt.ask(self, confirm_question, ConfirmPrompt.Answer.NO)
 		if answer != ConfirmPrompt.Answer.YES:
 			return
 	super(index)
 	_store(_value_of(index))
+
+
+## True if the player must confirm before this choice is picked.
+func _asks_first(index: int) -> bool:
+	return index == confirm_choice
 
 
 ## A volume's sound comes out of the bus it controls, so the player hears the new volume.
