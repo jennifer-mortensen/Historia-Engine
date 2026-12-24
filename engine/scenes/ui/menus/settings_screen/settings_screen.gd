@@ -10,12 +10,7 @@ extends Control
 ## and Next Tab buttons change section from either.
 ## Video Adjust fades the open list away to show the game inside its frame, with the picture
 ## controls in a window below. The tabs and the frame stay, so it's clearly still this screen.
-
-#region Signals
-## Video Adjust opened (true) or closed (false). Whatever paused the world for this screen
-## lets it run meanwhile, so the player sees the picture in motion.
-signal game_watched(is_watched: bool)
-#endregion
+## The world is paused (Pause.Reason.SETTINGS) while this is open, except in Video Adjust.
 
 #region Constants
 ## How long the list takes to fade into the game, or back, in seconds.
@@ -63,8 +58,14 @@ func _ready() -> void:
 	%Tabs.cancelled.connect(_on_tabs_cancelled)
 	%Tabs.focus_requested.connect(_focus.bind(%Tabs))
 	_show_section(%Tabs.current)
+	Pause.request(Pause.Reason.SETTINGS)
 	MenuStack.push(%Tabs)
 	UiSounds.play(UiSoundBank.WINDOW_OPEN, UiSoundBank.BUS, UiSoundBank.Priority.SCREEN)
+
+
+## However this closes, even by the scene changing under it, the world carries on.
+func _exit_tree() -> void:
+	Pause.release(Pause.Reason.SETTINGS)
 
 
 ## Previous Tab and Next Tab. MenuStack leaves them for windows, because changing section
@@ -177,15 +178,17 @@ func _on_tabs_entered(by_confirm: bool) -> void:
 		UiSounds.play(UiSoundBank.SELECT if by_confirm else UiSoundBank.MOVE)
 
 
+## The world runs meanwhile, so the player sees the picture in motion. They can't act in it,
+## because MenuStack uses up the input.
 func _on_video_adjust_chosen() -> void:
 	%VideoAdjust.open()
 	_fade_to_game()
-	game_watched.emit(true)
+	Pause.release(Pause.Reason.SETTINGS)
 
 
 func _on_video_adjust_closed() -> void:
 	_fade_to_list()
-	game_watched.emit(false)
+	Pause.request(Pause.Reason.SETTINGS)
 
 
 ## Up past the top of the list, or B in it: back to the tabs.

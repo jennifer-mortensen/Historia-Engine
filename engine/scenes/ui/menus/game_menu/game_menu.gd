@@ -2,7 +2,7 @@ class_name GameMenu
 extends Control
 ## The menu that opens on Select or Escape: Settings, Suspend, Load Adventure and the
 ## two Quits. Open it with Screens.open(scene, parent, UiLayers.MENU). The world is
-## paused (Pause.Reason.MENU) while it's open, except in the settings' Video Adjust.
+## paused (Pause.Reason.MENU) while it's open.
 ## Its list is the menu for MenuStack. B closes the window; the list doesn't know that.
 
 #region Constants
@@ -52,21 +52,11 @@ func _confirmed(question: String) -> bool:
 #endregion
 
 #region Signal Handlers
-## The settings can show the game behind them, so this gets out of the way meanwhile.
+## The settings take this menu's place, so leaving them goes straight back to the game. They
+## belong to the scene, because this is about to go. No closing sound: they play their own.
 func _on_settings_chosen() -> void:
-	hide()
-	var settings: Node = Screens.open(SETTINGS_SCREEN, self)
-	settings.tree_exited.connect(show)
-	settings.connect(&"game_watched", _on_game_watched)
-
-
-## The world runs while the player watches it in Video Adjust. They can't act in it, because
-## MenuStack uses up the input.
-func _on_game_watched(is_watched: bool) -> void:
-	if is_watched:
-		Pause.release(Pause.Reason.MENU)
-	else:
-		Pause.request(Pause.Reason.MENU)
+	Screens.open(SETTINGS_SCREEN, GameView.scene)
+	queue_free()
 
 
 func _on_load_adventure_chosen() -> void:

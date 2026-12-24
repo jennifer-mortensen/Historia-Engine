@@ -13,7 +13,7 @@ signal changed(paused: bool)
 
 #region Enums
 ## Why the world is paused. DIALOGUE and DEBUG are for later: nothing uses them yet.
-enum Reason { DIALOGUE, MENU, CUTSCENE, DEBUG }
+enum Reason { DIALOGUE, MENU, SETTINGS, CUTSCENE, DEBUG }
 #endregion
 
 #region Variables

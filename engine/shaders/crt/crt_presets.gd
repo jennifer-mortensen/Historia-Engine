@@ -19,7 +19,7 @@ const CORNER_RADIUS: float = 10.0
 
 ## The presets, in the order of Settings.CrtPreset (after Off).
 const ALL: Array[ShaderMaterial] = [
-	preload("res://engine/shaders/crt/scanlines_only.tres"),
+	preload("res://engine/shaders/crt/scanline_filter.tres"),
 	preload("res://engine/shaders/crt/studio_monitor.tres"),
 	preload("res://engine/shaders/crt/living_room_tv.tres"),
 	preload("res://engine/shaders/crt/millennium.tres"),

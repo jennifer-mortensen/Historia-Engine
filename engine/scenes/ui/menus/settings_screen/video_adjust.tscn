@@ -39,7 +39,7 @@ metadata/_custom_type_script = "uid://cxcrj3odc82iy"
 [node name="CrtPreset" type="Node" parent="List" unique_id=1310511004]
 script = ExtResource("setting")
 setting = &"crt_preset"
-choices = PackedStringArray("Off", "Scanlines Only", "Studio", "Living Room", "Millennium", "Bedroom")
+choices = PackedStringArray("Off", "Scanline Filter", "Studio", "Living Room", "Millennium", "Bedroom")
 text = "CRT Preset"
 metadata/_custom_type_script = "uid://rm5bucjqo0p5"
 

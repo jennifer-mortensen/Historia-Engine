@@ -128,14 +128,14 @@ setting = &"aspect_ratio"
 choices = PackedStringArray("Widescreen", "4:3")
 choice_help = PackedStringArray("See more of the world at the sides.", "The original 4:3 shape.")
 text = "Aspect Ratio"
-disabled_help = "This TV is 4:3. Set CRT Preset to Scanlines Only or Off to pick the shape."
+disabled_help = "This TV is 4:3. Set CRT Preset to Scanline Filter or Off to pick the shape."
 enabled_when = ExtResource("canaspect")
 metadata/_custom_type_script = "uid://bjophyjshqv6w"
 
 [node name="CrtPreset" type="Node" parent="SafeArea/Lists/Video" unique_id=297739289]
 script = ExtResource("setting")
 setting = &"crt_preset"
-choices = PackedStringArray("Off", "Scanlines Only", "Studio", "Living Room", "Millennium", "Bedroom")
+choices = PackedStringArray("Off", "Scanline Filter", "Studio", "Living Room", "Millennium", "Bedroom")
 choice_help = PackedStringArray("A clean, sharp picture.", "Adds the faint scanlines of an old TV, and nothing else.", "A fine studio screen: sharp and flat, with a soft glow. Needs a faster computer.", "A good TV at home: a slight curve, a little bloom and colour bleed. Needs a faster computer.", "A flat TV from around 2000: square and sharp, with vivid colour. Pity about the geometry.", "The old TV in the bedroom: fuzzy, with ghosting and a slow, gentle flicker. Needs a faster computer.")
 text = "CRT Preset"
 metadata/_custom_type_script = "uid://rm5bucjqo0p5"

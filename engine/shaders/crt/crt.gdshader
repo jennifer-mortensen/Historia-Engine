@@ -695,9 +695,11 @@ void fragment() {
 	// haze spreads it: the glow and scatter move light around rather than adding it.
 	colour *= 1.0 - glow - glass_scatter;
 	// By the picture's own scale: a smaller picture (picture_size) has smaller game pixels.
+	vec3 mask = vec3(1.0); // What the mask multiplies this window pixel's light by.
 	if (mask_type > 0 && scale >= 3.0) {
 		float lit = clamp(dot(colour, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);
-		colour *= mix(vec3(1.0), phosphor_mask(FRAGCOORD.xy, scale), 1.0 - mask_highlight_fade * lit);
+		mask = mix(vec3(1.0), phosphor_mask(FRAGCOORD.xy, scale), 1.0 - mask_highlight_fade * lit);
+		colour *= mask;
 	}
 	// The haze comes after the scanlines and mask: it's light scattering in the glass in
 	// front of them, so it fills the gaps between lines instead of being striped by them.
@@ -764,10 +766,14 @@ void fragment() {
 			// Colour grain: the colour part of the signal is weaker and carries less
 			// detail than the brightness, so noise shows in it as coarser coloured
 			// speckle, the stronger the colour the more, and most in reds and magentas.
-			// Greys get none.
+			// Greys get none. How strong the colour is comes from the picture without the
+			// mask: noise is in the signal, which knows nothing of the mask, and the mask's
+			// own red, green and blue would give even greys some. The mask multiplied light,
+			// before the square root and gamma above, so it's taken out the same way.
+			vec3 unmasked = colour / pow(mask, vec3(0.5 * gamma));
 			vec3 yiq = rgb_to_yiq(colour);
-			float strength = length(yiq.yz);
-			float reds = clamp(colour.r - colour.g, 0.0, 1.0);
+			float strength = length(rgb_to_yiq(unmasked).yz);
+			float reds = clamp(unmasked.r - unmasked.g, 0.0, 1.0);
 			vec2 jitter = vec2(grain_at(point, 1.0, 1.0), grain_at(point, 1.0, 2.0));
 			yiq.yz += jitter * colour_noise * strength * (1.0 + 1.6 * reds) * on_beam;
 			colour = yiq_to_rgb(yiq);

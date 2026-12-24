@@ -15,7 +15,7 @@ enum WindowMode { WINDOWED, FULLSCREEN }
 ## The shape of the game's picture: Screen.SIZE_HD or Screen.SIZE_SD.
 enum AspectRatio { WIDESCREEN, FOUR_BY_THREE }
 ## Off, or one of the CRT presets in CrtPresets, in the same order.
-enum CrtPreset { OFF, SCANLINES_ONLY, STUDIO, LIVING_ROOM, MILLENNIUM, BEDROOM }
+enum CrtPreset { OFF, SCANLINE_FILTER, STUDIO, LIVING_ROOM, MILLENNIUM, BEDROOM }
 enum EdgeScrollingFix { FIX_OVERSCAN, CROP_OVERSCAN, OFF }
 ## Which device's buttons the game shows. AUTO goes by the device in use; the rest always
 ## show that one's.
@@ -116,7 +116,7 @@ const DEFAULTS: Dictionary = {
 	WINDOW_SCALE: 3,
 	VSYNC: true,
 	ASPECT_RATIO: AspectRatio.WIDESCREEN,
-	CRT_PRESET: CrtPreset.SCANLINES_ONLY,
+	CRT_PRESET: CrtPreset.SCANLINE_FILTER,
 	TV_CONTRAST: [25, 25, 25, 25, 25, 25],
 	TV_BRIGHTNESS: [25, 25, 25, 25, 25, 25],
 	TV_COLOR: [25, 25, 25, 25, 25, 25],
