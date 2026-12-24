@@ -3,7 +3,8 @@ class_name ChoiceList
 extends ScrollList
 ## A ScrollList of ChoiceOptions, each drawn as a name and a control that changes its
 ## value: a CycleControl or a StepControl. Left, right, confirm and clicks on the
-## control go to it. Clicking a name only selects it.
+## control go to it. Clicking a name only selects it. An option with no value, such as one
+## that opens a screen, works as in any other list.
 
 #region Exports
 ## The name of this list's tab, when it's one section of a screen with SectionTabs.
@@ -64,6 +65,9 @@ func _option_width(option: MenuOption) -> int:
 ## its control is.
 func _click_option(index: int, row: Control, point: Vector2) -> void:
 	if not can_select(index):
+		return
+	if not get_option(index) is ChoiceOption:
+		super(index, row, point)
 		return
 	# Asked before selecting, while the row still shows this option.
 	var x: float = (row as ChoiceRow).control_x_at(point)

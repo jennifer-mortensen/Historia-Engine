@@ -13,8 +13,9 @@ class_name CrtFilters
 ## left and right edges out by 0.75% of the width, and the corners by twice that. A real
 ## TV's amount; never exaggerate it.
 const CURVATURE: Vector2 = Vector2(0.015, 0.02)
-## The rounded corners' radius, in game pixels.
-const CORNER_RADIUS: float = 6.0
+## The rounded corners' radius, in game pixels: the roundest an early-80s tube's corners,
+## at a preset's corner_roundness of 1. Later, flatter tubes use a fraction of it.
+const CORNER_RADIUS: float = 10.0
 
 ## The presets, in the order of Settings.CrtFilter (after Off).
 const PRESETS: Array[ShaderMaterial] = [

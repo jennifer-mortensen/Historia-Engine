@@ -9,6 +9,10 @@ extends Control
 ## the list's top, or B, comes back to the tabs. B on the tabs leaves. The Previous Tab
 ## and Next Tab buttons change section from either.
 
+#region Constants
+const VIDEO_ADJUST: PackedScene = preload("res://engine/scenes/ui/menus/video_adjust/video_adjust.tscn")
+#endregion
+
 #region Exports
 ## Asked on the way out, if anything changed.
 @export_multiline var save_question: String = ""
@@ -31,6 +35,7 @@ func _ready() -> void:
 		names.append(list.get_section_name())
 	%Tabs.sections = names
 	%Device.device_changed.connect(_show_device)
+	%VideoAdjust.chosen.connect(_on_video_adjust_chosen)
 	_show_device(%Device.device())
 	%Tabs.section_changed.connect(_on_section_changed)
 	%Tabs.entered.connect(_on_tabs_entered)
@@ -97,6 +102,20 @@ func _enter_list() -> bool:
 	return true
 
 
+## Asks whether to keep any unsaved changes, before leaving. Returns false if the player
+## backs out of the question, and so stays here.
+func _settle_changes() -> bool:
+	if Settings.has_unsaved_changes():
+		match await ConfirmPrompt.ask(self, save_question, ConfirmPrompt.Answer.YES):
+			ConfirmPrompt.Answer.YES:
+				Settings.save()
+			ConfirmPrompt.Answer.NO:
+				Settings.revert()
+			ConfirmPrompt.Answer.CANCELLED:
+				return false
+	return true
+
+
 func _show_section(index: int) -> void:
 	for i in _lists.size():
 		_lists[i].visible = i == index
@@ -113,6 +132,14 @@ func _on_tabs_entered(by_confirm: bool) -> void:
 		UiSounds.play(UiSoundBank.SELECT if by_confirm else UiSoundBank.MOVE)
 
 
+## Video Adjust shows the game itself, so every menu closes and the world carries on.
+func _on_video_adjust_chosen() -> void:
+	if not await _settle_changes():
+		return
+	Screens.close_all(get_tree())
+	Screens.open(VIDEO_ADJUST, GameView.scene)
+
+
 ## Up past the top of the list, or B in it: back to the tabs.
 func _on_list_left() -> void:
 	_focus(%Tabs)
@@ -121,14 +148,8 @@ func _on_list_left() -> void:
 
 ## B on the tabs: asks about unsaved changes, then leaves.
 func _on_tabs_cancelled() -> void:
-	if Settings.has_unsaved_changes():
-		match await ConfirmPrompt.ask(self, save_question, ConfirmPrompt.Answer.YES):
-			ConfirmPrompt.Answer.YES:
-				Settings.save()
-			ConfirmPrompt.Answer.NO:
-				Settings.revert()
-			ConfirmPrompt.Answer.CANCELLED:
-				return
+	if not await _settle_changes():
+		return
 	UiSounds.play(UiSoundBank.WINDOW_CLOSE, UiSoundBank.BUS, UiSoundBank.Priority.SCREEN)
 	queue_free()
 #endregion

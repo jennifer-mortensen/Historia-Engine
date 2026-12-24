@@ -37,6 +37,14 @@ const WINDOW_SCALE: StringName = &"window_scale"
 const VSYNC: StringName = &"vsync"
 const ASPECT_RATIO: StringName = &"aspect_ratio"
 const CRT_FILTER: StringName = &"crt_filter"
+## The knobs of an old TV, which adjust the picture whether or not there's a CRT filter.
+const TV_CONTRAST: StringName = &"tv_contrast"
+const TV_BRIGHTNESS: StringName = &"tv_brightness"
+const TV_COLOR: StringName = &"tv_color"
+const TV_TINT: StringName = &"tv_tint"
+const TV_SHARPNESS: StringName = &"tv_sharpness"
+## In the order VideoAdjust shows them.
+const TV_CONTROLS: Array[StringName] = [TV_CONTRAST, TV_BRIGHTNESS, TV_COLOR, TV_TINT, TV_SHARPNESS]
 
 const DISABLE_SPRITE_FLICKER: StringName = &"disable_sprite_flicker"
 const OUTLINES_ARE_FREE: StringName = &"outlines_are_free"
@@ -94,6 +102,7 @@ const TRANSPARENCY: StringName = &"transparency"
 ## repeating; repeat interval is the time between repeats. Both in seconds.
 ## Keys are physical keycodes: where the key is, whatever letter is printed on it.
 ## Controller buttons go by position too: JOY_BUTTON_A is the bottom one.
+## TV controls go from 0 to 50, and 25 leaves the picture as it is.
 ## Volumes go from 0 to 10. Message and combat speed go from 1, the fastest, to 9.
 ## Colors are palette IDs: see Palette.
 const DEFAULTS: Dictionary = {
@@ -105,6 +114,11 @@ const DEFAULTS: Dictionary = {
 	VSYNC: true,
 	ASPECT_RATIO: AspectRatio.WIDESCREEN,
 	CRT_FILTER: CrtFilter.SCANLINES_ONLY,
+	TV_CONTRAST: 25,
+	TV_BRIGHTNESS: 25,
+	TV_COLOR: 25,
+	TV_TINT: 25,
+	TV_SHARPNESS: 25,
 
 	DISABLE_SPRITE_FLICKER: true,
 	OUTLINES_ARE_FREE: true,
@@ -156,6 +170,7 @@ const DEFAULTS: Dictionary = {
 
 ## The highest volume setting, which plays sounds as they were made.
 const MAX_VOLUME: int = 10
+const MAX_TV_CONTROL: int = 50
 ## The slowest message or combat speed. 1 is the fastest.
 const MAX_SPEED: int = 9
 const MAX_WINDOW_SCALE: int = 16
@@ -179,6 +194,11 @@ const COLOR_SETS: Dictionary = {
 ## The settings that must be a number from the first value to the second, both included.
 const RANGES: Dictionary = {
 	WINDOW_SCALE: Vector2(1, MAX_WINDOW_SCALE),
+	TV_CONTRAST: Vector2(0, MAX_TV_CONTROL),
+	TV_BRIGHTNESS: Vector2(0, MAX_TV_CONTROL),
+	TV_COLOR: Vector2(0, MAX_TV_CONTROL),
+	TV_TINT: Vector2(0, MAX_TV_CONTROL),
+	TV_SHARPNESS: Vector2(0, MAX_TV_CONTROL),
 	MASTER_VOLUME: Vector2(0, MAX_VOLUME),
 	MUSIC_VOLUME: Vector2(0, MAX_VOLUME),
 	SOUND_EFFECTS_VOLUME: Vector2(0, MAX_VOLUME),
@@ -230,14 +250,17 @@ func set_value(setting: StringName, value: Variant) -> void:
 
 ## Writes every setting to the settings file.
 func save() -> void:
-	var file: ConfigFile = ConfigFile.new()
-	for setting: StringName in DEFAULTS:
-		file.set_value(SECTION, setting, _values[setting])
-	var error: Error = file.save(FILE_PATH)
-	if error != OK:
-		push_warning("Settings: couldn't save to %s (error %d)." % [FILE_PATH, error])
-		return
-	_saved_values = _values.duplicate()
+	_write(_values.duplicate())
+
+
+## Saves some settings and leaves any other unsaved changes unsaved, so the player can
+## still be asked about those.
+func save_only(settings: Array[StringName]) -> void:
+	var values: Dictionary = _saved_values.duplicate()
+	for setting: StringName in settings:
+		values[setting] = _values[setting]
+	if values != _saved_values:
+		_write(values)
 
 
 ## Undoes every change made since the last save.
@@ -252,6 +275,18 @@ func has_unsaved_changes() -> bool:
 #endregion
 
 #region Private Functions
+## Writes these values to the settings file, and remembers them as the saved ones.
+func _write(values: Dictionary) -> void:
+	var file: ConfigFile = ConfigFile.new()
+	for setting: StringName in DEFAULTS:
+		file.set_value(SECTION, setting, values[setting])
+	var error: Error = file.save(FILE_PATH)
+	if error != OK:
+		push_warning("Settings: couldn't save to %s (error %d)." % [FILE_PATH, error])
+		return
+	_saved_values = values
+
+
 ## Reads the settings file. Anything missing or of the wrong type keeps its default.
 func _load() -> void:
 	var file: ConfigFile = ConfigFile.new()

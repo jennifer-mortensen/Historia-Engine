@@ -40,12 +40,25 @@ var scene: Node = null
 var crt_filter: ShaderMaterial = null:
 	set(value):
 		crt_filter = value
-		material = value
-		# The filter reads sharp game pixels itself, and uses smooth filtering only for its
-		# glow. Without a filter, the picture must be drawn sharp.
-		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if value else CanvasItem.TEXTURE_FILTER_NEAREST
+		_update_crt_filter()
+## How far each of the TV's controls is from its middle, from -1 to 1, by its setting's
+## name. VideoDisplay sets it from the settings. Assign a new Dictionary to change it.
+var tv_controls: Dictionary[StringName, float] = {}:
+	set(value):
+		tv_controls = value
+		_update_crt_filter()
+## The TV's own display, drawn over the game's picture at the same size, or null for none.
+## The TV's controls don't change it, but the CRT filter does. VideoAdjust sets it.
+var tv_display: Texture2D = null:
+	set(value):
+		tv_display = value
 		_update_crt_filter()
 
+const _DECODER: Shader = preload("res://engine/shaders/crt/decoder.gdshader")
+## The preset settings the decoder draws, passed on to it.
+const _DECODER_SETTINGS: Array[StringName] = [&"colour_blur", &"tint", &"red_push"]
+## Draws the picture when there's no CRT filter but the TV's controls or display need one.
+const _PLAIN_PICTURE: Shader = preload("res://engine/shaders/crt/plain_picture.gdshader")
 const _GLOW_BLUR: Shader = preload("res://engine/shaders/crt/glow_blur.gdshader")
 const _GLASS_SCATTER: Shader = preload("res://engine/shaders/crt/glass_scatter.gdshader")
 const _BREATHING: Shader = preload("res://engine/shaders/crt/breathing.gdshader")
@@ -54,6 +67,11 @@ const _SCAN_SAG: Shader = preload("res://engine/shaders/crt/scan_sag.gdshader")
 const _SCATTER_SHRINK: int = 8
 
 var _viewport: SubViewport = SubViewport.new()
+var _plain_picture: ShaderMaterial = ShaderMaterial.new()
+## The set's colour decoder: the game's picture as it reaches the tube, at the game's own
+## size. Only drawn while the preset uses it; the filter and the glow read it then.
+var _decoder_pass: SubViewport = null
+var _decoder_rect: ColorRect = null
 ## The CRT filter's glow: the game's picture blurred across, then down, at its own small
 ## size, so the filter reads a smooth haze with one lookup. Each pass is a SubViewport
 ## with one ColorRect drawing it, and each is only drawn while the filter needs it (the
@@ -85,6 +103,7 @@ func _init() -> void:
 	_viewport.name = "Viewport"
 	_game.name = "Game"
 	_game.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_plain_picture.shader = _PLAIN_PICTURE
 	_viewport.add_child(_game)
 	add_child(_viewport)
 	_build_glow_passes()
@@ -152,12 +171,24 @@ func _recentre_camera() -> void:
 		camera.force_update_scroll()
 
 
-## Tells the CRT filter what it can't know by itself: the picture's size and scale, and
-## the amounts every preset shares.
+## Picks what the picture is drawn with, and tells the CRT filter what it can't know by
+## itself: the picture's size and scale, the TV's controls, and the amounts every preset
+## shares.
 func _update_crt_filter() -> void:
 	_update_glow_passes()
+	var contrast: float = TvControls.contrast(_tv_level(Settings.TV_CONTRAST))
+	# The filter reads sharp game pixels itself, and uses smooth filtering only for its
+	# glow. Without a filter, the picture must be drawn sharp.
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if crt_filter else CanvasItem.TEXTURE_FILTER_NEAREST
 	if crt_filter == null:
+		# No shader at all, unless the TV's controls or display need one.
+		material = _plain_picture if _needs_decoder() or contrast != 1.0 else null
+		_plain_picture.set_shader_parameter(&"signal_texture", _signal_texture())
+		_plain_picture.set_shader_parameter(&"tv_contrast", contrast)
 		return
+	material = crt_filter
+	crt_filter.set_shader_parameter(&"signal_texture", _signal_texture())
+	crt_filter.set_shader_parameter(&"tv_contrast", contrast)
 	crt_filter.set_shader_parameter(&"glow_texture", _glow_passes.back().get_texture())
 	crt_filter.set_shader_parameter(&"scatter_texture", _scatter_pass.get_texture())
 	crt_filter.set_shader_parameter(&"breathing_texture", _breathing_pass.get_texture())
@@ -168,14 +199,21 @@ func _update_crt_filter() -> void:
 	crt_filter.set_shader_parameter(&"corner_radius", CrtFilters.CORNER_RADIUS)
 
 
-## Makes the glow's two blur passes (the first reads the game's picture, the second reads
-## the first), then the glass scatter, which reads the second, then the breathing and the
-## scan sag, which both read the scatter.
+## Makes the decoder, which reads the game's picture, then the glow's two blur passes (the
+## first reads the picture as it reaches the tube, the second reads the first), then the
+## glass scatter, which reads the second, then the breathing and the scan sag, which both
+## read the scatter. The decoder comes first, so it's drawn before the passes that read it.
 func _build_glow_passes() -> void:
 	var holder: Node = Node.new()
 	holder.name = "Glow"
 	add_child(holder)
-	var source: Texture2D = _viewport.get_texture()
+	_decoder_rect = _add_pass(holder, "Decoder", _DECODER)
+	(_decoder_rect.material as ShaderMaterial).set_shader_parameter(&"source", _viewport.get_texture())
+	_decoder_pass = _decoder_rect.get_parent() as SubViewport
+	# Keeps the alpha the decoder writes, which marks the TV's own display.
+	_decoder_pass.transparent_bg = true
+	# The first blur's source is set in _update_glow_passes(), as it depends on the decoder.
+	var source: Texture2D = null
 	for direction: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
 		var rect: ColorRect = _add_pass(holder, "BlurAcross" if direction == Vector2.RIGHT else "BlurDown", _GLOW_BLUR)
 		var blur: ShaderMaterial = rect.material as ShaderMaterial
@@ -222,6 +260,19 @@ func _update_glow_passes() -> void:
 	var needs_sag: bool = _preset_uses(&"scan_sag")
 	var needs_scatter: bool = needs_breathing or needs_sag or _preset_uses(&"glass_scatter")
 	var needs_glow: bool = needs_scatter or _preset_uses(&"glow")
+	_decoder_pass.size = resolution
+	_decoder_pass.render_target_update_mode = _update_mode(_needs_decoder())
+	_decoder_rect.size = Vector2(resolution)
+	var decoder: ShaderMaterial = _decoder_rect.material as ShaderMaterial
+	for setting: StringName in _DECODER_SETTINGS:
+		decoder.set_shader_parameter(setting, _preset_value(setting, 0.0))
+	decoder.set_shader_parameter(&"tint",
+		_preset_value(&"tint", 0.0) + TvControls.tint(_tv_level(Settings.TV_TINT)))
+	decoder.set_shader_parameter(&"colour_amount", TvControls.color(_tv_level(Settings.TV_COLOR)))
+	decoder.set_shader_parameter(&"black_shift", TvControls.brightness(_tv_level(Settings.TV_BRIGHTNESS)))
+	decoder.set_shader_parameter(&"edge_boost", TvControls.sharpness(_tv_level(Settings.TV_SHARPNESS)))
+	decoder.set_shader_parameter(&"tv_display", tv_display)
+	(_glow_rects[0].material as ShaderMaterial).set_shader_parameter(&"source", _signal_texture())
 	for i: int in _glow_passes.size():
 		_glow_passes[i].size = resolution
 		_glow_passes[i].render_target_update_mode = _update_mode(needs_glow)
@@ -239,6 +290,34 @@ func _update_glow_passes() -> void:
 	var sag: ShaderMaterial = _sag_rect.material as ShaderMaterial
 	sag.set_shader_parameter(&"rows", scatter_size.y)
 	sag.set_shader_parameter(&"recovery", _preset_value(&"scan_sag_recovery", 0.5))
+
+
+## How far one of the TV's controls is from its middle, from -1 to 1.
+func _tv_level(setting: StringName) -> float:
+	return tv_controls.get(setting, 0.0)
+
+
+## True if anything uses the decoder: the TV's display, any of its controls but Contrast
+## (which the filters apply), or the CRT filter's preset.
+func _needs_decoder() -> bool:
+	if tv_display != null:
+		return true
+	for setting: StringName in Settings.TV_CONTROLS:
+		if setting != Settings.TV_CONTRAST and _tv_level(setting) != 0.0:
+			return true
+	if crt_filter == null:
+		return false
+	for setting: StringName in _DECODER_SETTINGS:
+		# The tint can turn either way, so any value but 0 counts.
+		if _preset_value(setting, 0.0) != 0.0:
+			return true
+	return false
+
+
+## The game's picture as it reaches the tube: the decoder's, while it's drawn, or the
+## game's own.
+func _signal_texture() -> Texture2D:
+	return _decoder_pass.get_texture() if _needs_decoder() else _viewport.get_texture()
 
 
 ## True if there's a CRT filter and its preset turns parameter on (above 0).

@@ -1,7 +1,7 @@
 class_name VideoDisplay
 extends Node
 ## Applies the video settings that change the window itself: its mode, scale, vsync
-## and shape, and the CRT filter the picture is drawn through. Settings adds one when the
+## and shape, and the CRT filter and TV controls the picture is drawn through. Settings adds one when the
 ## game starts.
 
 #region Engine Callbacks
@@ -11,6 +11,7 @@ func _ready() -> void:
 	_apply_aspect_ratio()
 	_apply_window()
 	_apply_crt_filter()
+	_apply_tv_controls()
 #endregion
 
 #region Private Functions
@@ -27,6 +28,14 @@ func _apply_aspect_ratio() -> void:
 func _apply_crt_filter() -> void:
 	var filter: int = Settings.get_value(Settings.CRT_FILTER)
 	GameView.crt_filter = null if filter == Settings.CrtFilter.OFF else CrtFilters.PRESETS[filter - 1]
+
+
+func _apply_tv_controls() -> void:
+	var middle: float = Settings.MAX_TV_CONTROL / 2.0
+	var levels: Dictionary[StringName, float] = {}
+	for setting: StringName in Settings.TV_CONTROLS:
+		levels[setting] = (Settings.get_value(setting) - middle) / middle
+	GameView.tv_controls = levels
 
 
 func _apply_window() -> void:
@@ -59,4 +68,6 @@ func _on_setting_changed(setting: StringName) -> void:
 			_apply_window()
 		Settings.CRT_FILTER:
 			_apply_crt_filter()
+		_ when setting in Settings.TV_CONTROLS:
+			_apply_tv_controls()
 #endregion

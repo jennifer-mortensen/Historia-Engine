@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://chb3m340dadk3" path="res://engine/scenes/ui/menu_options/on_off_option.tscn" id="8_xhfd3"]
 [ext_resource type="PackedScene" uid="uid://dq7m3k8x2vb4n" path="res://engine/scenes/ui/menu_options/volume_option.tscn" id="9_volume"]
 [ext_resource type="PackedScene" uid="uid://c3n8w5r6yq2ja" path="res://engine/scenes/ui/menu_options/speed_option.tscn" id="10_speed"]
+[ext_resource type="Script" uid="uid://bmn26vg1sxnhu" path="res://engine/scenes/ui/widgets/menu_option.gd" id="option"]
 [ext_resource type="Script" uid="uid://0pyal0yqd1s6" path="res://engine/scenes/ui/widgets/bind_option.gd" id="bind"]
 [ext_resource type="Script" uid="uid://nigt0g1rmf3d" path="res://engine/scenes/ui/menus/settings_screen/controller_preset_option.gd" id="cpreset"]
 [ext_resource type="Script" uid="uid://c2nrnelqwut6c" path="res://engine/scenes/ui/menus/settings_screen/keybind_device_option.gd" id="device"]
@@ -134,6 +135,14 @@ choices = PackedStringArray("Off", "Scanlines Only", "Studio", "Living Room", "M
 choice_help = PackedStringArray("A clean, sharp picture.", "Adds the faint scanlines of an old TV, and nothing else.", "A fine studio screen: sharp and flat, with a soft glow. Needs a faster computer.", "A good TV at home: a slight curve, a little bloom and colour bleed. Needs a faster computer.", "A flat TV from around 2000: square and sharp, with vivid colour. Needs a faster computer.", "The old TV in the bedroom: fuzzy, with ghosting and a slow, gentle flicker. Needs a faster computer.")
 text = "CRT Filter"
 metadata/_custom_type_script = "uid://rm5bucjqo0p5"
+
+[node name="VideoAdjust" type="Node" parent="SafeArea/Lists/Video" unique_id=1734420965]
+unique_name_in_owner = true
+script = ExtResource("option")
+text = "Video Adjust"
+help_text = "Adjust the picture, like the controls on a TV."
+chosen_sound = null
+metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="Audio" type="Control" parent="SafeArea/Lists" unique_id=53950257]
 visible = false

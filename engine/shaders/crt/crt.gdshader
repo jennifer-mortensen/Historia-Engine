@@ -18,6 +18,12 @@ uniform float view_scale = 1.0;
 uniform vec2 curvature = vec2(0.0);
 // From CrtFilters.CORNER_RADIUS.
 uniform float corner_radius = 0.0;
+// The game's picture as it reaches the tube: through the set's colour decoder (see
+// decoder.gdshader) when the preset uses it, or the game's own picture otherwise. This is
+// what the filter draws, never TEXTURE.
+uniform sampler2D signal_texture : filter_linear, repeat_disable;
+// The TV's Contrast control: multiplies the picture's light. See TvControls.
+uniform float tv_contrast = 1.0;
 // The game's picture blurred by glow_radius (see glow_blur.gdshader), stored as square
 // roots. Black, so no haze, when GameView hasn't set it.
 uniform sampler2D glow_texture : hint_default_black, filter_linear, repeat_disable;
@@ -69,6 +75,11 @@ uniform float mask_highlight_fade : hint_range(0.0, 1.0, 0.05) = 0.7;
 // faint dark lines about a third of the way down and up. How dark they are (0 is none).
 // They're part of the tube, so they stay put while the picture moves.
 uniform float grille_wires : hint_range(0.0, 0.5, 0.01) = 0.0;
+// How wide one set of red, green and blue is, in game pixels, so the mask keeps a real
+// tube's size at any window size: fine on a studio monitor, coarse on a small cheap set.
+// Each stripe is a whole number of window pixels, and never less than one, so a fine
+// mask can only be as fine as the window allows. 0 is always the finest.
+uniform float mask_pitch : hint_range(0.0, 2.0, 0.05) = 0.0;
 
 group_uniforms Glow;
 // Light scattering in the screen's glass: a faint, wide haze, so dark areas beside
@@ -90,6 +101,15 @@ group_uniforms Screen;
 // Bends the picture like a real tube: 1 is a real TV's amount (CrtFilters.CURVATURE),
 // smaller is flatter. Never more than 1.
 uniform float curvature_amount : hint_range(0.0, 1.0, 0.05) = 0.0;
+// How much the screen curves top to bottom, as a share of how much it curves side to side.
+// 1 is a round tube, curved both ways. 0 is a Trinitron's, shaped like a slice of a
+// cylinder: flat top to bottom, so its sides come out straight and only its top and
+// bottom bow.
+uniform float vertical_curve : hint_range(0.0, 1.0, 0.05) = 1.0;
+// A flat screen that looks faintly dished, like an FD Trinitron's: straight lines near the
+// edges bow the other way from a curved tube's. A fraction of CrtFilters.CURVATURE. The
+// middle of each edge stays put; the corners hide a sliver of the picture.
+uniform float concave : hint_range(0.0, 0.5, 0.05) = 0.0;
 // Shrinks the whole picture inside the black border, like a smaller screen. Below 1 the
 // game's pixels no longer land evenly on window pixels, so a preset that uses it needs
 // some horizontal softness, or columns come out unevenly wide.
@@ -218,6 +238,19 @@ uniform float hum_period : hint_range(4.0, 40.0, 1.0) = 16.0;
 // A weak sync signal: every few seconds on average, a band of lines jolts sideways by up
 // to this many game pixels for a split second, then snaps back. Still the rest of the time.
 uniform float line_jitter : hint_range(0.0, 1.0, 0.05) = 0.0;
+
+group_uniforms Decoder;
+// The set's colour decoder, drawn before the tube by decoder.gdshader. GameView reads
+// these and passes them on; this shader doesn't use them itself.
+// How far colour smears sideways, in game pixels, as on composite and RF: colours bleed
+// past their edges while the edges in brightness stay sharp.
+uniform float colour_blur : hint_range(0.0, 8.0, 0.1) = 0.0;
+// The tint knob, in degrees round the colour wheel. Below 0, reds lean orange and faces go
+// golden; above 0, reds lean pink and faces go purplish.
+uniform float tint : hint_range(-20.0, 20.0, 0.5) = 0.0;
+// Reds, oranges and skin tones get stronger and lean a little orange, as Sony's decoders
+// did. How much stronger the reddest colours get (0.3 is 30%).
+uniform float red_push : hint_range(0.0, 1.0, 0.05) = 0.0;
 group_uniforms;
 
 // One game pixel, in linear colour.
@@ -424,22 +457,24 @@ vec3 daylight_white(float kelvin) {
 // the same: only the colour of white changes. The brightest spots can then go a touch
 // past full in blue (cool) or red (warm), which highlight_rolloff eases.
 vec3 white_tint() {
-	vec3 tint = daylight_white(white_point) / daylight_white(6504.0);
-	return tint / dot(tint, vec3(0.2126, 0.7152, 0.0722));
+	vec3 white = daylight_white(white_point) / daylight_white(6504.0);
+	return white / dot(white, vec3(0.2126, 0.7152, 0.0722));
 }
 
-// Red, green and blue dots for a window pixel.
-vec3 phosphor_mask(vec2 window_pixel) {
-	vec2 p = floor(window_pixel);
+// Red, green and blue dots for a window pixel. scale is how many window pixels one game
+// pixel covers on screen.
+vec3 phosphor_mask(vec2 window_pixel, float scale) {
 	float dark = 1.0 - mask_strength;
 	float channel;
 	float row_dim = 1.0;
-	// How many window pixels one set of stripes or dots takes up, gap included.
-	float period = 3.0;
+	// How many mask pixels one set of stripes or dots takes up, gap included.
+	float period = mask_type == 4 ? 4.0 : 3.0;
+	// How many window pixels wide each mask pixel is, to keep the set's mask_pitch.
+	float stripe = max(1.0, round(mask_pitch * scale / period));
+	vec2 p = floor(window_pixel / stripe);
 	if (mask_type == 4) {
 		// Red, green, blue, then a gap (channel 3, which lights nothing), unbroken top to
 		// bottom.
-		period = 4.0;
 		channel = mod(p.x, 4.0);
 	} else if (mask_type == 1) {
 		channel = mod(p.x, 3.0);
@@ -527,6 +562,14 @@ vec3 yiq_to_rgb(vec3 c) {
 }
 
 
+// A point on the picture (-1 to 1 across) bent like the tube's face, by amount (a fraction
+// of CrtFilters.CURVATURE): pushed outward more the further it is from the centre, less
+// up and down when vertical_curve is below 1.
+vec2 bend(vec2 p, float amount) {
+	return p * (1.0 + curvature * amount * (p.x * p.x + vertical_curve * p.y * p.y));
+}
+
+
 // Distance from a point to a rounded rectangle's edge, negative inside.
 float rounded_box(vec2 point, vec2 half_size, float radius) {
 	vec2 d = abs(point) - half_size + radius;
@@ -566,7 +609,12 @@ void fragment() {
 
 	// The bend: pushes points outward more the further they are from the centre, so a
 	// little is hidden along every edge and most in the corners.
-	vec2 c = on_picture * (1.0 + curvature * curvature_amount * dot(on_picture, on_picture));
+	vec2 c = bend(on_picture, curvature_amount);
+	if (concave > 0.0) {
+		// Read further in towards the corners and a touch further out in the middle, with
+		// the middle of each edge exactly in place. Never reads past the picture's edge.
+		c *= 1.0 - curvature * concave * (dot(on_picture, on_picture) - 1.0);
+	}
 	vec2 uv = c * 0.5 + 0.5;
 	vec2 point = uv * game_size;
 	if (line_jitter > 0.0) {
@@ -579,7 +627,7 @@ void fragment() {
 	// picture, so it's always the same symmetrical shape, like a fixed bezel: breathing,
 	// bowing and warping move the picture inside it, never the outline. The picture is
 	// enlarged a touch first (see flaw_margin), so they never pull it in from the edge.
-	vec2 outline = bezel * (1.0 + curvature * curvature_amount * dot(bezel, bezel));
+	vec2 outline = bend(bezel, curvature_amount);
 	vec2 outline_point = (outline * 0.5 + 0.5) * game_size;
 	vec2 to_edge = min(outline_point, game_size - outline_point);
 	float shown = clamp(min(to_edge.x, to_edge.y) * scale + 0.5, 0.0, 1.0);
@@ -596,24 +644,28 @@ void fragment() {
 
 	// From 0 in the middle to 1 in the corners.
 	float edge = clamp(dot(bezel, bezel) * 0.5, 0.0, 1.0);
-	vec2 soft = clamp(vec2(horizontal_softness, vertical_softness) + edge_softness * edge,
-		0.0, 1.0);
+	// Never sharper than one window pixel: a harder step lands between window pixels
+	// wherever the picture is bent or shifted, as jagged edges (and, with convergence error,
+	// broken coloured dashes along the gaps between lines). Where game pixels line up with
+	// window pixels, a window pixel's worth changes nothing.
+	vec2 soft = clamp(max(vec2(horizontal_softness, vertical_softness) + edge_softness * edge,
+		vec2(1.0 / scale)), 0.0, 1.0);
 	// Fringing is the same everywhere; convergence error grows towards the edges.
 	vec2 misalign = vec2(colour_fringing, 0.0) + convergence * bezel * sqrt(edge);
-	vec3 colour = signal(TEXTURE, point, soft, misalign);
+	vec3 colour = signal(signal_texture, point, soft, misalign);
 	if (sharpness > 0.0) {
 		// Compared with the average half a game pixel either side: on flat colour that's
 		// the same, so nothing changes; at an edge the difference pushes the bright side
 		// brighter and the dark side darker, in rims half a game pixel wide.
-		vec3 left = signal(TEXTURE, point - vec2(0.5, 0.0), soft, misalign);
-		vec3 right = signal(TEXTURE, point + vec2(0.5, 0.0), soft, misalign);
+		vec3 left = signal(signal_texture, point - vec2(0.5, 0.0), soft, misalign);
+		vec3 right = signal(signal_texture, point + vec2(0.5, 0.0), soft, misalign);
 		colour = max(colour + sharpness * (colour - 0.5 * (left + right)), vec3(0.0));
 	}
 	if (ghosting > 0.0) {
-		colour += beam(TEXTURE, point - vec2(ghost_offset, 0.0), soft) * ghosting;
+		colour += beam(signal_texture, point - vec2(ghost_offset, 0.0), soft) * ghosting;
 	}
 	if (bloom > 0.0) {
-		vec3 swell = diffuse(TEXTURE, point, bloom_radius, 12);
+		vec3 swell = diffuse(signal_texture, point, bloom_radius, 12);
 		colour += max(swell - bloom_threshold, vec3(0.0)) * bloom;
 	}
 	if (saturation != 1.0) {
@@ -629,8 +681,15 @@ void fragment() {
 		// The light the gaps lose goes into the line itself, so the average brightness
 		// stays the game's, however thick the line. A thicker bright line spreads its
 		// light more; it doesn't get brighter.
-		float lines = scanline(fract(point.y) - 0.5, width, scale) / scanline_coverage(width);
-		colour *= mix(1.0, lines, scanline_strength);
+		vec3 lines = vec3(scanline(fract(point.y) - 0.5, width, scale));
+		if (misalign.y != 0.0) {
+			// Red and blue beams that land off target draw their whole lines off target,
+			// not just their picture, so each colour's lines shift with it. Otherwise they'd
+			// change rows away from the gap between lines, as broken coloured dashes.
+			lines.r = scanline(fract(point.y + misalign.y) - 0.5, width, scale);
+			lines.b = scanline(fract(point.y - misalign.y) - 0.5, width, scale);
+		}
+		colour *= mix(vec3(1.0), lines / scanline_coverage(width), scanline_strength);
 	}
 	// Scattered light leaves the spot it came from, so it's taken away there before the
 	// haze spreads it: the glow and scatter move light around rather than adding it.
@@ -638,7 +697,7 @@ void fragment() {
 	// By the picture's own scale: a smaller picture (picture_size) has smaller game pixels.
 	if (mask_type > 0 && scale >= 3.0) {
 		float lit = clamp(dot(colour, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);
-		colour *= mix(vec3(1.0), phosphor_mask(FRAGCOORD.xy), 1.0 - mask_highlight_fade * lit);
+		colour *= mix(vec3(1.0), phosphor_mask(FRAGCOORD.xy, scale), 1.0 - mask_highlight_fade * lit);
 	}
 	// The haze comes after the scanlines and mask: it's light scattering in the glass in
 	// front of them, so it fills the gaps between lines instead of being striped by them.
@@ -655,6 +714,10 @@ void fragment() {
 		colour *= mix(1.0, pow(clamp(v, 0.0, 1.0), 0.25), vignette);
 	}
 	colour *= brightness * (1.0 - brightness_limit * level);
+	if (tv_contrast != 1.0) {
+		// Not the TV's own display, where the signal's alpha is 0 (see decoder.gdshader).
+		colour *= mix(1.0, tv_contrast, texture(signal_texture, point / game_size).a);
+	}
 	if (white_point != 6500.0) {
 		colour *= white_tint();
 	}

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TvDisplayStyle" format=3 uid="uid://duq2i8ogsgoeh"]
+
+[ext_resource type="Script" uid="uid://bvny1l6pf4pc2" path="res://engine/resources/data_containers/tv_display_style.gd" id="1_style"]
+
+[resource]
+script = ExtResource("1_style")
+text_color = Color(0.96, 0.92, 0.3, 1)
+bar_color = Color(0.95, 0.15, 0.22, 1)
+tall_height = 14
+short_height = 4
+tint_marker_bars = 2
+tint_low_text = "R"
+tint_low_color = Color(0.95, 0.15, 0.22, 1)
+tint_high_text = "G"
+tint_high_color = Color(0.25, 0.9, 0.4, 1)
+metadata/_custom_type_script = "uid://bvny1l6pf4pc2"
