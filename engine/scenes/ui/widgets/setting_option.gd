@@ -53,7 +53,7 @@ func _pick(index: int) -> void:
 		if answer != ConfirmPrompt.Answer.YES:
 			return
 	super(index)
-	Settings.set_value(setting, _value_of(index))
+	_store(_value_of(index))
 
 
 ## A volume's sound comes out of the bus it controls, so the player hears the new volume.
@@ -67,9 +67,25 @@ func _show_setting() -> void:
 	if not SETTINGS.DEFAULTS.has(setting):
 		return
 	if Engine.is_editor_hint() or not is_node_ready():
-		current = _index_of(SETTINGS.DEFAULTS[setting])
+		current = _index_of(_default_value())
 	else:
-		current = _index_of(Settings.get_value(setting))
+		current = _index_of(_stored_value())
+
+
+## The value to show before the settings are there, such as in the editor. This and the next
+## two are for options whose setting isn't simply one value.
+func _default_value() -> Variant:
+	return SETTINGS.DEFAULTS[setting]
+
+
+## The value to show.
+func _stored_value() -> Variant:
+	return Settings.get_value(setting)
+
+
+## Changes the setting, as the player.
+func _store(value: Variant) -> void:
+	Settings.set_value(setting, value)
 
 
 ## The value a choice stands for.

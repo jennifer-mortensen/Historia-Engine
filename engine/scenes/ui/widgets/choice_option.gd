@@ -12,7 +12,8 @@ signal choice_changed(index: int)
 #region Enums
 ## CYCLE shows the choice's name, and confirming moves to the next: see CycleControl.
 ## STEPS shows a scale, such as a volume, as a row of blocks: see StepControl.
-enum ControlType { CYCLE, STEPS }
+## SLIDER shows a scale with too many steps for that, as a number and a bar: see SliderControl.
+enum ControlType { CYCLE, STEPS, SLIDER }
 #endregion
 
 #region Exports
@@ -67,7 +68,13 @@ func _validate_property(property: Dictionary) -> void:
 ## The control that draws this option's value and handles the player's input.
 func control() -> ChoiceControl:
 	if _control == null:
-		_control = StepControl.new() if control_type == ControlType.STEPS else CycleControl.new()
+		match control_type:
+			ControlType.STEPS:
+				_control = StepControl.new()
+			ControlType.SLIDER:
+				_control = SliderControl.new()
+			_:
+				_control = CycleControl.new()
 	return _control
 
 

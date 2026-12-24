@@ -8,9 +8,18 @@ extends Control
 ## screen moves focus between them. Down or A on the tabs goes into the list; up past
 ## the list's top, or B, comes back to the tabs. B on the tabs leaves. The Previous Tab
 ## and Next Tab buttons change section from either.
+## Video Adjust fades the open list away to show the game inside its frame, with the picture
+## controls in a window below. The tabs and the frame stay, so it's clearly still this screen.
+
+#region Signals
+## Video Adjust opened (true) or closed (false). Whatever paused the world for this screen
+## lets it run meanwhile, so the player sees the picture in motion.
+signal game_watched(is_watched: bool)
+#endregion
 
 #region Constants
-const VIDEO_ADJUST: PackedScene = preload("res://engine/scenes/ui/menus/video_adjust/video_adjust.tscn")
+## How long the list takes to fade into the game, or back, in seconds.
+const FADE_SECONDS: float = 0.25
 #endregion
 
 #region Exports
@@ -20,6 +29,8 @@ const VIDEO_ADJUST: PackedScene = preload("res://engine/scenes/ui/menus/video_ad
 
 #region Variables
 var _lists: Array[ChoiceList] = []
+## The fade between the list and the game, or null before the first one.
+var _fade: Tween = null
 #endregion
 
 #region Engine Callbacks
@@ -35,7 +46,11 @@ func _ready() -> void:
 		names.append(list.get_section_name())
 	%Tabs.sections = names
 	%Device.device_changed.connect(_show_device)
-	%VideoAdjust.chosen.connect(_on_video_adjust_chosen)
+	%VideoAdjustOption.chosen.connect(_on_video_adjust_chosen)
+	%VideoAdjust.closed.connect(_on_video_adjust_closed)
+	%VideoAdjust.modulate.a = 0.0
+	# Picking a TV can change the screen's shape while the game shows.
+	%SafeArea.item_rect_changed.connect(_move_window)
 	_show_device(%Device.device())
 	%Tabs.section_changed.connect(_on_section_changed)
 	%Tabs.entered.connect(_on_tabs_entered)
@@ -102,24 +117,47 @@ func _enter_list() -> bool:
 	return true
 
 
-## Asks whether to keep any unsaved changes, before leaving. Returns false if the player
-## backs out of the question, and so stays here.
-func _settle_changes() -> bool:
-	if Settings.has_unsaved_changes():
-		match await ConfirmPrompt.ask(self, save_question, ConfirmPrompt.Answer.YES):
-			ConfirmPrompt.Answer.YES:
-				Settings.save()
-			ConfirmPrompt.Answer.NO:
-				Settings.revert()
-			ConfirmPrompt.Answer.CANCELLED:
-				return false
-	return true
-
-
 func _show_section(index: int) -> void:
 	for i in _lists.size():
 		_lists[i].visible = i == index
 	%HelpBox.follow(_lists[index])
+
+
+## Fades the open list and the help box away. The game is behind them, inside a frame just
+## like the list's, so the frame seems to stay.
+func _fade_to_game() -> void:
+	%Backdrop.window = _list_area()
+	_start_fade(0.0)
+
+
+func _fade_to_list() -> void:
+	_start_fade(1.0)
+	_fade.chain().tween_callback(_close_window)
+
+
+## Fades the list and the help box to an opacity, and Video Adjust to the opposite.
+func _start_fade(list_opacity: float) -> void:
+	if _fade != null:
+		_fade.kill()
+	_fade = create_tween().set_parallel()
+	_fade.tween_property(%Lists, ^"modulate:a", list_opacity, FADE_SECONDS)
+	_fade.tween_property(%HelpBox, ^"modulate:a", list_opacity, FADE_SECONDS)
+	_fade.tween_property(%VideoAdjust, ^"modulate:a", 1.0 - list_opacity, FADE_SECONDS)
+
+
+func _close_window() -> void:
+	%Backdrop.window = Rect2()
+	%VideoAdjust.hide()
+
+
+func _move_window() -> void:
+	if %Backdrop.window.has_area():
+		%Backdrop.window = _list_area()
+
+
+## Where the open list's frame is on this screen.
+func _list_area() -> Rect2:
+	return Rect2(%SafeArea.position + %Lists.position, %Lists.size)
 #endregion
 
 #region Signal Handlers
@@ -132,12 +170,15 @@ func _on_tabs_entered(by_confirm: bool) -> void:
 		UiSounds.play(UiSoundBank.SELECT if by_confirm else UiSoundBank.MOVE)
 
 
-## Video Adjust shows the game itself, so every menu closes and the world carries on.
 func _on_video_adjust_chosen() -> void:
-	if not await _settle_changes():
-		return
-	Screens.close_all(get_tree())
-	Screens.open(VIDEO_ADJUST, GameView.scene)
+	%VideoAdjust.open()
+	_fade_to_game()
+	game_watched.emit(true)
+
+
+func _on_video_adjust_closed() -> void:
+	_fade_to_list()
+	game_watched.emit(false)
 
 
 ## Up past the top of the list, or B in it: back to the tabs.
@@ -148,8 +189,14 @@ func _on_list_left() -> void:
 
 ## B on the tabs: asks about unsaved changes, then leaves.
 func _on_tabs_cancelled() -> void:
-	if not await _settle_changes():
-		return
+	if Settings.has_unsaved_changes():
+		match await ConfirmPrompt.ask(self, save_question, ConfirmPrompt.Answer.YES):
+			ConfirmPrompt.Answer.YES:
+				Settings.save()
+			ConfirmPrompt.Answer.NO:
+				Settings.revert()
+			ConfirmPrompt.Answer.CANCELLED:
+				return
 	UiSounds.play(UiSoundBank.WINDOW_CLOSE, UiSoundBank.BUS, UiSoundBank.Priority.SCREEN)
 	queue_free()
 #endregion

@@ -3,7 +3,7 @@ shader_type canvas_item;
 // and uses this as its material, so it runs once per window pixel and can draw details
 // finer than one game pixel, such as thin scanlines and phosphor stripes.
 //
-// Each preset is a ShaderMaterial in this folder (CrtFilters lists them). Tune a preset
+// Each preset is a ShaderMaterial in this folder (CrtPresets lists them). Tune a preset
 // by opening its .tres and changing the values under its groups. Distances are in game
 // pixels unless they say otherwise.
 //
@@ -14,9 +14,9 @@ shader_type canvas_item;
 uniform vec2 game_size = vec2(384.0, 216.0);
 // How many window pixels one game pixel covers.
 uniform float view_scale = 1.0;
-// How far the picture bends at its edges, from CrtFilters.CURVATURE.
+// How far the picture bends at its edges, from CrtPresets.CURVATURE.
 uniform vec2 curvature = vec2(0.0);
-// From CrtFilters.CORNER_RADIUS.
+// From CrtPresets.CORNER_RADIUS.
 uniform float corner_radius = 0.0;
 // The game's picture as it reaches the tube: through the set's colour decoder (see
 // decoder.gdshader) when the preset uses it, or the game's own picture otherwise. This is
@@ -98,7 +98,7 @@ uniform float bloom_radius : hint_range(0.5, 6.0) = 2.0;
 uniform float bloom_threshold : hint_range(0.0, 1.0) = 0.5;
 
 group_uniforms Screen;
-// Bends the picture like a real tube: 1 is a real TV's amount (CrtFilters.CURVATURE),
+// Bends the picture like a real tube: 1 is a real TV's amount (CrtPresets.CURVATURE),
 // smaller is flatter. Never more than 1.
 uniform float curvature_amount : hint_range(0.0, 1.0, 0.05) = 0.0;
 // How much the screen curves top to bottom, as a share of how much it curves side to side.
@@ -107,14 +107,14 @@ uniform float curvature_amount : hint_range(0.0, 1.0, 0.05) = 0.0;
 // bottom bow.
 uniform float vertical_curve : hint_range(0.0, 1.0, 0.05) = 1.0;
 // A flat screen that looks faintly dished, like an FD Trinitron's: straight lines near the
-// edges bow the other way from a curved tube's. A fraction of CrtFilters.CURVATURE. The
+// edges bow the other way from a curved tube's. A fraction of CrtPresets.CURVATURE. The
 // middle of each edge stays put; the corners hide a sliver of the picture.
 uniform float concave : hint_range(0.0, 0.5, 0.05) = 0.0;
 // Shrinks the whole picture inside the black border, like a smaller screen. Below 1 the
 // game's pixels no longer land evenly on window pixels, so a preset that uses it needs
 // some horizontal softness, or columns come out unevenly wide.
 uniform float picture_size : hint_range(0.5, 1.0, 0.01) = 1.0;
-// How round the picture's corners are: 0 is square, 1 is CrtFilters.CORNER_RADIUS (the
+// How round the picture's corners are: 0 is square, 1 is CrtPresets.CORNER_RADIUS (the
 // most, so the curvature guide always shows the worst case). Older tubes are rounder;
 // later, flatter ones squarer.
 uniform float corner_roundness : hint_range(0.0, 1.0, 0.05) = 0.0;
@@ -563,7 +563,7 @@ vec3 yiq_to_rgb(vec3 c) {
 
 
 // A point on the picture (-1 to 1 across) bent like the tube's face, by amount (a fraction
-// of CrtFilters.CURVATURE): pushed outward more the further it is from the centre, less
+// of CrtPresets.CURVATURE): pushed outward more the further it is from the centre, less
 // up and down when vertical_curve is below 1.
 vec2 bend(vec2 p, float amount) {
 	return p * (1.0 + curvature * amount * (p.x * p.x + vertical_curve * p.y * p.y));

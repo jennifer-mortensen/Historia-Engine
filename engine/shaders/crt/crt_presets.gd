@@ -1,5 +1,5 @@
-class_name CrtFilters
-## The CRT filter's presets, and the amounts they all share. Each preset is a
+class_name CrtPresets
+## The CRT presets, and the amounts they all share. Each preset is a
 ## ShaderMaterial in this folder using crt.gdshader; GameView wears one as its material.
 ## Tune a preset by opening its .tres in the Inspector.
 ##
@@ -17,8 +17,8 @@ const CURVATURE: Vector2 = Vector2(0.015, 0.02)
 ## at a preset's corner_roundness of 1. Later, flatter tubes use a fraction of it.
 const CORNER_RADIUS: float = 10.0
 
-## The presets, in the order of Settings.CrtFilter (after Off).
-const PRESETS: Array[ShaderMaterial] = [
+## The presets, in the order of Settings.CrtPreset (after Off).
+const ALL: Array[ShaderMaterial] = [
 	preload("res://engine/shaders/crt/scanlines_only.tres"),
 	preload("res://engine/shaders/crt/studio_monitor.tres"),
 	preload("res://engine/shaders/crt/living_room_tv.tres"),

@@ -14,8 +14,8 @@ signal changed(setting: StringName)
 enum WindowMode { WINDOWED, FULLSCREEN }
 ## The shape of the game's picture: Screen.SIZE_HD or Screen.SIZE_SD.
 enum AspectRatio { WIDESCREEN, FOUR_BY_THREE }
-## Off, or one of the CRT presets in CrtFilters, in the same order.
-enum CrtFilter { OFF, SCANLINES_ONLY, STUDIO, LIVING_ROOM, MILLENNIUM, BEDROOM }
+## Off, or one of the CRT presets in CrtPresets, in the same order.
+enum CrtPreset { OFF, SCANLINES_ONLY, STUDIO, LIVING_ROOM, MILLENNIUM, BEDROOM }
 enum EdgeScrollingFix { FIX_OVERSCAN, CROP_OVERSCAN, OFF }
 ## Which device's buttons the game shows. AUTO goes by the device in use; the rest always
 ## show that one's.
@@ -36,14 +36,16 @@ const WINDOW_MODE: StringName = &"window_mode"
 const WINDOW_SCALE: StringName = &"window_scale"
 const VSYNC: StringName = &"vsync"
 const ASPECT_RATIO: StringName = &"aspect_ratio"
-const CRT_FILTER: StringName = &"crt_filter"
-## The knobs of an old TV, which adjust the picture whether or not there's a CRT filter.
+const CRT_PRESET: StringName = &"crt_preset"
+## The knobs of an old TV, which adjust the picture whether or not there's a CRT preset.
+## Each holds a list with one value per CrtPreset, in the same order, because every TV
+## remembers its own. Use get_tv_control and set_tv_control for the TV in use.
 const TV_CONTRAST: StringName = &"tv_contrast"
 const TV_BRIGHTNESS: StringName = &"tv_brightness"
 const TV_COLOR: StringName = &"tv_color"
 const TV_TINT: StringName = &"tv_tint"
 const TV_SHARPNESS: StringName = &"tv_sharpness"
-## In the order VideoAdjust shows them.
+## In the order the settings screen shows them.
 const TV_CONTROLS: Array[StringName] = [TV_CONTRAST, TV_BRIGHTNESS, TV_COLOR, TV_TINT, TV_SHARPNESS]
 
 const DISABLE_SPRITE_FLICKER: StringName = &"disable_sprite_flicker"
@@ -102,7 +104,8 @@ const TRANSPARENCY: StringName = &"transparency"
 ## repeating; repeat interval is the time between repeats. Both in seconds.
 ## Keys are physical keycodes: where the key is, whatever letter is printed on it.
 ## Controller buttons go by position too: JOY_BUTTON_A is the bottom one.
-## TV controls go from 0 to 50, and 25 leaves the picture as it is.
+## TV controls go from 0 to 50, and 25 leaves the picture as it is. Each has one value for
+## every CrtPreset.
 ## Volumes go from 0 to 10. Message and combat speed go from 1, the fastest, to 9.
 ## Colors are palette IDs: see Palette.
 const DEFAULTS: Dictionary = {
@@ -113,12 +116,12 @@ const DEFAULTS: Dictionary = {
 	WINDOW_SCALE: 3,
 	VSYNC: true,
 	ASPECT_RATIO: AspectRatio.WIDESCREEN,
-	CRT_FILTER: CrtFilter.SCANLINES_ONLY,
-	TV_CONTRAST: 25,
-	TV_BRIGHTNESS: 25,
-	TV_COLOR: 25,
-	TV_TINT: 25,
-	TV_SHARPNESS: 25,
+	CRT_PRESET: CrtPreset.SCANLINES_ONLY,
+	TV_CONTRAST: [25, 25, 25, 25, 25, 25],
+	TV_BRIGHTNESS: [25, 25, 25, 25, 25, 25],
+	TV_COLOR: [25, 25, 25, 25, 25, 25],
+	TV_TINT: [25, 25, 25, 25, 25, 25],
+	TV_SHARPNESS: [25, 25, 25, 25, 25, 25],
 
 	DISABLE_SPRITE_FLICKER: true,
 	OUTLINES_ARE_FREE: true,
@@ -171,6 +174,10 @@ const DEFAULTS: Dictionary = {
 ## The highest volume setting, which plays sounds as they were made.
 const MAX_VOLUME: int = 10
 const MAX_TV_CONTROL: int = 50
+## The CRT presets that stand for a whole TV. These are always 4:3, and show the TV's own
+## bar when its controls change.
+const TV_SETS: Array[CrtPreset] = [CrtPreset.STUDIO, CrtPreset.LIVING_ROOM,
+	CrtPreset.MILLENNIUM, CrtPreset.BEDROOM]
 ## The slowest message or combat speed. 1 is the fastest.
 const MAX_SPEED: int = 9
 const MAX_WINDOW_SCALE: int = 16
@@ -181,7 +188,7 @@ const MAX_TRANSPARENCY: int = 10
 const ENUM_SETTINGS: Dictionary = {
 	WINDOW_MODE: WindowMode,
 	ASPECT_RATIO: AspectRatio,
-	CRT_FILTER: CrtFilter,
+	CRT_PRESET: CrtPreset,
 	EDGE_SCROLLING_FIX: EdgeScrollingFix,
 	PROMPT_TYPE: PromptType,
 }
@@ -194,11 +201,6 @@ const COLOR_SETS: Dictionary = {
 ## The settings that must be a number from the first value to the second, both included.
 const RANGES: Dictionary = {
 	WINDOW_SCALE: Vector2(1, MAX_WINDOW_SCALE),
-	TV_CONTRAST: Vector2(0, MAX_TV_CONTROL),
-	TV_BRIGHTNESS: Vector2(0, MAX_TV_CONTROL),
-	TV_COLOR: Vector2(0, MAX_TV_CONTROL),
-	TV_TINT: Vector2(0, MAX_TV_CONTROL),
-	TV_SHARPNESS: Vector2(0, MAX_TV_CONTROL),
 	MASTER_VOLUME: Vector2(0, MAX_VOLUME),
 	MUSIC_VOLUME: Vector2(0, MAX_VOLUME),
 	SOUND_EFFECTS_VOLUME: Vector2(0, MAX_VOLUME),
@@ -229,7 +231,7 @@ func _ready() -> void:
 #endregion
 
 #region Public Functions
-## Returns the current value of a setting, such as Settings.CRT_FILTER.
+## Returns the current value of a setting, such as Settings.CRT_PRESET.
 func get_value(setting: StringName) -> Variant:
 	if not DEFAULTS.has(setting):
 		push_error("Settings: unknown setting '%s'." % setting)
@@ -253,16 +255,6 @@ func save() -> void:
 	_write(_values.duplicate())
 
 
-## Saves some settings and leaves any other unsaved changes unsaved, so the player can
-## still be asked about those.
-func save_only(settings: Array[StringName]) -> void:
-	var values: Dictionary = _saved_values.duplicate()
-	for setting: StringName in settings:
-		values[setting] = _values[setting]
-	if values != _saved_values:
-		_write(values)
-
-
 ## Undoes every change made since the last save.
 func revert() -> void:
 	for setting: StringName in DEFAULTS:
@@ -272,6 +264,36 @@ func revert() -> void:
 ## True if a setting has changed since the last save.
 func has_unsaved_changes() -> bool:
 	return _values != _saved_values
+
+
+## True if the CRT preset in use stands for a whole TV, rather than just scanlines.
+func is_tv_set() -> bool:
+	return get_value(CRT_PRESET) in TV_SETS
+
+
+## The shape the picture really is: a TV's own 4:3, or else the player's Aspect Ratio,
+## which is kept for when they go back to another preset.
+func picture_shape() -> AspectRatio:
+	return AspectRatio.FOUR_BY_THREE if is_tv_set() else get_value(ASPECT_RATIO)
+
+
+## The value of one of TV_CONTROLS for the CRT preset in use.
+func get_tv_control(control: StringName) -> int:
+	return get_value(control)[get_value(CRT_PRESET)]
+
+
+## Changes one of TV_CONTROLS for the CRT preset in use, and no other.
+func set_tv_control(control: StringName, value: int) -> void:
+	# A new list, so the saved values and the defaults never change with it.
+	var values: Array = get_value(control).duplicate()
+	values[get_value(CRT_PRESET)] = clampi(value, 0, MAX_TV_CONTROL)
+	set_value(control, values)
+
+
+## Puts every TV control back to its default, for the CRT preset in use only.
+func reset_tv_controls() -> void:
+	for control: StringName in TV_CONTROLS:
+		set_tv_control(control, DEFAULTS[control][get_value(CRT_PRESET)])
 #endregion
 
 #region Private Functions
@@ -304,6 +326,9 @@ func _load() -> void:
 ## True if a value makes sense for a setting. The settings file can be edited by hand
 ## or come from another version, so nothing in it is trusted.
 func _is_valid(setting: StringName, value: Variant) -> bool:
+	if setting in TV_CONTROLS:
+		return value.size() == CrtPreset.size() and value.all(func(level: Variant) -> bool:
+			return level is int and level >= 0 and level <= MAX_TV_CONTROL)
 	if ENUM_SETTINGS.has(setting):
 		return value in ENUM_SETTINGS[setting].values()
 	if COLOR_SETS.has(setting):

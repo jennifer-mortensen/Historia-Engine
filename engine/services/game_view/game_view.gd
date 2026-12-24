@@ -23,7 +23,7 @@ extends SubViewportContainer
 
 #region Variables
 ## The game's resolution: Screen.SIZE_HD, or Screen.SIZE_SD in 4:3 mode. VideoDisplay sets
-## it from the Aspect Ratio setting.
+## it from the Aspect Ratio setting and the CRT preset.
 var resolution: Vector2i = Screen.SIZE_HD:
 	set(value):
 		resolution = value
@@ -35,24 +35,24 @@ var view_scale: int:
 		return stretch_shrink
 ## The scene being played, such as the title screen or an area. Read it, don't set it.
 var scene: Node = null
-## The CRT filter the picture is drawn through: one of CrtFilters.PRESETS, or null for a
-## clean picture. VideoDisplay sets it from the CRT Filter setting.
-var crt_filter: ShaderMaterial = null:
+## The CRT preset the picture is drawn through: one of CrtPresets.ALL, or null for a
+## clean picture. VideoDisplay sets it from the CRT Preset setting.
+var crt_preset: ShaderMaterial = null:
 	set(value):
-		crt_filter = value
-		_update_crt_filter()
+		crt_preset = value
+		_update_filter()
 ## How far each of the TV's controls is from its middle, from -1 to 1, by its setting's
 ## name. VideoDisplay sets it from the settings. Assign a new Dictionary to change it.
 var tv_controls: Dictionary[StringName, float] = {}:
 	set(value):
 		tv_controls = value
-		_update_crt_filter()
+		_update_filter()
 ## The TV's own display, drawn over the game's picture at the same size, or null for none.
-## The TV's controls don't change it, but the CRT filter does. VideoAdjust sets it.
+## The TV's controls don't change it, but the CRT filter does. TvDisplay sets it.
 var tv_display: Texture2D = null:
 	set(value):
 		tv_display = value
-		_update_crt_filter()
+		_update_filter()
 
 const _DECODER: Shader = preload("res://engine/shaders/crt/decoder.gdshader")
 ## The preset settings the decoder draws, passed on to it.
@@ -156,7 +156,7 @@ func _fit() -> void:
 	stretch_shrink = new_scale
 	size = resolution * new_scale
 	position = (window_size - resolution * new_scale) / 2
-	_update_crt_filter()
+	_update_filter()
 
 
 ## Brings the world's camera in line with the picture's new shape. A camera only catches up
@@ -174,29 +174,29 @@ func _recentre_camera() -> void:
 ## Picks what the picture is drawn with, and tells the CRT filter what it can't know by
 ## itself: the picture's size and scale, the TV's controls, and the amounts every preset
 ## shares.
-func _update_crt_filter() -> void:
+func _update_filter() -> void:
 	_update_glow_passes()
 	var contrast: float = TvControls.contrast(_tv_level(Settings.TV_CONTRAST))
 	# The filter reads sharp game pixels itself, and uses smooth filtering only for its
 	# glow. Without a filter, the picture must be drawn sharp.
-	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if crt_filter else CanvasItem.TEXTURE_FILTER_NEAREST
-	if crt_filter == null:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if crt_preset else CanvasItem.TEXTURE_FILTER_NEAREST
+	if crt_preset == null:
 		# No shader at all, unless the TV's controls or display need one.
 		material = _plain_picture if _needs_decoder() or contrast != 1.0 else null
 		_plain_picture.set_shader_parameter(&"signal_texture", _signal_texture())
 		_plain_picture.set_shader_parameter(&"tv_contrast", contrast)
 		return
-	material = crt_filter
-	crt_filter.set_shader_parameter(&"signal_texture", _signal_texture())
-	crt_filter.set_shader_parameter(&"tv_contrast", contrast)
-	crt_filter.set_shader_parameter(&"glow_texture", _glow_passes.back().get_texture())
-	crt_filter.set_shader_parameter(&"scatter_texture", _scatter_pass.get_texture())
-	crt_filter.set_shader_parameter(&"breathing_texture", _breathing_pass.get_texture())
-	crt_filter.set_shader_parameter(&"sag_texture", _sag_pass.get_texture())
-	crt_filter.set_shader_parameter(&"game_size", Vector2(resolution))
-	crt_filter.set_shader_parameter(&"view_scale", float(stretch_shrink))
-	crt_filter.set_shader_parameter(&"curvature", CrtFilters.CURVATURE)
-	crt_filter.set_shader_parameter(&"corner_radius", CrtFilters.CORNER_RADIUS)
+	material = crt_preset
+	crt_preset.set_shader_parameter(&"signal_texture", _signal_texture())
+	crt_preset.set_shader_parameter(&"tv_contrast", contrast)
+	crt_preset.set_shader_parameter(&"glow_texture", _glow_passes.back().get_texture())
+	crt_preset.set_shader_parameter(&"scatter_texture", _scatter_pass.get_texture())
+	crt_preset.set_shader_parameter(&"breathing_texture", _breathing_pass.get_texture())
+	crt_preset.set_shader_parameter(&"sag_texture", _sag_pass.get_texture())
+	crt_preset.set_shader_parameter(&"game_size", Vector2(resolution))
+	crt_preset.set_shader_parameter(&"view_scale", float(stretch_shrink))
+	crt_preset.set_shader_parameter(&"curvature", CrtPresets.CURVATURE)
+	crt_preset.set_shader_parameter(&"corner_radius", CrtPresets.CORNER_RADIUS)
 
 
 ## Makes the decoder, which reads the game's picture, then the glow's two blur passes (the
@@ -298,14 +298,14 @@ func _tv_level(setting: StringName) -> float:
 
 
 ## True if anything uses the decoder: the TV's display, any of its controls but Contrast
-## (which the filters apply), or the CRT filter's preset.
+## (which the filters apply), or the CRT preset.
 func _needs_decoder() -> bool:
 	if tv_display != null:
 		return true
 	for setting: StringName in Settings.TV_CONTROLS:
 		if setting != Settings.TV_CONTRAST and _tv_level(setting) != 0.0:
 			return true
-	if crt_filter == null:
+	if crt_preset == null:
 		return false
 	for setting: StringName in _DECODER_SETTINGS:
 		# The tint can turn either way, so any value but 0 counts.
@@ -322,7 +322,7 @@ func _signal_texture() -> Texture2D:
 
 ## True if there's a CRT filter and its preset turns parameter on (above 0).
 func _preset_uses(parameter: StringName) -> bool:
-	return crt_filter != null and _preset_value(parameter, 0.0) > 0.0
+	return crt_preset != null and _preset_value(parameter, 0.0) > 0.0
 
 
 ## Drawn every frame while needed, otherwise not at all.
@@ -330,12 +330,12 @@ func _update_mode(needed: bool) -> SubViewport.UpdateMode:
 	return SubViewport.UPDATE_ALWAYS if needed else SubViewport.UPDATE_DISABLED
 
 
-## A value from the CRT filter's preset, or fallback if there's no filter or the preset
+## A value from the CRT preset, or fallback if there's no filter or the preset
 ## leaves it at the shader's default.
 func _preset_value(parameter: StringName, fallback: float) -> float:
-	if crt_filter == null:
+	if crt_preset == null:
 		return fallback
-	var value: Variant = crt_filter.get_shader_parameter(parameter)
+	var value: Variant = crt_preset.get_shader_parameter(parameter)
 	return fallback if value == null else float(value)
 
 

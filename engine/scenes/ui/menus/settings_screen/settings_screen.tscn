@@ -22,6 +22,10 @@
 [ext_resource type="Script" uid="uid://b1ksmpaomfnjg" path="res://engine/scenes/ui/menus/settings_screen/settings_screen.gd" id="screen"]
 [ext_resource type="Script" uid="uid://rm5bucjqo0p5" path="res://engine/scenes/ui/widgets/setting_option.gd" id="setting"]
 [ext_resource type="Script" uid="uid://bdgch8025xj71" path="res://engine/scenes/ui/widgets/section_tabs.gd" id="tabs"]
+[ext_resource type="Script" uid="uid://bjophyjshqv6w" path="res://engine/scenes/ui/menus/settings_screen/aspect_ratio_option.gd" id="aspect"]
+[ext_resource type="Script" uid="uid://bhmvdq26bfho2" path="res://engine/scenes/ui/menus/settings_screen/settings_backdrop.gd" id="backdrop"]
+[ext_resource type="Script" uid="uid://cfj0ncri6brot" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/can_pick_aspect_ratio.gd" id="canaspect"]
+[ext_resource type="PackedScene" uid="uid://dv1de0adjw7n2" path="res://engine/scenes/ui/menus/settings_screen/video_adjust.tscn" id="vadjust"]
 [ext_resource type="Script" uid="uid://28o10oyabqak" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/is_windowed.gd" id="windowed"]
 
 [node name="SettingsScreen" type="Control" unique_id=1957899939]
@@ -34,16 +38,19 @@ grow_vertical = 2
 script = ExtResource("screen")
 save_question = "Save your changes?"
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=231111823]
+[node name="Backdrop" type="Control" parent="." unique_id=231111823]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 1)
+script = ExtResource("backdrop")
+metadata/_custom_type_script = "uid://bhmvdq26bfho2"
 
 [node name="SafeArea" type="Control" parent="." unique_id=1876847001]
+unique_name_in_owner = true
 anchors_preset = 0
 anchor_left = 0.5
 anchor_top = 0.5
@@ -115,33 +122,29 @@ setting = &"vsync"
 text = "VSync"
 help_text = "Stops the picture from tearing as it moves. May add a tiny input delay."
 
-[node name="ViewportHeading" type="Node" parent="SafeArea/Lists/Video" unique_id=1734902516]
-script = ExtResource("heading")
-text = "[Viewport Settings]"
-metadata/_custom_type_script = "uid://8vcf0bhr426s"
-
 [node name="AspectRatio" type="Node" parent="SafeArea/Lists/Video" unique_id=905127348]
-script = ExtResource("setting")
+script = ExtResource("aspect")
 setting = &"aspect_ratio"
 choices = PackedStringArray("Widescreen", "4:3")
 choice_help = PackedStringArray("See more of the world at the sides.", "The original 4:3 shape.")
 text = "Aspect Ratio"
-metadata/_custom_type_script = "uid://rm5bucjqo0p5"
+disabled_help = "This TV is 4:3. Set CRT Preset to Scanlines Only or Off to pick the shape."
+enabled_when = ExtResource("canaspect")
+metadata/_custom_type_script = "uid://bjophyjshqv6w"
 
-[node name="CrtFilter" type="Node" parent="SafeArea/Lists/Video" unique_id=297739289]
+[node name="CrtPreset" type="Node" parent="SafeArea/Lists/Video" unique_id=297739289]
 script = ExtResource("setting")
-setting = &"crt_filter"
+setting = &"crt_preset"
 choices = PackedStringArray("Off", "Scanlines Only", "Studio", "Living Room", "Millennium", "Bedroom")
-choice_help = PackedStringArray("A clean, sharp picture.", "Adds the faint scanlines of an old TV, and nothing else.", "A fine studio screen: sharp and flat, with a soft glow. Needs a faster computer.", "A good TV at home: a slight curve, a little bloom and colour bleed. Needs a faster computer.", "A flat TV from around 2000: square and sharp, with vivid colour. Needs a faster computer.", "The old TV in the bedroom: fuzzy, with ghosting and a slow, gentle flicker. Needs a faster computer.")
-text = "CRT Filter"
+choice_help = PackedStringArray("A clean, sharp picture.", "Adds the faint scanlines of an old TV, and nothing else.", "A fine studio screen: sharp and flat, with a soft glow. Needs a faster computer.", "A good TV at home: a slight curve, a little bloom and colour bleed. Needs a faster computer.", "A flat TV from around 2000: square and sharp, with vivid colour. Pity about the geometry.", "The old TV in the bedroom: fuzzy, with ghosting and a slow, gentle flicker. Needs a faster computer.")
+text = "CRT Preset"
 metadata/_custom_type_script = "uid://rm5bucjqo0p5"
 
-[node name="VideoAdjust" type="Node" parent="SafeArea/Lists/Video" unique_id=1734420965]
+[node name="VideoAdjustOption" type="Node" parent="SafeArea/Lists/Video" unique_id=1734420965]
 unique_name_in_owner = true
 script = ExtResource("option")
 text = "Video Adjust"
-help_text = "Adjust the picture, like the controls on a TV."
-chosen_sound = null
+help_text = "Adjust the picture while you watch the game."
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="Audio" type="Control" parent="SafeArea/Lists" unique_id=53950257]
@@ -556,3 +559,8 @@ layout_mode = 1
 anchors_preset = 12
 offset_top = -48.0
 offset_bottom = 0.0
+
+[node name="VideoAdjust" parent="SafeArea" unique_id=1310498296 instance=ExtResource("vadjust")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

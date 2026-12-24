@@ -1,8 +1,8 @@
 class_name TvBar
 extends Control
 ## Draws a TV's own picture-control display: the control's name, its number, and a row of
-## bars, one for every two values, tall up to the current one. It only draws, and says
-## which value a point is on.
+## bars, one for every two values, tall up to the current one. It only draws: TvDisplay
+## says what, and when.
 
 #region Constants
 ## Thin letters and digits, like the ones a TV draws. It has no other characters.
@@ -22,8 +22,8 @@ const MARKER_WIDTH: int = 8
 const MARKER_BAR_WIDTH: int = 3
 const SOLID_MARKER_WIDTH: int = 6
 const ROW_WIDTH: int = BAR_COUNT * BAR_SPACING - (BAR_SPACING - BAR_WIDTH)
-## How far the middle of the bars is above the bottom of the safe area.
-const ROW_BOTTOM: int = 10
+## How far the middle of the bars is above the bottom: enough for the tallest bars, and a gap.
+const ROW_BOTTOM: int = 16
 ## The space between the text and the bars. Letters such as g and p hang 3 pixels into it.
 const TEXT_GAP: int = 6
 ## The space between the bars and the letters at the ends of the Tint bar.
@@ -34,6 +34,8 @@ const OUTLINE: Color = Color.BLACK
 #endregion
 
 #region Variables
+## How far down the screen this can go, in pixels.
+var bottom: int = 0
 var _setting: StringName = &""
 var _title: String = ""
 var _value: int = 0
@@ -71,24 +73,12 @@ func show_control(setting: StringName, title: String, value: int, style: TvDispl
 	_value = value
 	_style = style
 	queue_redraw()
-
-
-## The value at a point, or -1 if it isn't on the bars.
-func value_at(point: Vector2) -> int:
-	var from_row: Vector2 = point - Vector2(_row_position())
-	if _style == null or absf(from_row.y) > _style.tall_height / 2.0:
-		return -1
-	# A little past either end still counts, so 0 can be clicked too.
-	if from_row.x < -BAR_SPACING or from_row.x > ROW_WIDTH + BAR_SPACING:
-		return -1
-	return clampi(ceili(from_row.x * VALUES_PER_BAR / BAR_SPACING), 0, Settings.MAX_TV_CONTROL)
 #endregion
 
 #region Private Functions
 ## The left end of the row of bars, halfway up it.
 func _row_position() -> Vector2i:
-	return Vector2i(int((size.x - ROW_WIDTH) / 2.0),
-		int((size.y + Screen.SIZE_SAFE_AREA.y) / 2.0) - ROW_BOTTOM)
+	return Vector2i(int((size.x - ROW_WIDTH) / 2.0), bottom - ROW_BOTTOM)
 
 
 ## What to draw for one bar: itself, or the two bars or solid block of a Tint marker, which

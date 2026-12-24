@@ -1,6 +1,6 @@
 class_name TvDisplayStyle
 extends Resource
-## The colors a TV draws its own text and bars in: see VideoAdjust. These don't have to be
+## The colors a TV draws its own text and bars in: see TvDisplay. These don't have to be
 ## on the NES palette, because it's the TV drawing them, not the game.
 
 #region Exports

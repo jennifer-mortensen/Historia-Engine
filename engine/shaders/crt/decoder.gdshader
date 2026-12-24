@@ -8,7 +8,7 @@ render_mode blend_disabled;
 // Everything here is set by GameView, from the preset's Signal and Colour settings and the
 // TV's controls (see TvControls). It's only drawn while something uses it.
 //
-// The TV's own display (see VideoAdjust) is added last, so nothing here changes it. Alpha
+// The TV's own display (see TvDisplay) is added last, so nothing here changes it. Alpha
 // marks where it is: 0 there, and 1 for the game's picture. The filters read that so
 // Contrast, which they apply, leaves the display alone too.
 //

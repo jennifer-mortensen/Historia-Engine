@@ -2,7 +2,7 @@
 class_name EnhancementPresets
 extends Object
 ## The named sets of enhancements. A preset only changes the settings it lists, so the
-## standard video and audio settings (Aspect Ratio and CRT Filter included) aren't touched.
+## standard video and audio settings (Aspect Ratio and CRT Preset included) aren't touched.
 ## Neither is Modern Music.
 
 #region Constants
