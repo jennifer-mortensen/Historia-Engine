@@ -27,7 +27,7 @@ const ROW_BOTTOM: int = 16
 ## The space between the text and the bars. Letters such as g and p hang 3 pixels into it.
 const TEXT_GAP: int = 6
 ## The space between the bars and the letters at the ends of the Tint bar.
-const END_GAP: int = 7
+const END_GAP: int = 5
 ## Goes round the text and every bar, so they can be seen over anything. The bars are far
 ## enough apart that the game still shows between them.
 const OUTLINE: Color = Color.BLACK

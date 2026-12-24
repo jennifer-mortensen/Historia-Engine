@@ -26,8 +26,3 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_bar")
 metadata/_custom_type_script = "uid://dxkgkpn4u03dp"
-
-[node name="HideTimer" type="Timer" parent="."]
-unique_name_in_owner = true
-wait_time = 2.5
-one_shot = true

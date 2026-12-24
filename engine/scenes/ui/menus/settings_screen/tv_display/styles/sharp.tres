@@ -12,5 +12,5 @@ tint_marker_bars = 2
 tint_low_text = "R"
 tint_low_color = Color(0.95, 0.15, 0.22, 1)
 tint_high_text = "G"
-tint_high_color = Color(0.25, 0.9, 0.4, 1)
+tint_high_color = Color(0.65, 1, 0.25, 1)
 metadata/_custom_type_script = "uid://bvny1l6pf4pc2"

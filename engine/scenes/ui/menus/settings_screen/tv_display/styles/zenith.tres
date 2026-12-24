@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="TvDisplayStyle" format=3 uid="uid://ben1thgr4een8"]
+
+[ext_resource type="Script" uid="uid://bvny1l6pf4pc2" path="res://engine/resources/data_containers/tv_display_style.gd" id="1_style"]
+
+[resource]
+script = ExtResource("1_style")
+text_color = Color(0.65, 1, 0.25, 1)
+bar_color = Color(0.65, 1, 0.25, 1)
+metadata/_custom_type_script = "uid://bvny1l6pf4pc2"

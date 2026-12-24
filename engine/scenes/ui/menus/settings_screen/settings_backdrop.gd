@@ -17,12 +17,19 @@ var window: Rect2 = Rect2():
 			return
 		window = value
 		queue_redraw()
+## Whether the game shows through the window. If not, the window is black inside its frame.
+var shows_game: bool = true:
+	set(value):
+		shows_game = value
+		queue_redraw()
 #endregion
 
 #region Engine Callbacks
 func _draw() -> void:
-	if not window.has_area():
+	if not window.has_area() or not shows_game:
 		draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
+		if window.has_area():
+			draw_style_box(_empty_frame(), window)
 		return
 	# The frame's line is just inside its edge, so the black comes in to meet it.
 	var hole: Rect2 = window.grow(-FRAME_INSET)

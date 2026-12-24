@@ -28,6 +28,12 @@ const FADE_SECONDS: float = 0.25
 #endregion
 
 #region Variables
+## Whether Video Adjust shows what's behind this screen. Whatever opens this turns it off
+## when that isn't the game, such as on the title screen. The TV's bar still shows, on black.
+var shows_game: bool = true:
+	set(value):
+		shows_game = value
+		%Backdrop.shows_game = value
 var _lists: Array[ChoiceList] = []
 ## The fade between the list and the game, or null before the first one.
 var _fade: Tween = null
@@ -128,6 +134,7 @@ func _show_section(index: int) -> void:
 func _fade_to_game() -> void:
 	%Backdrop.window = _list_area()
 	_start_fade(0.0)
+	_fade.chain().tween_callback(%VideoAdjust.start_showing_bar)
 
 
 func _fade_to_list() -> void:

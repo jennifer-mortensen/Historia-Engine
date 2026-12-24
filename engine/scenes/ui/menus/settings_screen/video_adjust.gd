@@ -9,6 +9,12 @@ extends Control
 signal closed
 #endregion
 
+#region Variables
+## Whether a TV's bar can show: not until the game has faded in, or it would be drawn over
+## the menu.
+var _can_show_bar: bool = false
+#endregion
+
 #region Engine Callbacks
 func _ready() -> void:
 	%List.cancelled.connect(_on_list_cancelled)
@@ -26,25 +32,49 @@ func open() -> void:
 	show()
 	%List.select_at_once(%Contrast.get_index())
 	MenuStack.push(%List)
+
+
+## Lets the TV's bar show, starting with the control the player is on. Called once the game
+## has faded in.
+func start_showing_bar() -> void:
+	_can_show_bar = true
+	_show_selected_bar()
+#endregion
+
+#region Private Functions
+## Shows the bar of the selected control, or takes it away on any other row. Only pointing at
+## a row with the mouse does nothing.
+func _show_selected_bar() -> void:
+	var control: TvControlOption = %List.selected_option() as TvControlOption
+	if control == null:
+		%TvDisplay.hide_bar()
+	else:
+		_show_bar(control)
+
+
+## A TV's bar goes just above this window. Other presets have none: see TvDisplay.
+func _show_bar(control: TvControlOption) -> void:
+	if _can_show_bar:
+		%TvDisplay.show_bar(control.setting, control.text, control.current, int(global_position.y))
 #endregion
 
 #region Signal Handlers
 func _on_list_cancelled() -> void:
+	_can_show_bar = false
 	%TvDisplay.hide_bar()
 	MenuStack.pop(%List)
 	UiSounds.play(UiSoundBank.CANCEL)
 	closed.emit()
 
 
-func _on_selection_changed(_index: int) -> void:
-	%TvDisplay.hide_bar()
-
-
 func _on_reset_picture_chosen() -> void:
 	Settings.reset_tv_controls()
 
 
-## A TV shows its own bar when the player changes its picture. It goes just above this.
-func _on_tv_control_changed(value: int, option: TvControlOption) -> void:
-	%TvDisplay.show_bar(option.setting, option.text, value, int(global_position.y))
+func _on_selection_changed(_index: int) -> void:
+	_show_selected_bar()
+
+
+func _on_tv_control_changed(_value: int, option: TvControlOption) -> void:
+	_show_bar(option)
 #endregion

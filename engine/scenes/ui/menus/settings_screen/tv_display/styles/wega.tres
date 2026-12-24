@@ -4,18 +4,18 @@
 
 [resource]
 script = ExtResource("1_style")
-text_color = Color(0.25, 0.88, 0.5, 1)
+text_color = Color(0.5, 1, 0.58, 1)
 all_capitals = false
-bar_color = Color(0.25, 0.88, 0.5, 1)
+bar_color = Color(0.5, 1, 0.58, 1)
+tall_height = 18
+short_height = 8
 bar_colors = Dictionary[StringName, Color]({
 &"tv_brightness": Color(0.95, 0.95, 0.95, 1),
 &"tv_color": Color(0.95, 0.16, 0.18, 1),
-&"tv_contrast": Color(0.25, 0.82, 0.42, 1),
+&"tv_contrast": Color(0.5, 1, 0.58, 1),
 &"tv_sharpness": Color(0.25, 0.62, 0.88, 1)
 })
-tint_colors = PackedColorArray(0.95, 0.16, 0.18, 1, 0.9, 0.88, 0.45, 1, 0.9, 0.88, 0.45, 1, 0.25, 0.82, 0.42, 1)
-tall_height = 18
-short_height = 8
+tint_colors = PackedColorArray(0.95, 0.16, 0.18, 1, 0.9, 0.88, 0.45, 1, 0.9, 0.88, 0.45, 1, 0.5, 1, 0.58, 1)
 tint_marker_bars = 2
 tint_marker_solid = true
 metadata/_custom_type_script = "uid://bvny1l6pf4pc2"
