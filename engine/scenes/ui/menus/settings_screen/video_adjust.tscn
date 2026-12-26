@@ -2,10 +2,12 @@
 
 [ext_resource type="Script" uid="uid://da1pjblr5axk2" path="res://engine/scenes/ui/menus/settings_screen/video_adjust.gd" id="adjust"]
 [ext_resource type="Script" uid="uid://cxcrj3odc82iy" path="res://engine/scenes/ui/widgets/choice_list.gd" id="list"]
-[ext_resource type="Script" uid="uid://rm5bucjqo0p5" path="res://engine/scenes/ui/widgets/setting_option.gd" id="setting"]
 [ext_resource type="Script" uid="uid://bm45pv48wkav6" path="res://engine/scenes/ui/menus/settings_screen/tv_control_option.gd" id="tvcontrol"]
+[ext_resource type="Script" uid="uid://cnltxvpajg32s" path="res://engine/scenes/ui/menus/settings_screen/color_temp_option.gd" id="colortemp"]
 [ext_resource type="Script" uid="uid://bmn26vg1sxnhu" path="res://engine/scenes/ui/widgets/menu_option.gd" id="option"]
 [ext_resource type="PackedScene" uid="uid://c7tvd1sp1ay4m" path="res://engine/scenes/ui/menus/settings_screen/tv_display/tv_display.tscn" id="tvdisplay"]
+[ext_resource type="PackedScene" uid="uid://24c0v7b2uagt" path="res://engine/scenes/ui/menus/settings_screen/shared_options/crt_preset_option.tscn" id="crtpreset"]
+[ext_resource type="PackedScene" uid="uid://b7hglv4es551p" path="res://engine/scenes/ui/menus/settings_screen/shared_options/use_tv_size_option.tscn" id="tvsize"]
 
 [node name="VideoAdjust" type="Control" unique_id=1310511001]
 layout_mode = 3
@@ -36,43 +38,46 @@ box_row = 1
 arrow_placement = 1
 metadata/_custom_type_script = "uid://cxcrj3odc82iy"
 
-[node name="CrtPreset" type="Node" parent="List" unique_id=1310511004]
-script = ExtResource("setting")
-setting = &"crt_preset"
-choices = PackedStringArray("Off", "Scanline Filter", "Studio", "Living Room", "Millennium", "Bedroom")
-text = "CRT Preset"
-metadata/_custom_type_script = "uid://rm5bucjqo0p5"
+[node name="CrtPreset" parent="List" unique_id=1310511004 instance=ExtResource("crtpreset")]
+
+[node name="UseTvSize" parent="List" unique_id=1310511005 instance=ExtResource("tvsize")]
 
 [node name="Contrast" type="Node" parent="List" unique_id=1310440211]
 unique_name_in_owner = true
 script = ExtResource("tvcontrol")
-setting = &"tv_contrast"
+setting = &"contrast"
 text = "Contrast"
 metadata/_custom_type_script = "uid://bm45pv48wkav6"
 
 [node name="Brightness" type="Node" parent="List" unique_id=1310448130]
 script = ExtResource("tvcontrol")
-setting = &"tv_brightness"
+setting = &"brightness"
 text = "Brightness"
 metadata/_custom_type_script = "uid://bm45pv48wkav6"
 
-[node name="Color" type="Node" parent="List" unique_id=1310456049]
+[node name="Saturation" type="Node" parent="List" unique_id=1310456049]
 script = ExtResource("tvcontrol")
-setting = &"tv_color"
-text = "Color"
+setting = &"saturation"
+text = "Saturation"
 metadata/_custom_type_script = "uid://bm45pv48wkav6"
 
-[node name="Tint" type="Node" parent="List" unique_id=1310463968]
+[node name="Hue" type="Node" parent="List" unique_id=1310463968]
 script = ExtResource("tvcontrol")
-setting = &"tv_tint"
-text = "Tint"
+setting = &"hue"
+text = "Hue"
 metadata/_custom_type_script = "uid://bm45pv48wkav6"
 
 [node name="Sharpness" type="Node" parent="List" unique_id=1310471887]
 script = ExtResource("tvcontrol")
-setting = &"tv_sharpness"
+setting = &"sharpness"
 text = "Sharpness"
 metadata/_custom_type_script = "uid://bm45pv48wkav6"
+
+[node name="ColorTemp" type="Node" parent="List" unique_id=1310479806]
+script = ExtResource("colortemp")
+setting = &"color_temp"
+text = "Color Temp"
+metadata/_custom_type_script = "uid://cnltxvpajg32s"
 
 [node name="ResetPicture" type="Node" parent="List" unique_id=1310490377]
 unique_name_in_owner = true

@@ -12,6 +12,10 @@ extends SettingOption
 #endregion
 
 #region Public Functions
+func get_settings() -> Array[StringName]:
+	return [setting, Settings.TV_ASPECT_RATIO]
+
+
 func get_help_text() -> String:
 	if not Engine.is_editor_hint() and Settings.is_tv_set() and current < tv_choice_help.size():
 		return tv_choice_help[current]
@@ -19,12 +23,21 @@ func get_help_text() -> String:
 #endregion
 
 #region Private Functions
+## The setting this shows right now.
+func _setting_in_use() -> StringName:
+	return Settings.TV_ASPECT_RATIO if Settings.is_tv_set() else setting
+
+
+func _reset() -> void:
+	Settings.reset([_setting_in_use()])
+
+
 func _stored_value() -> Variant:
 	return Settings.picture_shape()
 
 
 func _store(value: Variant) -> void:
-	Settings.set_value(Settings.TV_ASPECT_RATIO if Settings.is_tv_set() else setting, value)
+	Settings.set_value(_setting_in_use(), value)
 
 
 func _asks_first(index: int) -> bool:

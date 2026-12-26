@@ -11,6 +11,11 @@ signal changed
 signal chosen
 #endregion
 
+#region Constants
+## Asked before resetting an option. %s is its text.
+const RESET_QUESTION: String = "Reset setting '%s' to its default?"
+#endregion
+
 #region Exports
 ## The text shown in the menu.
 @export var text: String = "":
@@ -85,6 +90,20 @@ func get_help_text() -> String:
 	return disabled_help if disabled and not disabled_help.is_empty() else help_text
 
 
+## The player's settings this changes, by name, so a screen can reset them. None by default.
+func get_settings() -> Array[StringName]:
+	return []
+
+
+## Asks the player whether to put this back to its default, and does it if they say yes. Does
+## nothing while disabled, or if there's nothing to reset.
+func ask_to_reset() -> void:
+	if disabled or not _can_reset():
+		return
+	if await ConfirmPrompt.ask(self, RESET_QUESTION % text) == ConfirmPrompt.Answer.YES:
+		_reset()
+
+
 ## Asks enabled_when again whether this can be chosen. Called by the menu when it gets
 ## focus.
 func refresh_disabled() -> void:
@@ -93,6 +112,17 @@ func refresh_disabled() -> void:
 #endregion
 
 #region Private Functions
+## Whether this has a default to go back to.
+func _can_reset() -> bool:
+	return not get_settings().is_empty()
+
+
+## Puts this back to its default, once the player has agreed. Override this along with
+## get_settings, or with _can_reset if the settings belong to other options.
+func _reset() -> void:
+	Settings.reset(get_settings())
+
+
 func _play_chosen_sound() -> void:
 	if chosen_sound != null:
 		UiSounds.play(chosen_sound)

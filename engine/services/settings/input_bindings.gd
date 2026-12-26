@@ -53,6 +53,17 @@ static func bind(setting: StringName, code: int) -> void:
 	Settings.set_value(setting, code)
 
 
+## Gives a keybind setting its default key or button. If another action was using it, that
+## one swaps, as in bind. If that would leave it with nothing, it goes back to its own
+## default instead.
+static func reset(setting: StringName) -> void:
+	var code: int = Settings.DEFAULTS[setting]
+	while not can_bind(setting, code):
+		var other: StringName = _setting_using(code, setting)
+		bind(other, Settings.DEFAULTS[other])
+	bind(setting, code)
+
+
 ## False if binding this would leave an action the player needs, such as Confirm, with
 ## no button. That happens when an unbound setting takes its button, as there's no old
 ## button to swap.
@@ -64,11 +75,12 @@ static func can_bind(setting: StringName, code: int) -> bool:
 
 
 ## True if a key always does something, so it can't be chosen for something else. That's
-## any key in the Input Map besides the ones the player's own keybinds put there.
+## any key in the Input Map besides the ones the player's own keybinds put there. Reset has
+## no keybind, so its key is always reserved.
 static func is_key_reserved(key: Key) -> bool:
 	var settings: Dictionary[StringName, StringName] = key_settings()
-	for action in settings:
-		if key == Settings.get_value(settings[action]):
+	for action: StringName in settings.keys() + [InputActions.RESET]:
+		if settings.has(action) and key == Settings.get_value(settings[action]):
 			continue  # That's this action's own key, which the player can still move.
 		for event in InputMap.action_get_events(action):
 			var key_event: InputEventKey = event as InputEventKey

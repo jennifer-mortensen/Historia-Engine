@@ -14,6 +14,8 @@ shader_type canvas_item;
 uniform vec2 game_size = vec2(384.0, 216.0);
 // How many window pixels one game pixel covers.
 uniform float view_scale = 1.0;
+// The Use TV Size setting: whether tv_size counts.
+uniform bool use_tv_size = true;
 // How far the picture bends at its edges, from CrtPresets.CURVATURE.
 uniform vec2 curvature = vec2(0.0);
 // From CrtPresets.CORNER_RADIUS.
@@ -23,7 +25,9 @@ uniform float corner_radius = 0.0;
 // what the filter draws, never TEXTURE.
 uniform sampler2D signal_texture : filter_linear, repeat_disable;
 // The TV's Contrast control: multiplies the picture's light. See TvControls.
-uniform float tv_contrast = 1.0;
+uniform float contrast = 1.0;
+// The TV's Color Temp control: multiplies red, green and blue light. See ColorTemps.
+uniform vec3 color_temp = vec3(1.0);
 // The game's picture blurred by glow_radius (see glow_blur.gdshader), stored as square
 // roots. Black, so no haze, when GameView hasn't set it.
 uniform sampler2D glow_texture : hint_default_black, filter_linear, repeat_disable;
@@ -63,9 +67,9 @@ uniform float sharpness : hint_range(0.0, 1.0, 0.05) = 0.0;
 
 group_uniforms Phosphor_Mask;
 // The pattern of red, green and blue dots. Left off while a game pixel covers fewer than
-// 3 window pixels (counting picture_size), where it can't be drawn finely enough and
-// only makes stripes. Aperture Grille is tall, unbroken stripes of red, green and blue
-// with a dark gap after each set, like the grille of fine wires in a Trinitron-style tube.
+// 3 window pixels (counting picture_size and tv_size), where it can't be drawn finely enough
+// and only makes stripes. Aperture Grille is tall, unbroken stripes of red, green and blue with
+// a dark gap after each set, like the grille of fine wires in a Trinitron-style tube.
 uniform int mask_type : hint_enum("None", "Fine Stripes", "Slot Mask", "Coarse Dots", "Aperture Grille") = 0;
 uniform float mask_strength : hint_range(0.0, 1.0) = 0.0;
 // Bright phosphors glow past the mask's gaps, so the pattern fades on bright colours (such
@@ -110,7 +114,11 @@ uniform float vertical_curve : hint_range(0.0, 1.0, 0.05) = 1.0;
 // edges bow the other way from a curved tube's. A fraction of CrtPresets.CURVATURE. The
 // middle of each edge stays put; the corners hide a sliver of the picture.
 uniform float concave : hint_range(0.0, 0.5, 0.05) = 0.0;
-// Shrinks the whole picture inside the black border, like a smaller screen. Below 1 the
+// How big the TV is next to the biggest one, a 27" set, which fills the screen at 1. Only used
+// while the Use TV Size setting is on. Like picture_size, it needs some horizontal softness
+// below 1.
+uniform float tv_size : hint_range(0.4, 1.0, 0.01) = 1.0;
+// Leaves a thin black border round the picture, whatever size the TV is. Below 1 the
 // game's pixels no longer land evenly on window pixels, so a preset that uses it needs
 // some horizontal softness, or columns come out unevenly wide.
 uniform float picture_size : hint_range(0.5, 1.0, 0.01) = 1.0;
@@ -122,7 +130,7 @@ uniform float corner_roundness : hint_range(0.0, 1.0, 0.05) = 0.0;
 uniform float vignette : hint_range(0.0, 1.0) = 0.0;
 // How grey black is: the unlit glass, the room's light on it, and a brightness knob set
 // a little high. Only on the screen, not the black border round a smaller picture.
-uniform float black_level : hint_range(0.0, 0.15, 0.005) = 0.0;
+uniform float glass_level : hint_range(0.0, 0.15, 0.005) = 0.0;
 // The set's brightness. 1 is the game's own: the scanlines and mask already give back
 // the light they take away.
 uniform float brightness : hint_range(0.5, 2.0, 0.01) = 1.0;
@@ -146,6 +154,9 @@ uniform float brightness_limit : hint_range(0.0, 0.5, 0.01) = 0.0;
 // consumer sets, Japanese ones especially, ran a cooler, bluish 9300. Brightness stays
 // the same; only the colour of white changes.
 uniform float white_point : hint_range(5000.0, 10000.0, 100.0) = 6500.0;
+// Leans white a little towards red, on top of white_point and the Color Temp control. How
+// much more red light it gets (0.03 is 3%).
+uniform float white_red : hint_range(0.0, 0.1, 0.01) = 0.0;
 
 group_uniforms Geometry;
 // The picture grows a little when the screen is bright, easing in and out: the set's
@@ -245,12 +256,12 @@ group_uniforms Decoder;
 // How far colour smears sideways, in game pixels, as on composite and RF: colours bleed
 // past their edges while the edges in brightness stay sharp.
 uniform float colour_blur : hint_range(0.0, 8.0, 0.1) = 0.0;
-// The tint knob, in degrees round the colour wheel. Below 0, reds lean orange and faces go
+// The set's hue, in degrees round the colour wheel. Below 0, reds lean orange and faces go
 // golden; above 0, reds lean pink and faces go purplish.
-uniform float tint : hint_range(-20.0, 20.0, 0.5) = 0.0;
-// Reds, oranges and skin tones get stronger and lean a little orange, as Sony's decoders
-// did. How much stronger the reddest colours get (0.3 is 30%).
-uniform float red_push : hint_range(0.0, 1.0, 0.05) = 0.0;
+uniform float hue : hint_range(-20.0, 20.0, 0.5) = 0.0;
+// Boosts the red-minus-brightness signal (R-Y), as Sony's decoders did: reds, oranges and
+// skin tones get redder, and greys stay grey. How much stronger it gets (0.15 is 15%).
+uniform float red_push : hint_range(0.0, 0.5, 0.01) = 0.0;
 group_uniforms;
 
 // One game pixel, in linear colour.
@@ -458,6 +469,7 @@ vec3 daylight_white(float kelvin) {
 // past full in blue (cool) or red (warm), which highlight_rolloff eases.
 vec3 white_tint() {
 	vec3 white = daylight_white(white_point) / daylight_white(6504.0);
+	white.r *= 1.0 + white_red;
 	return white / dot(white, vec3(0.2126, 0.7152, 0.0722));
 }
 
@@ -577,12 +589,14 @@ float rounded_box(vec2 point, vec2 half_size, float radius) {
 }
 
 void fragment() {
+	// How much of the view the picture fills.
+	float shrink = picture_size * (use_tv_size ? tv_size : 1.0);
 	// Where on the screen's face this window pixel is, from -1 to 1 across it. A smaller
 	// picture makes each window pixel reach further across it, and past its edges. The
 	// rounded corners are cut here: they're the set's bezel, which never moves.
-	vec2 bezel = (UV * 2.0 - 1.0) / picture_size;
+	vec2 bezel = (UV * 2.0 - 1.0) / shrink;
 	// How many window pixels one game pixel covers on screen.
-	float scale = view_scale * picture_size;
+	float scale = view_scale * shrink;
 
 	// Where on the picture it shows, once the picture has breathed, bowed and warped.
 	vec2 on_picture = bezel;
@@ -694,7 +708,7 @@ void fragment() {
 	// Scattered light leaves the spot it came from, so it's taken away there before the
 	// haze spreads it: the glow and scatter move light around rather than adding it.
 	colour *= 1.0 - glow - glass_scatter;
-	// By the picture's own scale: a smaller picture (picture_size) has smaller game pixels.
+	// By the picture's own scale: a smaller picture has smaller game pixels.
 	vec3 mask = vec3(1.0); // What the mask multiplies this window pixel's light by.
 	if (mask_type > 0 && scale >= 3.0) {
 		float lit = clamp(dot(colour, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);
@@ -716,11 +730,12 @@ void fragment() {
 		colour *= mix(1.0, pow(clamp(v, 0.0, 1.0), 0.25), vignette);
 	}
 	colour *= brightness * (1.0 - brightness_limit * level);
-	if (tv_contrast != 1.0) {
+	if (contrast != 1.0 || color_temp != vec3(1.0)) {
 		// Not the TV's own display, where the signal's alpha is 0 (see decoder.gdshader).
-		colour *= mix(1.0, tv_contrast, texture(signal_texture, point / game_size).a);
+		float game = texture(signal_texture, point / game_size).a;
+		colour *= mix(vec3(1.0), contrast * color_temp, game);
 	}
-	if (white_point != 6500.0) {
+	if (white_point != 6500.0 || white_red != 0.0) {
 		colour *= white_tint();
 	}
 	if (hum_bar > 0.0) {
@@ -746,7 +761,7 @@ void fragment() {
 		// are still past full white (the scanlines brighten each line's middle to make up
 		// for its gaps), and a dimmed value past white still shows as white. So the wires
 		// would vanish in exactly the bright areas where real ones show best. Before the
-		// black level, which is light on the glass, in front of the wires.
+		// glass level, which is light on the glass, in front of the wires.
 		// Measured on the bezel, so the wires stay put. A third of the way exactly would
 		// land on the dark gap between two scanlines, where there's no light to block, so
 		// they sit a little further out. How far this window pixel is from the nearer
@@ -756,7 +771,7 @@ void fragment() {
 		float shadow = clamp((0.17 - from_wire) * scale + 0.5, 0.0, 1.0);
 		colour = min(colour, vec3(1.0)) * (1.0 - grille_wires * shadow);
 	}
-	colour = black_level + colour * (1.0 - black_level);
+	colour = glass_level + colour * (1.0 - glass_level);
 	if (noise > 0.0 || colour_noise > 0.0) {
 		// Grain rides on the beam, so it's on the lit lines, not in the gaps.
 		float on_beam = mix(1.0, scanline(fract(point.y) - 0.5, scanline_width, scale), scanline_strength);

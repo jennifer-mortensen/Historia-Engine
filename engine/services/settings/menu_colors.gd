@@ -24,7 +24,7 @@ const DISABLED_ON_HIGHLIGHT: Array[StringName] = [Palette.BLACK, Palette.DARK_GR
 const DISABLED_CONTRAST: float = 2.35
 
 ## How much opacity each point of Transparency takes off a menu's background, from 0 to 1.
-const TRANSPARENCY_STEP: float = 0.02
+const TRANSPARENCY_STEP: float = 0.01
 
 ## The colors in the frame's image that stand for its border and corners. Every other
 ## solid pixel is background.

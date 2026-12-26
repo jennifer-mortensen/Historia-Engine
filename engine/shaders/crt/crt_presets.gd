@@ -26,3 +26,13 @@ const ALL: Array[ShaderMaterial] = [
 	preload("res://engine/shaders/crt/bedroom_tv.tres"),
 ]
 #endregion
+
+#region Public Functions
+## How big a preset's TV is next to the biggest one, which fills the screen at 1. Also 1 with no
+## preset, or for one that isn't a TV.
+static func tv_size(preset: ShaderMaterial) -> float:
+	if preset == null:
+		return 1.0
+	var size: Variant = preset.get_shader_parameter(&"tv_size")
+	return 1.0 if size == null else float(size)
+#endregion

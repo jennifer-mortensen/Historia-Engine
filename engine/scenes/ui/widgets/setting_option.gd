@@ -46,6 +46,11 @@ func _validate_property(property: Dictionary) -> void:
 		property.usage = PROPERTY_USAGE_NONE  # It comes from the setting.
 #endregion
 
+#region Public Functions
+func get_settings() -> Array[StringName]:
+	return [setting]
+#endregion
+
 #region Private Functions
 func _pick(index: int) -> void:
 	if _asks_first(index):

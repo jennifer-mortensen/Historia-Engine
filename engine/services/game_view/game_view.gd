@@ -47,6 +47,18 @@ var tv_controls: Dictionary[StringName, float] = {}:
 	set(value):
 		tv_controls = value
 		_update_filter()
+## What the TV's Color Temp control multiplies red, green and blue light by. Only CRT presets
+## use it. VideoDisplay sets it from the settings.
+var color_temp: Vector3 = Vector3.ONE:
+	set(value):
+		color_temp = value
+		_update_filter()
+## Whether a small TV's picture is drawn as small as the TV, or fills the view like the rest.
+## VideoDisplay sets it from the settings.
+var use_tv_size: bool = true:
+	set(value):
+		use_tv_size = value
+		_update_filter()
 ## The TV's own display, drawn over the game's picture at the same size, or null for none.
 ## The TV's controls don't change it, but the CRT filter does. TvDisplay sets it.
 var tv_display: Texture2D = null:
@@ -56,7 +68,7 @@ var tv_display: Texture2D = null:
 
 const _DECODER: Shader = preload("res://engine/shaders/crt/decoder.gdshader")
 ## The preset settings the decoder draws, passed on to it.
-const _DECODER_SETTINGS: Array[StringName] = [&"colour_blur", &"tint", &"red_push"]
+const _DECODER_SETTINGS: Array[StringName] = [&"colour_blur", &"hue", &"red_push"]
 ## Draws the picture when there's no CRT filter but the TV's controls or display need one.
 const _PLAIN_PICTURE: Shader = preload("res://engine/shaders/crt/plain_picture.gdshader")
 const _GLOW_BLUR: Shader = preload("res://engine/shaders/crt/glow_blur.gdshader")
@@ -65,6 +77,12 @@ const _BREATHING: Shader = preload("res://engine/shaders/crt/breathing.gdshader"
 const _SCAN_SAG: Shader = preload("res://engine/shaders/crt/scan_sag.gdshader")
 ## The glass scatter's picture is this many times smaller than the game's.
 const _SCATTER_SHRINK: int = 8
+## How quickly the breathing follows the picture's brightness, per second. At 5, it gets most
+## of the way in about a third of a second.
+const _BREATHING_SPEED: float = 5.0
+## The breathing is drawn at most about this often, in seconds. More often, each step would be
+## too small for its pixel to store, and it would stop short.
+const _BREATHING_SECONDS: float = 1.0 / 60.0
 
 var _viewport: SubViewport = SubViewport.new()
 var _plain_picture: ShaderMaterial = ShaderMaterial.new()
@@ -84,8 +102,11 @@ var _glow_rects: Array[ColorRect] = []
 var _scatter_pass: SubViewport = null
 var _scatter_rect: ColorRect = null
 ## The breathing: one pixel holding the picture's brightness, eased over time. It's never
-## cleared, so each frame only moves it part of the way.
+## cleared, so each draw only moves it part of the way: see _process.
 var _breathing_pass: SubViewport = null
+var _breathing_rect: ColorRect = null
+## How long since the breathing was last drawn, in seconds.
+var _breathing_time: float = 0.0
 ## The scan sag: a column, one pixel per row of the scatter picture, of how strained the
 ## set's voltage is by the time the beam reaches that row.
 var _sag_pass: SubViewport = null
@@ -121,6 +142,19 @@ func _ready() -> void:
 	# Dialogue Manager adds its balloons to, and reads variables from, the current scene.
 	DialogueManager.get_current_scene = func() -> Node: return scene
 	_fit()
+
+
+## Draws the breathing, when it's due, by how much time has passed. That way it looks the same
+## at any frame rate. This only runs while the filter needs it.
+func _process(delta: float) -> void:
+	_breathing_time += delta
+	# A little early is fine, or uneven frames at 60 a second would skip some.
+	if _breathing_time < _BREATHING_SECONDS * 0.9:
+		return
+	(_breathing_rect.material as ShaderMaterial).set_shader_parameter(&"ease_amount",
+		1.0 - exp(-_BREATHING_SPEED * _breathing_time))
+	_breathing_pass.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_breathing_time = 0.0
 #endregion
 
 #region Public Functions
@@ -143,6 +177,20 @@ func change_scene_to_packed(packed: PackedScene) -> void:
 ## It pauses with the world unless it says otherwise.
 func add_overlay(node: Node) -> void:
 	_game.add_child(node)
+
+
+## How many window pixels one game pixel covers, on a CRT preset whose picture may be smaller
+## than the view.
+func picture_scale() -> float:
+	var tv_size: float = CrtPresets.tv_size(crt_preset) if use_tv_size else 1.0
+	return view_scale * _preset_value(&"picture_size", 1.0) * tv_size
+
+
+## Where a point in the game's picture is in the window. It leaves out the tube's curve, which
+## only moves things a little.
+func to_window(point: Vector2) -> Vector2:
+	var middle: Vector2 = Vector2(resolution) / 2.0
+	return position + middle * view_scale + (point - middle) * picture_scale()
 #endregion
 
 #region Private Functions
@@ -176,7 +224,7 @@ func _recentre_camera() -> void:
 ## shares.
 func _update_filter() -> void:
 	_update_glow_passes()
-	var contrast: float = TvControls.contrast(_tv_level(Settings.TV_CONTRAST))
+	var contrast: float = TvControls.contrast(_tv_level(Settings.CONTRAST))
 	# The filter reads sharp game pixels itself, and uses smooth filtering only for its
 	# glow. Without a filter, the picture must be drawn sharp.
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if crt_preset else CanvasItem.TEXTURE_FILTER_NEAREST
@@ -184,11 +232,13 @@ func _update_filter() -> void:
 		# No shader at all, unless the TV's controls or display need one.
 		material = _plain_picture if _needs_decoder() or contrast != 1.0 else null
 		_plain_picture.set_shader_parameter(&"signal_texture", _signal_texture())
-		_plain_picture.set_shader_parameter(&"tv_contrast", contrast)
+		_plain_picture.set_shader_parameter(&"contrast", contrast)
 		return
 	material = crt_preset
 	crt_preset.set_shader_parameter(&"signal_texture", _signal_texture())
-	crt_preset.set_shader_parameter(&"tv_contrast", contrast)
+	crt_preset.set_shader_parameter(&"contrast", contrast)
+	crt_preset.set_shader_parameter(&"color_temp", color_temp)
+	crt_preset.set_shader_parameter(&"use_tv_size", use_tv_size)
 	crt_preset.set_shader_parameter(&"glow_texture", _glow_passes.back().get_texture())
 	crt_preset.set_shader_parameter(&"scatter_texture", _scatter_pass.get_texture())
 	crt_preset.set_shader_parameter(&"breathing_texture", _breathing_pass.get_texture())
@@ -225,10 +275,10 @@ func _build_glow_passes() -> void:
 	_scatter_rect = _add_pass(holder, "GlassScatter", _GLASS_SCATTER)
 	(_scatter_rect.material as ShaderMaterial).set_shader_parameter(&"source", source)
 	_scatter_pass = _scatter_rect.get_parent() as SubViewport
-	var breathing_rect: ColorRect = _add_pass(holder, "Breathing", _BREATHING)
-	(breathing_rect.material as ShaderMaterial).set_shader_parameter(&"source", _scatter_pass.get_texture())
-	breathing_rect.size = Vector2.ONE
-	_breathing_pass = breathing_rect.get_parent() as SubViewport
+	_breathing_rect = _add_pass(holder, "Breathing", _BREATHING)
+	(_breathing_rect.material as ShaderMaterial).set_shader_parameter(&"source", _scatter_pass.get_texture())
+	_breathing_rect.size = Vector2.ONE
+	_breathing_pass = _breathing_rect.get_parent() as SubViewport
 	_breathing_pass.size = Vector2i.ONE
 	_breathing_pass.render_target_clear_mode = SubViewport.CLEAR_MODE_NEVER
 	_sag_rect = _add_pass(holder, "ScanSag", _SCAN_SAG)
@@ -266,11 +316,11 @@ func _update_glow_passes() -> void:
 	var decoder: ShaderMaterial = _decoder_rect.material as ShaderMaterial
 	for setting: StringName in _DECODER_SETTINGS:
 		decoder.set_shader_parameter(setting, _preset_value(setting, 0.0))
-	decoder.set_shader_parameter(&"tint",
-		_preset_value(&"tint", 0.0) + TvControls.tint(_tv_level(Settings.TV_TINT)))
-	decoder.set_shader_parameter(&"colour_amount", TvControls.color(_tv_level(Settings.TV_COLOR)))
-	decoder.set_shader_parameter(&"black_shift", TvControls.brightness(_tv_level(Settings.TV_BRIGHTNESS)))
-	decoder.set_shader_parameter(&"edge_boost", TvControls.sharpness(_tv_level(Settings.TV_SHARPNESS)))
+	decoder.set_shader_parameter(&"hue",
+		_preset_value(&"hue", 0.0) + TvControls.hue(_tv_level(Settings.HUE)))
+	decoder.set_shader_parameter(&"saturation", TvControls.saturation(_tv_level(Settings.SATURATION)))
+	decoder.set_shader_parameter(&"brightness", TvControls.brightness(_tv_level(Settings.BRIGHTNESS)))
+	decoder.set_shader_parameter(&"sharpness", TvControls.sharpness(_tv_level(Settings.SHARPNESS)))
 	decoder.set_shader_parameter(&"tv_display", tv_display)
 	(_glow_rects[0].material as ShaderMaterial).set_shader_parameter(&"source", _signal_texture())
 	for i: int in _glow_passes.size():
@@ -281,7 +331,7 @@ func _update_glow_passes() -> void:
 	var scatter_size: Vector2i = resolution / _SCATTER_SHRINK
 	_scatter_pass.size = scatter_size
 	_scatter_pass.render_target_update_mode = _update_mode(needs_scatter)
-	_breathing_pass.render_target_update_mode = _update_mode(needs_breathing)
+	set_process(needs_breathing)
 	_scatter_rect.size = Vector2(scatter_size)
 	(_scatter_rect.material as ShaderMaterial).set_shader_parameter(&"game_size", Vector2(resolution))
 	_sag_pass.size = Vector2i(1, scatter_size.y)
@@ -297,18 +347,18 @@ func _tv_level(setting: StringName) -> float:
 	return tv_controls.get(setting, 0.0)
 
 
-## True if anything uses the decoder: the TV's display, any of its controls but Contrast
-## (which the filters apply), or the CRT preset.
+## True if anything uses the decoder: the TV's display, any of its controls but White
+## Level and Color Temp (which the filters apply), or the CRT preset.
 func _needs_decoder() -> bool:
 	if tv_display != null:
 		return true
-	for setting: StringName in Settings.TV_CONTROLS:
-		if setting != Settings.TV_CONTRAST and _tv_level(setting) != 0.0:
+	for setting: StringName in Settings.PICTURE_CONTROLS:
+		if setting != Settings.CONTRAST and _tv_level(setting) != 0.0:
 			return true
 	if crt_preset == null:
 		return false
 	for setting: StringName in _DECODER_SETTINGS:
-		# The tint can turn either way, so any value but 0 counts.
+		# The hue can turn either way, so any value but 0 counts.
 		if _preset_value(setting, 0.0) != 0.0:
 			return true
 	return false

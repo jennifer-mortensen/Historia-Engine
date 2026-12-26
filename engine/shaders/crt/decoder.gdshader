@@ -10,7 +10,7 @@ render_mode blend_disabled;
 //
 // The TV's own display (see TvDisplay) is added last, so nothing here changes it. Alpha
 // marks where it is: 0 there, and 1 for the game's picture. The filters read that so
-// Contrast, which they apply, leaves the display alone too.
+// Contrast and Color Temp, which they apply, leave the display alone too.
 //
 // It works on the picture as stored (not in linear colour), like a real decoder: the
 // signal carries brightness and colour the way NTSC does (YIQ, see below).
@@ -20,25 +20,24 @@ uniform sampler2D source : filter_nearest, repeat_disable;
 // at much less detail than brightness, so colours bleed past their edges while the edges
 // in brightness stay sharp.
 uniform float colour_blur = 0.0;
-// The tint knob, in degrees: turns every colour round the colour wheel. Below 0, reds lean
-// orange and faces go golden; above 0, reds lean pink and faces go purplish.
-uniform float tint = 0.0;
-// Reds, oranges and skin tones get stronger and lean a little orange, as Sony's decoders
-// did. How much stronger the reddest colours get (0.3 is 30%).
+// The Hue control and the set's own hue, in degrees: turns every colour round the colour
+// wheel. Below 0, reds lean orange and faces go golden; above 0, reds lean pink and faces go
+// purplish.
+uniform float hue = 0.0;
+// Boosts the red-minus-brightness signal (R-Y), as Sony's decoders did: reds, oranges and
+// skin tones get redder, and greys stay grey. How much stronger it gets (0.15 is 15%).
 uniform float red_push = 0.0;
-// The Color control: how strong every colour is. 0 is black and white.
-uniform float colour_amount = 1.0;
+// The Saturation control: how strong every colour is. 0 is black and white.
+uniform float saturation = 1.0;
 // The Brightness control: added to the whole picture, so black sinks or turns grey.
-uniform float black_shift = 0.0;
+uniform float brightness = 0.0;
 // The Sharpness control: above 0 exaggerates the edges along a line, below 0 softens them.
-uniform float edge_boost = 0.0;
+uniform float sharpness = 0.0;
 // The TV's own display, or clear when it isn't showing.
 uniform sampler2D tv_display : hint_default_transparent, filter_nearest, repeat_disable;
 
 // The furthest the colour blur reaches either side, in game pixels.
 const int MAX_REACH = 9;
-// Which way red points on the colour wheel (I and Q).
-const vec2 RED = vec2(0.943, 0.334);
 
 // Brightness (Y) and colour (I and Q) the way an NTSC signal carries them, and back.
 vec3 rgb_to_yiq(vec3 c) {
@@ -76,9 +75,9 @@ void fragment() {
 	ivec2 size = textureSize(source, 0);
 	ivec2 pixel = ivec2(floor(UV * vec2(size)));
 	vec3 picture = source_at(pixel, 0, size);
-	if (edge_boost != 0.0) {
+	if (sharpness != 0.0) {
 		vec3 beside = 0.5 * (source_at(pixel, -1, size) + source_at(pixel, 1, size));
-		picture += edge_boost * (picture - beside);
+		picture += sharpness * (picture - beside);
 	}
 	vec3 yiq = rgb_to_yiq(picture);
 
@@ -100,22 +99,16 @@ void fragment() {
 		yiq.yz = sum / total;
 	}
 
-	if (red_push > 0.0) {
-		float strength = length(yiq.yz);
-		if (strength > 0.0) {
-			// Full on red itself, fading out by about 60 degrees either side.
-			float reds = smoothstep(0.5, 1.0, dot(yiq.yz / strength, RED));
-			yiq.yz = turn(yiq.yz, -0.35 * red_push * reds) * (1.0 + red_push * reds);
-		}
+	if (hue != 0.0) {
+		yiq.yz = turn(yiq.yz, radians(hue));
 	}
 
-	if (tint != 0.0) {
-		yiq.yz = turn(yiq.yz, radians(tint));
-	}
+	yiq.yz *= saturation;
 
-	yiq.yz *= colour_amount;
+	vec3 decoded = yiq_to_rgb(yiq);
+	decoded.r += red_push * (decoded.r - yiq.x);
 
 	vec4 display = texture(tv_display, UV);
-	COLOR = vec4(mix(clamp(yiq_to_rgb(yiq) + black_shift, 0.0, 1.0), display.rgb, display.a),
+	COLOR = vec4(mix(clamp(decoded + brightness, 0.0, 1.0), display.rgb, display.a),
 		1.0 - display.a);
 }

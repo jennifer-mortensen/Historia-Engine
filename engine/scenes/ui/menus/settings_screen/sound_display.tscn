@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://bq7xk2mw4sd1f"]
+
+[ext_resource type="Script" uid="uid://bns03e5dtkkd8" path="res://engine/scenes/ui/menus/settings_screen/sound_display.gd" id="1_sound"]
+[ext_resource type="PackedScene" uid="uid://c7tvd1sp1ay4m" path="res://engine/scenes/ui/menus/settings_screen/tv_display/tv_display.tscn" id="2_display"]
+
+[node name="SoundDisplay" type="Node" unique_id=1530227401]
+script = ExtResource("1_sound")
+
+[node name="TvDisplay" parent="." unique_id=1530227402 instance=ExtResource("2_display")]
+unique_name_in_owner = true
+
+[node name="Timer" type="Timer" parent="." unique_id=1530227403]
+unique_name_in_owner = true
+one_shot = true

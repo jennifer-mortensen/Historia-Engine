@@ -305,7 +305,7 @@ func _make_row() -> Control:
 func _show_option(row: Control, option: MenuOption, selected: bool) -> void:
 	var label: Label = row as Label
 	label.text = "" if option == null else option.text
-	label.theme_type_variation = MenuStyle.text_variation(option != null and option.disabled, selected)
+	label.theme_type_variation = MenuStyle.option_variation(option, selected)
 
 
 ## How tall an option's row is, in pixels. It has to be even, because rows move in

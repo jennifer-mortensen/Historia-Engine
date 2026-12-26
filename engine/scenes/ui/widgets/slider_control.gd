@@ -8,10 +8,13 @@ extends ChoiceControl
 
 #region Constants
 const ARROW_WIDTH: int = MenuStyle.SIDE_ARROW_WIDTH
-const BAR_WIDTH: int = 100
+## The same for every slider. At 50, a 0 to 50 slider moves exactly one pixel per step.
+const BAR_WIDTH: int = 50
 const BAR_HEIGHT: int = 8
 ## How tall the bar is past the current step.
 const EMPTY_HEIGHT: int = 2
+## How far the middle's mark sticks out above and below the bar, so it shows on a full one.
+const MIDDLE_OVERHANG: int = 1
 #endregion
 
 #region Public Functions
@@ -33,6 +36,10 @@ func draw(row: Control, option: ChoiceOption, right: int, variation: StringName)
 	var filled: int = roundi(BAR_WIDTH * option.current / float(_last_step(option)))
 	row.draw_rect(Rect2(bar_left, bottom - EMPTY_HEIGHT, BAR_WIDTH, EMPTY_HEIGHT), color)
 	row.draw_rect(Rect2(bar_left, bottom - BAR_HEIGHT, filled, BAR_HEIGHT), color)
+	if option.marks_middle:
+		# White like the arrows, but grey with the rest of a disabled slider.
+		row.draw_rect(Rect2(bar_left + floori(BAR_WIDTH / 2.0), bottom - BAR_HEIGHT - MIDDLE_OVERHANG,
+			1, BAR_HEIGHT + MIDDLE_OVERHANG * 2), color if option.disabled else arrow_color)
 
 
 func move(option: ChoiceOption, direction: int) -> void:

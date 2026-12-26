@@ -46,6 +46,14 @@ enum ControlType { CYCLE, STEPS, SLIDER }
 			return
 		starts_empty = value
 		changed.emit()
+## For SLIDER: whether to mark the middle, for a scale where that means no change, such as
+## Balance.
+@export var marks_middle: bool = false:
+	set(value):
+		if marks_middle == value:
+			return
+		marks_middle = value
+		changed.emit()
 ## Help text for each choice, in the same order, for when they need explaining one by
 ## one. Leave empty to use Help Text for all of them, or leave one line empty to use Help
 ## Text for that choice only.
@@ -115,9 +123,14 @@ func get_help_text() -> String:
 #region Private Functions
 ## Changes the choice, as the player.
 func _pick(index: int) -> void:
-	control().play_change_sound(signi(index - current), _change_sound_bus())
+	_play_change_sound(signi(index - current))
 	current = index
 	choice_changed.emit(index)
+
+
+## Plays the sound for changing the choice. direction is 1 for a later one, -1 for an earlier.
+func _play_change_sound(direction: int) -> void:
+	control().play_change_sound(direction, _change_sound_bus())
 
 
 ## The audio bus the change sound comes out of.

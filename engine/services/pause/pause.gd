@@ -3,7 +3,7 @@ extends Node
 ## get_tree().paused: anything that wants the world to stop asks with request(reason),
 ## and lets go with release(reason). The world stays paused while any reason is held,
 ## so two things pausing at once never unpause each other.
-## Reasons are a set, not a count: requesting the same reason twice is the same as
+## Reasons are a set, not a count: requesting the same reason twice is the same ascc
 ## once, and one release clears it.
 
 #region Signals

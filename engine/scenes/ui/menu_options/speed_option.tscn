@@ -4,8 +4,8 @@
 
 [node name="SpeedOption" type="Node" unique_id=383124306]
 script = ExtResource("1_setting")
-values = [9, 8, 7, 6, 5, 4, 3, 2, 1]
-choices = PackedStringArray("1", "2", "3", "4", "5", "6", "7", "8", "9")
-control_type = 1
+values = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+choices = PackedStringArray("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10")
+control_type = 2
 choice_help = PackedStringArray()
 metadata/_custom_type_script = "uid://rm5bucjqo0p5"

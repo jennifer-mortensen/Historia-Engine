@@ -7,6 +7,11 @@ extends ShapeCast2D
 signal movement_complete
 #endregion
 
+#region Constants
+## How long bumping into something takes, in seconds.
+const BUMP_SECONDS: float = 0.1
+#endregion
+
 #region Variables
 var parent: Node2D
 #endregion
@@ -46,7 +51,8 @@ func move(direction: Vector2) -> void:
 	if not check_collision(direction):
 		tween_position(direction)
 	else:
-		await get_tree().create_timer(.1).timeout
+		# Counted in physics ticks, like the tween, so the frame rate can't change it.
+		await get_tree().create_timer(BUMP_SECONDS, true, true).timeout
 		finish_movement()
 
 ## Calculate's a new position for the object should it move in the given

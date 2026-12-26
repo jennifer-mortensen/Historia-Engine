@@ -1,7 +1,7 @@
 shader_type canvas_item;
 // How bright the whole picture is, eased over time, for the CRT filter's breathing and
 // bright-area distortion. GameView draws it into a single pixel that's never cleared,
-// and this draws over it partly see-through, so each frame moves the stored value only
+// and this draws over it partly see-through, so each draw moves the stored value only
 // part of the way to the new brightness: it eases in and out instead of jumping.
 //
 // Stored as a square root, like the glow passes, so dim scenes keep their precision.
@@ -10,9 +10,9 @@ shader_type canvas_item;
 // smooth, so a grid of samples is a fair average.
 uniform sampler2D source : filter_linear, repeat_disable;
 
-// How much of the way to the new brightness each frame goes. At 60 frames a second, 0.08
-// gets most of the way in about a third of a second.
-const float EASE = 0.08;
+// How much of the way to the new brightness this draw goes. GameView works it out from the
+// time since the last one, so the frame rate doesn't change how fast it eases.
+uniform float ease_amount : hint_range(0.0, 1.0) = 0.08;
 
 void fragment() {
 	float sum = 0.0;
@@ -22,5 +22,5 @@ void fragment() {
 			sum += dot(c * c, vec3(0.299, 0.587, 0.114));
 		}
 	}
-	COLOR = vec4(vec3(sqrt(sum / 48.0)), EASE);
+	COLOR = vec4(vec3(sqrt(sum / 48.0)), ease_amount);
 }

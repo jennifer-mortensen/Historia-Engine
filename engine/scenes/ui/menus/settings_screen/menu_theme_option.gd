@@ -27,3 +27,9 @@ func _validate_property(property: Dictionary) -> void:
 	if property.name in ["choices", "values", "choice_help"]:
 		property.usage = PROPERTY_USAGE_NONE  # They come from the presets.
 #endregion
+
+#region Private Functions
+## Picking a palette does the same as resetting would.
+func _can_reset() -> bool:
+	return false
+#endregion

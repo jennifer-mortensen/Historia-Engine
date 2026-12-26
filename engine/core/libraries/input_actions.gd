@@ -17,6 +17,10 @@ const MENU: StringName = &"menu"
 ## Previous Tab.
 const PREVIOUS_TAB: StringName = &"previous_tab"
 const NEXT_TAB: StringName = &"next_tab"
+## Asks to reset a setting, or a whole tab of them. Not Menu, because that's Escape on a
+## keyboard, which players press to back out. On a controller it's Menu's button, though: see
+## InputMapper.
+const RESET: StringName = &"reset"
 
 ## Development only.
 const TOGGLE_TIME: StringName = &"toggle_time"

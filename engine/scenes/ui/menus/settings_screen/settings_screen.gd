@@ -7,7 +7,9 @@ extends Control
 ## The tabs and the open list are widgets; MenuStack holds whichever has focus, and this
 ## screen moves focus between them. Down or A on the tabs goes into the list; up past
 ## the list's top, or B, comes back to the tabs. B on the tabs leaves. The Previous Tab
-## and Next Tab buttons change section from either.
+## and Next Tab buttons change section from either. Reset asks to put things back to their
+## defaults: the whole open section on the tabs, or only the selected row in the list. A
+## section with Can Reset Section off, because its presets already do that, only resets rows.
 ## Video Adjust fades the open list away to show the game inside its frame, with the picture
 ## controls in a window below. The tabs and the frame stay, so it's clearly still this screen.
 ## The world is paused (Pause.Reason.SETTINGS) while this is open, except in Video Adjust.
@@ -20,11 +22,18 @@ const FADE_SECONDS: float = 0.25
 #region Exports
 ## Asked on the way out, if anything changed.
 @export_multiline var save_question: String = ""
+## Asked before resetting the open section. %s is the section's name.
+@export_multiline var reset_question: String = ""
+## Help on the tabs.
+@export_multiline var tabs_help: String = ""
+## Added below it in a section that can be reset. The first %s is the key, and the second
+## the controller button.
+@export var reset_help: String = ""
 #endregion
 
 #region Variables
 ## Whether Video Adjust shows what's behind this screen. Whatever opens this turns it off
-## when that isn't the game, such as on the title screen. The TV's bar still shows, on black.
+## when that isn't the game, such as on the title screen. The TV's display still shows, on black.
 var shows_game: bool = true:
 	set(value):
 		shows_game = value
@@ -58,6 +67,7 @@ func _ready() -> void:
 	%Tabs.cancelled.connect(_on_tabs_cancelled)
 	%Tabs.focus_requested.connect(_focus.bind(%Tabs))
 	_show_section(%Tabs.current)
+	Settings.changed.connect(_on_setting_changed)
 	Pause.request(Pause.Reason.SETTINGS)
 	MenuStack.push(%Tabs)
 	UiSounds.play(UiSoundBank.WINDOW_OPEN, UiSoundBank.BUS, UiSoundBank.Priority.SCREEN)
@@ -68,8 +78,8 @@ func _exit_tree() -> void:
 	Pause.release(Pause.Reason.SETTINGS)
 
 
-## Previous Tab and Next Tab. MenuStack leaves them for windows, because changing section
-## means something to this screen, not to the widget with focus.
+## Previous Tab, Next Tab and Reset. MenuStack leaves them for windows, because they
+## mean something to this screen, not to the widget with focus.
 func _unhandled_input(event: InputEvent) -> void:
 	if not _has_focus():
 		return
@@ -78,6 +88,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		direction = -1
 	elif event.is_action_pressed(InputActions.NEXT_TAB):
 		direction = 1
+	elif event.is_action_pressed(InputActions.RESET):
+		get_viewport().set_input_as_handled()
+		if MenuStack.has_focus(%Tabs):
+			if _list().can_reset_section:
+				_ask_to_reset()
+		else:
+			_list().selected_option().ask_to_reset()
+		return
 	else:
 		return
 	get_viewport().set_input_as_handled()
@@ -124,18 +142,48 @@ func _enter_list() -> bool:
 	return true
 
 
+## Asks to put every setting in the open section back to its default. Like any other change,
+## it isn't saved until the player leaves.
+func _ask_to_reset() -> void:
+	var list: ChoiceList = _list()
+	var answer: ConfirmPrompt.Answer = await ConfirmPrompt.ask(self, reset_question % list.get_section_name())
+	if answer == ConfirmPrompt.Answer.YES:
+		Settings.reset(_settings_in(list))
+
+
+## Every setting a section changes, hidden rows included. Video's include Video Adjust's.
+func _settings_in(list: ChoiceList) -> Array[StringName]:
+	var found: Array[StringName] = []
+	for child in list.get_children():
+		found.append_array((child as MenuOption).get_settings())
+	if %VideoAdjustOption.get_parent() == list:
+		found.append_array(%VideoAdjust.get_settings())
+	return found
+
+
 func _show_section(index: int) -> void:
 	for i in _lists.size():
 		_lists[i].visible = i == index
+	_show_tabs_help()
 	%HelpBox.follow(_lists[index])
+
+
+## Explains the buttons that work on the tabs, by the names of what they're bound to.
+func _show_tabs_help() -> void:
+	var help: String = tabs_help
+	if _list().can_reset_section:
+		var button: JoyButton = Settings.get_value(Settings.BIND_BUTTON_MENU)
+		help += "\n" + reset_help % [InputLabels.get_key_name(InputActions.RESET),
+			InputLabels.name_of_button(button)]
+	%HelpBox.idle_text = help
 
 
 ## Fades the open list and the help box away. The game is behind them, inside a frame just
 ## like the list's, so the frame seems to stay.
 func _fade_to_game() -> void:
-	%Backdrop.window = _list_area()
+	_place_window()
 	_start_fade(0.0)
-	_fade.chain().tween_callback(%VideoAdjust.start_showing_bar)
+	_fade.chain().tween_callback(%VideoAdjust.start_showing_overlay)
 
 
 func _fade_to_list() -> void:
@@ -160,7 +208,13 @@ func _close_window() -> void:
 
 func _move_window() -> void:
 	if %Backdrop.window.has_area():
-		%Backdrop.window = _list_area()
+		_place_window()
+
+
+## Puts the game's window where the open list's frame is.
+func _place_window() -> void:
+	%Backdrop.window = _list_area()
+	%VideoAdjust.game_area = _list_area()
 
 
 ## Where the open list's frame is on this screen.
@@ -171,6 +225,12 @@ func _list_area() -> Rect2:
 #region Signal Handlers
 func _on_section_changed(index: int) -> void:
 	_show_section(index)
+
+
+## Rebinding Menu, or changing Prompt Type, changes what Reset's button is called.
+func _on_setting_changed(setting: StringName) -> void:
+	if setting in [Settings.BIND_BUTTON_MENU, Settings.PROMPT_TYPE]:
+		_show_tabs_help()
 
 
 func _on_tabs_entered(by_confirm: bool) -> void:

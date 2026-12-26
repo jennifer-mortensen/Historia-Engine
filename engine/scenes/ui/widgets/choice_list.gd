@@ -10,6 +10,9 @@ extends ScrollList
 ## The name of this list's tab, when it's one section of a screen with SectionTabs.
 ## Leave empty to use the node's name.
 @export var section_name: String = ""
+## Whether the player can reset this whole section at once. Turn it off if a row of presets
+## already does that.
+@export var can_reset_section: bool = true
 #endregion
 
 #region Variables

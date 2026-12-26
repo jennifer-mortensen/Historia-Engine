@@ -4,7 +4,7 @@ class_name PresetOption
 extends ChoiceOption
 ## A menu option that cycles through presets: named sets of settings. It shows
 ## "Custom" while the settings match none of them. Custom is only ever shown: it can't
-## be picked. Extend it, and override the functions in Preset Hooks.
+## be picked. It can't be reset, because picking a preset does the same. Extend it, and override the functions in Preset Hooks.
 
 #region Constants
 ## What _find_preset returns when the settings match no preset.

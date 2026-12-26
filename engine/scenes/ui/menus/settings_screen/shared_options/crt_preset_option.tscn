@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://24c0v7b2uagt"]
+
+[ext_resource type="Script" uid="uid://rm5bucjqo0p5" path="res://engine/scenes/ui/widgets/setting_option.gd" id="1_setting"]
+
+[node name="CrtPresetOption" type="Node" unique_id=1204417733]
+script = ExtResource("1_setting")
+setting = &"crt_preset"
+choices = PackedStringArray("Off", "Scanline Filter", "Studio", "Living Room", "Millennium", "Bedroom")
+choice_help = PackedStringArray("A clean, sharp picture.", "Adds the faint scanlines of an old TV, and nothing else.", "A fine studio screen: sharp and flat, with a soft glow. Needs a faster computer.", "A good TV at home: a slight curve, a little bloom and colour bleed. Needs a faster computer.", "A flat TV from around 2000: square and sharp, with vivid colour. Pity about the geometry.", "The old TV in the bedroom: fuzzy and flickering, with one small speaker. Needs a faster computer.")
+text = "CRT Preset"
+metadata/_custom_type_script = "uid://rm5bucjqo0p5"

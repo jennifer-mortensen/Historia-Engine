@@ -23,9 +23,6 @@ enum PromptType { AUTO, MOUSE_AND_KEYBOARD, NES, SNES, PLAYSTATION, XBOX }
 #endregion
 
 #region Constants
-## TODO: Turn this back on before release. While testing, it's off so every launch starts
-## with the default settings. Saving still works, but the file isn't read.
-const LOAD_SAVED_SETTINGS: bool = false
 const FILE_PATH: String = "user://settings.cfg"
 const SECTION: String = "settings"
 
@@ -35,36 +32,60 @@ const REPEAT_INTERVAL: StringName = &"repeat_interval"
 const WINDOW_MODE: StringName = &"window_mode"
 const WINDOW_SCALE: StringName = &"window_scale"
 const VSYNC: StringName = &"vsync"
+## The most frames a second the game draws, or UNLIMITED.
+const MAX_FRAME_RATE: StringName = &"max_frame_rate"
+## The same, while another window has focus. It never raises Max Frame Rate.
+const BACKGROUND_FRAME_RATE: StringName = &"background_frame_rate"
 const ASPECT_RATIO: StringName = &"aspect_ratio"
 ## The shape of the picture on TV_SETS, which share one of their own. See picture_shape.
 const TV_ASPECT_RATIO: StringName = &"tv_aspect_ratio"
 const CRT_PRESET: StringName = &"crt_preset"
+## Whether a TV smaller than the rest is drawn at its own size, or fills the screen.
+const USE_TV_SIZE: StringName = &"use_tv_size"
+## TODO: Nothing reads this yet. Anything that flashes or flickers over and over should
+## flash only once while it's on.
+const REDUCE_FLASHING: StringName = &"reduce_flashing"
 ## The knobs of an old TV, which adjust the picture whether or not there's a CRT preset.
 ## Each holds a list with one value per CrtPreset, in the same order, because every TV
 ## remembers its own. Use get_tv_control and set_tv_control for the TV in use.
-const TV_CONTRAST: StringName = &"tv_contrast"
-const TV_BRIGHTNESS: StringName = &"tv_brightness"
-const TV_COLOR: StringName = &"tv_color"
-const TV_TINT: StringName = &"tv_tint"
-const TV_SHARPNESS: StringName = &"tv_sharpness"
+const CONTRAST: StringName = &"contrast"
+const BRIGHTNESS: StringName = &"brightness"
+const SATURATION: StringName = &"saturation"
+const HUE: StringName = &"hue"
+const SHARPNESS: StringName = &"sharpness"
+## Which of the TV's own choices, counted from 0: see ColorTemps.
+const COLOR_TEMP: StringName = &"color_temp"
 ## In the order the settings screen shows them.
-const TV_CONTROLS: Array[StringName] = [TV_CONTRAST, TV_BRIGHTNESS, TV_COLOR, TV_TINT, TV_SHARPNESS]
+const PICTURE_CONTROLS: Array[StringName] = [CONTRAST, BRIGHTNESS, SATURATION, HUE, SHARPNESS,
+	COLOR_TEMP]
+## How the TV sounds, remembered by each CRT preset like the picture controls.
+## TvSound applies them.
+## Whether both speakers play the same: 0 is stereo, and 1 is mono.
+const SOUND_MODE: StringName = &"sound_mode"
+const BASS: StringName = &"bass"
+const TREBLE: StringName = &"treble"
+const BALANCE: StringName = &"balance"
+## 0 is off, and 1 is on. It needs stereo.
+const SURROUND: StringName = &"surround"
+const SOUND_CONTROLS: Array[StringName] = [SOUND_MODE, SURROUND, BASS, TREBLE, BALANCE]
 
-const DISABLE_SPRITE_FLICKER: StringName = &"disable_sprite_flicker"
-const OUTLINES_ARE_FREE: StringName = &"outlines_are_free"
+## Whether any number of sprites can share a row of the screen without flickering.
+const REMOVE_SPRITE_LIMIT: StringName = &"remove_sprite_limit"
+## Whether outlines count towards the sprite limit.
+const OUTLINES_ADD_FLICKER: StringName = &"outlines_add_flicker"
 const AMBIENT_LIGHT: StringName = &"ambient_light"
 const DYNAMIC_SHADOWS: StringName = &"dynamic_shadows"
 const WEATHER: StringName = &"weather"
 const SMOOTH_DAY_NIGHT: StringName = &"smooth_day_night"
 const SPRITE_ENHANCEMENTS: StringName = &"sprite_enhancements"
 const EDGE_SCROLLING_FIX: StringName = &"edge_scrolling_fix"
-## Whether to show buttons, such as "Enter", or name the action, such as "Confirm".
-const BUTTON_PROMPTS: StringName = &"button_prompts"
 
 const MASTER_VOLUME: StringName = &"master_volume"
 const MUSIC_VOLUME: StringName = &"music_volume"
 const SOUND_EFFECTS_VOLUME: StringName = &"sound_effects_volume"
 const AMBIENT_VOLUME: StringName = &"ambient_volume"
+## Whether the game is silent while another window has focus.
+const MUTE_IN_BACKGROUND: StringName = &"mute_in_background"
 
 const MODERN_MUSIC: StringName = &"modern_music"
 const AUDIO_PROCESSING: StringName = &"audio_processing"
@@ -72,6 +93,8 @@ const AMBIENT_SOUNDS: StringName = &"ambient_sounds"
 const MUMBLE_SPEECH: StringName = &"mumble_speech"
 const FOOTSTEPS: StringName = &"footsteps"
 
+## Whether to show buttons, such as "Enter", or name the action, such as "Confirm".
+const BUTTON_PROMPTS: StringName = &"button_prompts"
 const PROMPT_TYPE: StringName = &"prompt_type"
 
 const BIND_KEY_UP: StringName = &"key_up"
@@ -106,40 +129,51 @@ const TRANSPARENCY: StringName = &"transparency"
 ## repeating; repeat interval is the time between repeats. Both in seconds.
 ## Keys are physical keycodes: where the key is, whatever letter is printed on it.
 ## Controller buttons go by position too: JOY_BUTTON_A is the bottom one.
-## TV controls go from 0 to 50, and 25 leaves the picture as it is. Each has one value for
-## every CrtPreset.
-## Volumes go from 0 to 10. Message and combat speed go from 1, the fastest, to 9.
+## TV controls go from 0 to 50, and 25 leaves the picture or sound as it is. Color Temp
+## is one of the choices in ColorTemps instead, and Sound Mode and Surround are one of
+## two choices. Each has one value for every CrtPreset.
+## Volumes go from 0 to 50. Message and combat speed go from 0, the fastest, to 10.
 ## Colors are palette IDs: see Palette.
 const DEFAULTS: Dictionary = {
 	REPEAT_DELAY: 0.35,
 	REPEAT_INTERVAL: 0.1,
 
-	WINDOW_MODE: WindowMode.WINDOWED,
+	WINDOW_MODE: WindowMode.FULLSCREEN,
 	WINDOW_SCALE: 3,
 	VSYNC: true,
+	MAX_FRAME_RATE: 60,
+	BACKGROUND_FRAME_RATE: 30,
 	ASPECT_RATIO: AspectRatio.WIDESCREEN,
 	TV_ASPECT_RATIO: AspectRatio.FOUR_BY_THREE,
 	CRT_PRESET: CrtPreset.SCANLINE_FILTER,
-	TV_CONTRAST: [25, 25, 25, 25, 25, 25],
-	TV_BRIGHTNESS: [25, 25, 25, 25, 25, 25],
-	TV_COLOR: [25, 25, 25, 25, 25, 25],
-	TV_TINT: [25, 25, 25, 25, 25, 25],
-	TV_SHARPNESS: [25, 25, 25, 25, 25, 25],
+	USE_TV_SIZE: true,
+	REDUCE_FLASHING: false,
+	CONTRAST: [25, 25, 25, 25, 25, 25],
+	BRIGHTNESS: [25, 25, 25, 25, 25, 25],
+	SATURATION: [25, 25, 25, 25, 25, 25],
+	HUE: [25, 25, 25, 25, 25, 25],
+	SHARPNESS: [25, 25, 25, 25, 25, 25],
+	COLOR_TEMP: [0, 0, 0, 0, 2, 0],
+	SOUND_MODE: [0, 0, 0, 0, 0, 1],
+	BASS: [25, 25, 25, 25, 25, 25],
+	TREBLE: [25, 25, 25, 25, 25, 25],
+	BALANCE: [25, 25, 25, 25, 25, 25],
+	SURROUND: [0, 0, 0, 0, 0, 0],
 
-	DISABLE_SPRITE_FLICKER: true,
-	OUTLINES_ARE_FREE: true,
+	REMOVE_SPRITE_LIMIT: true,
+	OUTLINES_ADD_FLICKER: false,
 	AMBIENT_LIGHT: true,
 	DYNAMIC_SHADOWS: true,
 	WEATHER: true,
 	SMOOTH_DAY_NIGHT: true,
 	SPRITE_ENHANCEMENTS: true,
 	EDGE_SCROLLING_FIX: EdgeScrollingFix.FIX_OVERSCAN,
-	BUTTON_PROMPTS: true,
 
-	MASTER_VOLUME: 10,
-	MUSIC_VOLUME: 10,
-	SOUND_EFFECTS_VOLUME: 10,
-	AMBIENT_VOLUME: 10,
+	MASTER_VOLUME: 50,
+	MUSIC_VOLUME: 50,
+	SOUND_EFFECTS_VOLUME: 50,
+	AMBIENT_VOLUME: 50,
+	MUTE_IN_BACKGROUND: false,
 
 	MODERN_MUSIC: true,
 	AUDIO_PROCESSING: true,
@@ -147,6 +181,7 @@ const DEFAULTS: Dictionary = {
 	MUMBLE_SPEECH: true,
 	FOOTSTEPS: true,
 
+	BUTTON_PROMPTS: true,
 	PROMPT_TYPE: PromptType.AUTO,
 
 	BIND_KEY_UP: KEY_W,
@@ -175,17 +210,27 @@ const DEFAULTS: Dictionary = {
 }
 
 ## The highest volume setting, which plays sounds as they were made.
-const MAX_VOLUME: int = 10
+const MAX_VOLUME: int = 50
 const MAX_TV_CONTROL: int = 50
+## A frame rate setting that sets no limit. It's also what Engine.max_fps uses for that.
+const UNLIMITED: int = 0
 ## The CRT presets that stand for a whole TV. These are meant to be 4:3, so they
-## go by TV_ASPECT_RATIO, and show the TV's own bar when its controls change.
+## go by TV_ASPECT_RATIO, and show the TV's own display when its controls change.
 const TV_SETS: Array[CrtPreset] = [CrtPreset.STUDIO, CrtPreset.LIVING_ROOM,
 	CrtPreset.MILLENNIUM, CrtPreset.BEDROOM]
-## The slowest message or combat speed. 1 is the fastest.
-const MAX_SPEED: int = 9
+## The TV controls some CRT presets don't have, or can't change, as on the real sets. They're
+## greyed out, and stay at their defaults.
+## Color Temp goes by ColorTemps instead.
+const MISSING_TV_CONTROLS: Dictionary[CrtPreset, Array] = {
+	CrtPreset.LIVING_ROOM: [SOUND_MODE],
+	CrtPreset.MILLENNIUM: [SOUND_MODE],
+	CrtPreset.BEDROOM: [SHARPNESS, SOUND_MODE, BASS, TREBLE, BALANCE, SURROUND],
+}
+## The slowest message or combat speed. 0 is the fastest.
+const MAX_SPEED: int = 10
 const MAX_WINDOW_SCALE: int = 16
 ## The most see-through menus can be. See MenuColors.TRANSPARENCY_STEP.
-const MAX_TRANSPARENCY: int = 10
+const MAX_TRANSPARENCY: int = 20
 
 ## The settings that must be one of an enum's values, and which enum.
 const ENUM_SETTINGS: Dictionary = {
@@ -195,6 +240,12 @@ const ENUM_SETTINGS: Dictionary = {
 	CRT_PRESET: CrtPreset,
 	EDGE_SCROLLING_FIX: EdgeScrollingFix,
 	PROMPT_TYPE: PromptType,
+}
+## The settings that must be one of a list of numbers, and the list, in the order the
+## settings screen shows them.
+const NUMBER_CHOICES: Dictionary = {
+	MAX_FRAME_RATE: [60, 120, 144, 165, 240, UNLIMITED],
+	BACKGROUND_FRAME_RATE: [15, 30, 60, UNLIMITED],
 }
 ## The settings that must be a color, and the set of colors the player can pick from.
 const COLOR_SETS: Dictionary = {
@@ -209,8 +260,8 @@ const RANGES: Dictionary = {
 	MUSIC_VOLUME: Vector2(0, MAX_VOLUME),
 	SOUND_EFFECTS_VOLUME: Vector2(0, MAX_VOLUME),
 	AMBIENT_VOLUME: Vector2(0, MAX_VOLUME),
-	MESSAGE_SPEED: Vector2(1, MAX_SPEED),
-	COMBAT_SPEED: Vector2(1, MAX_SPEED),
+	MESSAGE_SPEED: Vector2(0, MAX_SPEED),
+	COMBAT_SPEED: Vector2(0, MAX_SPEED),
 	TRANSPARENCY: Vector2(0, MAX_TRANSPARENCY),
 	REPEAT_DELAY: Vector2(0.05, 2.0),
 	REPEAT_INTERVAL: Vector2(0.02, 1.0),
@@ -226,10 +277,10 @@ var _saved_values: Dictionary = DEFAULTS.duplicate()
 
 #region Engine Callbacks
 func _ready() -> void:
-	if LOAD_SAVED_SETTINGS:
-		_load()
+	_load()
 	add_child(VideoDisplay.new())
 	add_child(AudioMixer.new())
+	add_child(TvSound.new())
 	add_child(InputMapper.new())
 	add_child(MenuColors.new())
 #endregion
@@ -281,23 +332,64 @@ func picture_shape() -> AspectRatio:
 	return get_value(TV_ASPECT_RATIO if is_tv_set() else ASPECT_RATIO)
 
 
-## The value of one of TV_CONTROLS for the CRT preset in use.
+## True if a setting is one of the TV's own controls, so every CRT preset has its own value.
+func is_tv_control(setting: StringName) -> bool:
+	return setting in PICTURE_CONTROLS or setting in SOUND_CONTROLS
+
+
+## The value of a TV control for the CRT preset in use.
 func get_tv_control(control: StringName) -> int:
 	return get_value(control)[get_value(CRT_PRESET)]
 
 
-## Changes one of TV_CONTROLS for the CRT preset in use, and no other.
+## Changes a TV control for the CRT preset in use, and no other.
 func set_tv_control(control: StringName, value: int) -> void:
 	# A new list, so the saved values and the defaults never change with it.
 	var values: Array = get_value(control).duplicate()
-	values[get_value(CRT_PRESET)] = clampi(value, 0, MAX_TV_CONTROL)
+	values[get_value(CRT_PRESET)] = clampi(value, 0, tv_control_max(control, get_value(CRT_PRESET)))
 	set_value(control, values)
 
 
-## Puts every TV control back to its default, for the CRT preset in use only.
-func reset_tv_controls() -> void:
-	for control: StringName in TV_CONTROLS:
-		set_tv_control(control, DEFAULTS[control][get_value(CRT_PRESET)])
+## True if the sound is in mono, because the player chose it or the TV has one speaker.
+func is_mono() -> bool:
+	return get_tv_control(SOUND_MODE) == 1
+
+
+## True if the CRT preset in use has this TV control, and the player can change it.
+func has_tv_control(control: StringName) -> bool:
+	var preset: CrtPreset = get_value(CRT_PRESET)
+	if control == COLOR_TEMP:
+		return ColorTemps.has_choices(preset)
+	if control == SURROUND and is_mono():
+		return false
+	return control not in MISSING_TV_CONTROLS.get(preset, [])
+
+
+## The highest value a TV control can have on a CRT preset. The lowest is 0.
+func tv_control_max(control: StringName, preset: CrtPreset) -> int:
+	if control == COLOR_TEMP:
+		return maxi(ColorTemps.names(preset).size() - 1, 0)
+	if control in [SOUND_MODE, SURROUND]:
+		return 1
+	return MAX_TV_CONTROL
+
+
+## Puts these settings back to their defaults, on every CRT preset. Like any change, it's only
+## kept by save().
+func reset(settings: Array[StringName]) -> void:
+	for setting: StringName in settings:
+		set_value(setting, DEFAULTS[setting])
+
+
+## Puts every picture control back to its default, for the CRT preset in use only.
+func reset_picture() -> void:
+	for control: StringName in PICTURE_CONTROLS:
+		reset_tv_control(control)
+
+
+## Puts a TV control back to its default, for the CRT preset in use only.
+func reset_tv_control(control: StringName) -> void:
+	set_tv_control(control, DEFAULTS[control][get_value(CRT_PRESET)])
 #endregion
 
 #region Private Functions
@@ -330,11 +422,14 @@ func _load() -> void:
 ## True if a value makes sense for a setting. The settings file can be edited by hand
 ## or come from another version, so nothing in it is trusted.
 func _is_valid(setting: StringName, value: Variant) -> bool:
-	if setting in TV_CONTROLS:
-		return value.size() == CrtPreset.size() and value.all(func(level: Variant) -> bool:
-			return level is int and level >= 0 and level <= MAX_TV_CONTROL)
+	if is_tv_control(setting):
+		return value.size() == CrtPreset.size() and range(value.size()).all(func(preset: int) -> bool:
+			var level: Variant = value[preset]
+			return level is int and level >= 0 and level <= tv_control_max(setting, preset))
 	if ENUM_SETTINGS.has(setting):
 		return value in ENUM_SETTINGS[setting].values()
+	if NUMBER_CHOICES.has(setting):
+		return value in NUMBER_CHOICES[setting]
 	if COLOR_SETS.has(setting):
 		return COLOR_SETS[setting].colors.has(value)
 	if setting == MENU_THEME:

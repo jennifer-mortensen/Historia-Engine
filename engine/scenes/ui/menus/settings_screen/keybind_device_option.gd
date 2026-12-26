@@ -1,7 +1,7 @@
 @tool
 class_name KeybindDeviceOption
 extends ChoiceOption
-## The top row in Keybinds: chooses which device's keybinds the list shows. It isn't a
+## The Device row in Controls: chooses which device's keybinds the list shows. It isn't a
 ## setting. It starts on Controller if one is connected. It only reports the choice: the
 ## screen it's in tells each row that cares, through show_for_device.
 

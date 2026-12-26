@@ -27,7 +27,7 @@ func _notification(what: int) -> void:
 func _draw() -> void:
 	if option == null:
 		return
-	var variation: StringName = MenuStyle.text_variation(option.disabled, selected)
+	var variation: StringName = MenuStyle.option_variation(option, selected)
 	MenuStyle.draw_text(self, option.text, PADDING, variation)
 	if has_control(option):
 		var choice_option: ChoiceOption = option as ChoiceOption

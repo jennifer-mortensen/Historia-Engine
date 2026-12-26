@@ -1,7 +1,7 @@
 @tool
 class_name ControllerPresetOption
 extends PresetOption
-## The Preset row in Keybinds. It only changes controller buttons, so it's disabled while
+## The Preset row in Controls. It only changes controller buttons, so it's disabled while
 ## the list shows the keyboard: see show_for_device.
 
 #region Constants

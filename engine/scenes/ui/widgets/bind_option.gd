@@ -29,6 +29,10 @@ func _validate_property(property: Dictionary) -> void:
 #endregion
 
 #region Public Functions
+func get_settings() -> Array[StringName]:
+	return [setting]
+
+
 ## Shows this keybind only while the list is showing its device.
 func show_for_device(device: KeybindDeviceOption.Device) -> void:
 	hidden = for_controller != (device == KeybindDeviceOption.Device.CONTROLLER)
@@ -45,6 +49,10 @@ func choose() -> void:
 #endregion
 
 #region Private Functions
+func _reset() -> void:
+	InputBindings.reset(setting)
+
+
 func _show_binding() -> void:
 	var code: int = Settings.get_value(setting)
 	choices = [InputLabels.name_of_button(code) if for_controller else InputLabels.name_of_key(code)]

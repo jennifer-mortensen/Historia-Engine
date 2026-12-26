@@ -17,7 +17,7 @@ const VARIATION_DISABLED: StringName = &"MenuOptionLabelDisabled"
 ## Disabled text on the selection bar.
 const VARIATION_DISABLED_SELECTED: StringName = &"MenuOptionLabelDisabledSelected"
 ## Text in the accent color, which stands out from what's around it, such as who's talking,
-## or a setting's value.
+## or a setting's value, or a heading.
 const VARIATION_ACCENT: StringName = &"MenuAccent"
 ## The text of a conversation, which is a RichTextLabel.
 const VARIATION_DIALOGUE: StringName = &"DialogueText"
@@ -37,6 +37,14 @@ static func text_variation(disabled: bool, selected: bool) -> StringName:
 	if disabled:
 		return VARIATION_DISABLED_SELECTED if selected else VARIATION_DISABLED
 	return VARIATION_SELECTED if selected else VARIATION_NORMAL
+
+
+## The style for the text of an option, which may be null, or a heading: those stand out in the
+## accent color.
+static func option_variation(option: MenuOption, selected: bool) -> StringName:
+	if option is MenuHeading:
+		return VARIATION_ACCENT
+	return text_variation(option != null and option.disabled, selected)
 
 
 ## How wide a piece of menu text is, in pixels. control supplies the theme.
