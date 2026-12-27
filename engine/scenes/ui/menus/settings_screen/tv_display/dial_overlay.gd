@@ -31,15 +31,20 @@ const POINTER_ABOVE: int = 4
 const POINTER_OVER: int = 2
 ## The space between the text and the pointer.
 const TEXT_GAP: int = 4
-## How dark the face gets as it curves away. In each, x is how directly the face points at
-## the player, as above, and y is how much darker it is below that.
-const SHADES: Array[Vector2] = [Vector2(0.8, 0.2), Vector2(0.55, 0.42)]
+## How much darker the face is at its very ends, where it has curved right away. It gets there
+## smoothly from the middle.
+const END_DARKNESS: float = 0.65
+## Where the shine is and how far it spreads, in half-widths of the dial from its middle.
+const SHINE_PLACE: float = -0.25
+const SHINE_SPREAD: float = 0.22
 ## How quickly the dial turns to a new value. Higher is quicker.
 const TURN_SPEED: float = 14.0
 #endregion
 
 #region Exports
 @export var face_color: Color = Color(0.78, 0.8, 0.83, 1.0)
+## How brightly light catches the face, a little left of its middle. 0 is matte.
+@export_range(0.0, 1.0, 0.05) var shine: float = 0.0
 ## The thin edge round the face. A dark face needs a lighter one to show against black.
 @export var rim_color: Color = OUTLINE
 @export var line_color: Color = Color.BLACK
@@ -49,6 +54,9 @@ const TURN_SPEED: float = 14.0
 #region Variables
 ## The value under the pointer, which is between two while the dial turns.
 var _shown_value: float = 0.0
+## The face's shading, one pixel per window pixel across, and the unit it was made for.
+var _face_shading: ImageTexture = null
+var _face_shading_unit: int = 0
 #endregion
 
 #region Engine Callbacks
@@ -70,7 +78,7 @@ func _draw() -> void:
 	if selected == RESET:
 		_draw_text(reset_name, -_text_width(reset_name, SMALL_FONT) / 2, baseline, SMALL_FONT, text_color)
 		return
-	_draw_face(top)
+	_draw_face(top, unit)
 	_draw_lines(top + LINE_TOP, unit)
 	_draw_pointer(top)
 	_draw_text(_name_of(selected), -RADIUS, baseline, SMALL_FONT, text_color)
@@ -97,17 +105,26 @@ static func _facing(x: float) -> float:
 	return sqrt(maxf(1.0 - pow(x / RADIUS, 2.0), 0.0))
 
 
-func _draw_face(top: int) -> void:
+func _draw_face(top: int, unit: int) -> void:
 	var face: Rect2 = Rect2(-RADIUS, top, RADIUS * 2 + 1, FACE_HEIGHT)
 	draw_rect(face.grow(1.0), rim_color)
-	draw_rect(face, face_color)
-	for x in range(-RADIUS, RADIUS + 1):
-		var darkness: float = 0.0
-		for shade in SHADES:
-			if _facing(x) < shade.x:
-				darkness = shade.y
-		if darkness > 0.0:
-			draw_rect(Rect2(x, top, 1, FACE_HEIGHT), face_color.darkened(darkness))
+	if _face_shading == null or _face_shading_unit != unit:
+		_face_shading = _shade_face(unit)
+		_face_shading_unit = unit
+	draw_texture_rect(_face_shading, face, false)
+
+
+## The face's colors from end to end: darker as it curves away, and brighter where it shines.
+func _shade_face(unit: int) -> ImageTexture:
+	var width: int = (RADIUS * 2 + 1) * unit
+	var shading: Image = Image.create_empty(width, 1, false, Image.FORMAT_RGB8)
+	for pixel: int in width:
+		# From the middle of the face, in units.
+		var x: float = (pixel + 0.5) / unit - (RADIUS + 0.5)
+		var from_shine: float = (x / RADIUS - SHINE_PLACE) / SHINE_SPREAD
+		var color: Color = face_color.darkened(END_DARKNESS * (1.0 - _facing(x)))
+		shading.set_pixel(pixel, 0, color.lightened(shine * exp(-from_shine * from_shine)))
+	return ImageTexture.create_from_image(shading)
 
 
 ## Draws the lines, with the shown value's place under the pointer. They go all the way round

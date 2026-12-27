@@ -47,6 +47,7 @@ func is_held(reason: Reason) -> bool:
 #region Private Functions
 func _apply() -> void:
 	var paused: bool = is_paused()
+
 	if get_tree().paused == paused:
 		return
 	get_tree().paused = paused

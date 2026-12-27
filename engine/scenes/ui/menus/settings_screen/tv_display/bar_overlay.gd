@@ -14,7 +14,7 @@ const ROW_BOTTOM: int = 16
 ## The space between the text and the bars. Letters such as g and p hang 3 pixels into it.
 const TEXT_GAP: int = 6
 ## The space between the bars and the letters at the ends of a bar.
-const END_GAP: int = 5
+const END_GAP: int = 2
 ## The space between a name and its choice, such as Warm, when they share a line.
 const CHOICE_GAP: int = 16
 ## The letters at the ends of the Balance bar.
@@ -79,9 +79,9 @@ func _draw_selected() -> void:
 		var number: String = str(_value_of(selected))
 		_draw_text(number, left + width - _text_width(number, FONT), baseline, FONT, text_color)
 	if selected == Settings.HUE:
-		_draw_end_texts(left, width, row_baseline, hue_low_text, hue_low_color, hue_high_text, hue_high_color)
+		_draw_end_texts(left, width, row_baseline, baseline, hue_low_text, hue_low_color, hue_high_text, hue_high_color)
 	elif selected == Settings.BALANCE:
-		_draw_end_texts(left, width, row_baseline, BALANCE_LOW_TEXT, text_color, BALANCE_HIGH_TEXT, text_color)
+		_draw_end_texts(left, width, row_baseline, baseline, BALANCE_LOW_TEXT, text_color, BALANCE_HIGH_TEXT, text_color)
 
 
 ## Hue and Balance turn from one end to the other, rather than filling up.
@@ -89,11 +89,19 @@ static func _has_marker(control: StringName) -> bool:
 	return control in [Settings.HUE, Settings.BALANCE]
 
 
-## Draws letters at the two ends of a bar that starts at left.
-func _draw_end_texts(left: int, width: int, baseline: int, low_text: String, low_color: Color,
-		high_text: String, high_color: Color) -> void:
-	_draw_text(low_text, left - END_GAP - _text_width(low_text, FONT), baseline, FONT, low_color)
-	_draw_text(high_text, left + width + END_GAP, baseline, FONT, high_color)
+## Draws letters at the two ends of a bar that starts at left. If they don't fit beside it,
+## they go above its ends instead, on the name's line.
+func _draw_end_texts(left: int, width: int, baseline: int, name_baseline: int, low_text: String,
+		low_color: Color, high_text: String, high_color: Color) -> void:
+	var low_left: int = left - END_GAP - _text_width(low_text, FONT)
+	var high_left: int = left + width + END_GAP
+	# Each letter's outline sticks out by a pixel.
+	if low_left - 1 < area.position.x or high_left + _text_width(high_text, FONT) + 1 > area.end.x:
+		low_left = left
+		high_left = left + width - _text_width(high_text, FONT)
+		baseline = name_baseline
+	_draw_text(low_text, low_left, baseline, FONT, low_color)
+	_draw_text(high_text, high_left, baseline, FONT, high_color)
 
 
 ## Draws the name and the TV's choice on one line. The name stays put as the choice changes.

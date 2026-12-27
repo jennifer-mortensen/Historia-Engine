@@ -75,6 +75,7 @@ const _GLOW_BLUR: Shader = preload("res://engine/shaders/crt/glow_blur.gdshader"
 const _GLASS_SCATTER: Shader = preload("res://engine/shaders/crt/glass_scatter.gdshader")
 const _BREATHING: Shader = preload("res://engine/shaders/crt/breathing.gdshader")
 const _SCAN_SAG: Shader = preload("res://engine/shaders/crt/scan_sag.gdshader")
+const _EDGE_GLOW: Shader = preload("res://engine/shaders/crt/edge_glow.gdshader")
 ## The glass scatter's picture is this many times smaller than the game's.
 const _SCATTER_SHRINK: int = 8
 ## How quickly the breathing follows the picture's brightness, per second. At 5, it gets most
@@ -111,6 +112,11 @@ var _breathing_time: float = 0.0
 ## set's voltage is by the time the beam reaches that row.
 var _sag_pass: SubViewport = null
 var _sag_rect: ColorRect = null
+## The light the screen casts on the frame around it. It's drawn behind the picture, over the
+## whole window, as it reaches into the black bars.
+var _edge_glow: ColorRect = ColorRect.new()
+## The power light on the front of the TV, just below the picture.
+var _power_light: PowerLight = PowerLight.new()
 ## Holds the current scene and the overlays. It pauses with the world. The view itself
 ## never pauses, so input still reaches the menus that run while the world is paused.
 var _game: Node = Node.new()
@@ -128,6 +134,8 @@ func _init() -> void:
 	_viewport.add_child(_game)
 	add_child(_viewport)
 	_build_glow_passes()
+	_build_edge_glow()
+	add_child(_power_light)
 
 
 func _ready() -> void:
@@ -137,6 +145,7 @@ func _ready() -> void:
 	_copy_render_settings(root)
 	root.size_changed.connect(_fit)
 	get_tree().scene_changed.connect(_on_tree_scene_changed)
+	RenderingServer.frame_pre_draw.connect(_on_frame_pre_draw)
 	# The first scene is added after the autoloads are ready.
 	_restart_root_scene.call_deferred()
 	# Dialogue Manager adds its balloons to, and reads variables from, the current scene.
@@ -204,6 +213,8 @@ func _fit() -> void:
 	stretch_shrink = new_scale
 	size = resolution * new_scale
 	position = (window_size - resolution * new_scale) / 2
+	_edge_glow.position = -position
+	_edge_glow.size = window_size
 	_update_filter()
 
 
@@ -224,6 +235,8 @@ func _recentre_camera() -> void:
 ## shares.
 func _update_filter() -> void:
 	_update_glow_passes()
+	_update_edge_glow()
+	_update_power_light()
 	var contrast: float = TvControls.contrast(_tv_level(Settings.CONTRAST))
 	# The filter reads sharp game pixels itself, and uses smooth filtering only for its
 	# glow. Without a filter, the picture must be drawn sharp.
@@ -236,6 +249,7 @@ func _update_filter() -> void:
 		return
 	material = crt_preset
 	crt_preset.set_shader_parameter(&"signal_texture", _signal_texture())
+	crt_preset.set_shader_parameter(&"game_picture", _viewport.get_texture())
 	crt_preset.set_shader_parameter(&"contrast", contrast)
 	crt_preset.set_shader_parameter(&"color_temp", color_temp)
 	crt_preset.set_shader_parameter(&"use_tv_size", use_tv_size)
@@ -284,6 +298,49 @@ func _build_glow_passes() -> void:
 	_sag_rect = _add_pass(holder, "ScanSag", _SCAN_SAG)
 	(_sag_rect.material as ShaderMaterial).set_shader_parameter(&"source", _scatter_pass.get_texture())
 	_sag_pass = _sag_rect.get_parent() as SubViewport
+
+
+## Adds the edge glow behind the picture.
+func _build_edge_glow() -> void:
+	var glow: ShaderMaterial = ShaderMaterial.new()
+	glow.shader = _EDGE_GLOW
+	_edge_glow.name = "EdgeGlow"
+	_edge_glow.material = glow
+	_edge_glow.show_behind_parent = true
+	_edge_glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_edge_glow.hide()
+	add_child(_edge_glow)
+
+
+## Shows the edge glow if the preset has one, and tells it where the tube is and how bright
+## its glass is.
+func _update_edge_glow() -> void:
+	_edge_glow.visible = _preset_uses(&"edge_glow")
+	if not _edge_glow.visible:
+		return
+	var glow: ShaderMaterial = _edge_glow.material as ShaderMaterial
+	for setting: StringName in [&"edge_glow", &"glass_scatter", &"glass_level", &"vignette"]:
+		glow.set_shader_parameter(setting, _preset_value(setting, 0.0))
+	glow.set_shader_parameter(&"scatter_texture", _scatter_pass.get_texture())
+	glow.set_shader_parameter(&"glow_texture", _glow_passes.back().get_texture())
+	glow.set_shader_parameter(&"game_size", Vector2(resolution))
+	glow.set_shader_parameter(&"window_size", _edge_glow.size)
+	glow.set_shader_parameter(&"picture_middle", position + size / 2.0)
+	glow.set_shader_parameter(&"scale", picture_scale())
+	glow.set_shader_parameter(&"curve", CrtPresets.CURVATURE * _preset_value(&"curvature_amount", 0.0))
+	glow.set_shader_parameter(&"vertical_curve", _preset_value(&"vertical_curve", 1.0))
+	glow.set_shader_parameter(&"corner_radius",
+		CrtPresets.CORNER_RADIUS * _preset_value(&"corner_roundness", 0.0))
+	glow.set_shader_parameter(&"tint",
+		color_temp * TvControls.contrast(_tv_level(Settings.CONTRAST)))
+
+
+## Turns on the power light if the preset has one, and places it below the picture.
+func _update_power_light() -> void:
+	var picture_size: Vector2 = Vector2(resolution) * picture_scale()
+	var picture: Rect2 = Rect2((size - picture_size) / 2.0, picture_size)
+	var window: Rect2 = Rect2(_edge_glow.position, _edge_glow.size)
+	_power_light.update(_preset_value(&"power_light", 0.0), picture, window, picture_scale())
 
 
 ## Adds a SubViewport to holder holding one ColorRect drawn with shader, and returns the
@@ -427,6 +484,16 @@ func _copy_render_settings(root: Window) -> void:
 #endregion
 
 #region Signal Handlers
+## Tells the CRT filter where the world is, so the teeth on colour edges scroll with it. It's done
+## just before drawing, once the camera has moved, or the teeth would be a frame behind.
+func _on_frame_pre_draw() -> void:
+	if not _preset_uses(&"edge_sawtooth"):
+		return
+	# Rounded the way the view snaps its picture to whole pixels.
+	var world_top: int = floori(_viewport.canvas_transform.origin.y + 0.5)
+	crt_preset.set_shader_parameter(&"world_top", world_top)
+
+
 ## Someone changed scene with get_tree() instead of GameView.
 func _on_tree_scene_changed() -> void:
 	if _restart_root_scene():

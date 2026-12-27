@@ -11,6 +11,8 @@ shader_type canvas_item;
 // the way out), so glow and scanlines brighten and darken the way light does.
 
 // Set by GameView. Don't set these in a preset.
+#include "tube_shape.gdshaderinc"
+
 uniform vec2 game_size = vec2(384.0, 216.0);
 // How many window pixels one game pixel covers.
 uniform float view_scale = 1.0;
@@ -39,6 +41,11 @@ uniform sampler2D breathing_texture : hint_default_black, filter_nearest, repeat
 // A column: how strained the set's voltage is at each row, built up down the frame (see
 // scan_sag.gdshader), from 0 to 1.
 uniform sampler2D sag_texture : hint_default_black, filter_linear, repeat_disable;
+// The game's own picture, before the decoder. Only the teeth on colour edges read it.
+uniform sampler2D game_picture : hint_default_black, filter_nearest, repeat_disable;
+// How far down the picture the world's origin is, in game pixels. The teeth are counted from
+// there, so they scroll with the world. Fixed to the screen, they'd flicker as it scrolls.
+uniform int world_top = 0;
 
 group_uniforms Scanlines;
 // How dark the gaps between lines get. 0 means no scanlines.
@@ -158,6 +165,19 @@ uniform float white_point : hint_range(5000.0, 10000.0, 100.0) = 6500.0;
 // much more red light it gets (0.03 is 3%).
 uniform float white_red : hint_range(0.0, 0.1, 0.01) = 0.0;
 
+// Light from the screen on the frame around it, so the picture doesn't end in a hard step to
+// black. How bright it starts, next to the glass beside it (1 is just as bright). GameView
+// reads this and draws the glow with edge_glow.gdshader; this shader doesn't use it itself.
+uniform float edge_glow : hint_range(0.0, 1.0, 0.05) = 0.0;
+
+// The picture dims over its last few game pixels, where the glass meets the frame, instead of
+// stopping dead. How many. 0 is a sharp edge.
+uniform float edge_fade : hint_range(0.0, 6.0, 0.25) = 0.0;
+
+// The TV's red power light, below the picture: how bright it is. PowerLight draws it, outside
+// the picture, where there's room. 0 is off.
+uniform float power_light : hint_range(0.0, 1.0, 0.05) = 0.0;
+
 group_uniforms Geometry;
 // The picture grows a little when the screen is bright, easing in and out: the set's
 // power sags under the load. How much bigger a fully white screen gets (0.01 is 1%).
@@ -206,7 +226,7 @@ uniform vec4 bottom_edge = vec4(0.0);
 // widest columns are than the narrowest (0.05 is about 5%); below 0 swaps wide and narrow.
 // The edges stay put. Columns come out unevenly wide unless the preset has some
 // horizontal softness.
-uniform float linearity_wave : hint_range(-0.1, 0.1, 0.005) = 0.0;
+uniform float linearity_wave : hint_range(-0.1, 0.1, 0.0005) = 0.0;
 // Where the narrowest columns are, from the middle (0) to the edges (1).
 uniform float wave_dip : hint_range(0.2, 0.8, 0.05) = 0.5;
 // Moves the narrow columns further out on the right and further in on the left (below 0,
@@ -216,7 +236,7 @@ uniform float wave_skew : hint_range(-0.2, 0.2, 0.01) = 0.0;
 // A lopsided linearity fault: columns get steadily wider from one side to the other. How
 // much wider one at the right edge is than one at the left (0.05 is about 5%); below 0,
 // the left is wider. Needs horizontal softness too.
-uniform float side_stretch : hint_range(-0.1, 0.1, 0.005) = 0.0;
+uniform float side_stretch : hint_range(-0.1, 0.1, 0.0005) = 0.0;
 // The same fault up and down: rows get steadily taller from the top to the bottom. How
 // much taller one at the bottom is than one at the top (0.02 is about 2%); below 0, the
 // top is taller. The top and bottom edges stay put.
@@ -249,6 +269,11 @@ uniform float hum_period : hint_range(4.0, 40.0, 1.0) = 16.0;
 // A weak sync signal: every few seconds on average, a band of lines jolts sideways by up
 // to this many game pixels for a split second, then snaps back. Still the rest of the time.
 uniform float line_jitter : hint_range(0.0, 1.0, 0.05) = 0.0;
+// Fine teeth down the upright edges between two strong colours, as on the NES's composite. Over
+// three lines the edge steps from a little left to a little right, then snaps back, because
+// the NES's colour signal shifts by a third of a cycle on each line. How far the edge moves
+// each way, in game pixels. The teeth hold still.
+uniform float edge_sawtooth : hint_range(0.0, 1.0, 0.05) = 0.0;
 
 group_uniforms Decoder;
 // The set's colour decoder, drawn before the tube by decoder.gdshader. GameView reads
@@ -574,19 +599,78 @@ vec3 yiq_to_rgb(vec3 c) {
 }
 
 
-// A point on the picture (-1 to 1 across) bent like the tube's face, by amount (a fraction
-// of CrtPresets.CURVATURE): pushed outward more the further it is from the centre, less
-// up and down when vertical_curve is below 1.
-vec2 bend(vec2 p, float amount) {
-	return p * (1.0 + curvature * amount * (p.x * p.x + vertical_curve * p.y * p.y));
+// How wide the colour on each side of an edge must be for it to get teeth, in game pixels.
+// Wider than a letter, so text stays clean.
+const int BROAD = 8;
+// The edge must also be taller than this, in game pixels, so a menu's sliders stay clean. They're
+// 8 pixels tall (SliderControl.BAR_HEIGHT).
+const int TALL = 8;
+
+// The game's own colour at a pixel, as stored.
+vec3 game_colour(ivec2 pixel) {
+	return texelFetch(game_picture, clamp(pixel, ivec2(0), ivec2(game_size) - 1), 0).rgb;
 }
 
 
-// Distance from a point to a rounded rectangle's edge, negative inside.
-float rounded_box(vec2 point, vec2 half_size, float radius) {
-	vec2 d = abs(point) - half_size + radius;
-	return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - radius;
+// How far to the side to read the picture at a point, in game pixels, to give the upright edge
+// near it its tooth. 0 away from edges. Similar colours get none, so textures such as grass
+// stay clean. Nor does anything with black in it, or every outline would get teeth. Both sides
+// must be broad, even areas, so text and fine detail get none either.
+float tooth_at(vec2 point) {
+	ivec2 pixel = ivec2(floor(point));
+	// The colours a few pixels either side: if they're alike, there's no edge near.
+	vec3 left = game_colour(pixel - ivec2(4, 0));
+	vec3 right = game_colour(pixel + ivec2(4, 0));
+	vec2 left_iq = rgb_to_yiq(left).yz;
+	vec2 right_iq = rgb_to_yiq(right).yz;
+	float darkest = min(max(left.r, max(left.g, left.b)), max(right.r, max(right.g, right.b)));
+	float strength = smoothstep(0.15, 0.4, distance(left_iq, right_iq)) * smoothstep(0.1, 0.3, darkest);
+	if (strength == 0.0) {
+		return 0.0;
+	}
+	// The first pixel of the right side.
+	int start = pixel.x + 4;
+	for (int x = pixel.x - 3; x < pixel.x + 4; x++) {
+		vec2 iq = rgb_to_yiq(game_colour(ivec2(x, pixel.y))).yz;
+		if (distance(iq, right_iq) < distance(iq, left_iq)) {
+			start = x;
+			break;
+		}
+	}
+	for (int i = 0; i < BROAD; i++) {
+		vec3 on_left = game_colour(ivec2(start - 1 - i, pixel.y));
+		vec3 on_right = game_colour(ivec2(start + i, pixel.y));
+		if (distance(rgb_to_yiq(on_left).yz, left_iq) > 0.15
+				|| distance(rgb_to_yiq(on_right).yz, right_iq) > 0.15
+				|| max(on_left.r, max(on_left.g, on_left.b)) < 0.1
+				|| max(on_right.r, max(on_right.g, on_right.b)) < 0.1) {
+			return 0.0;
+		}
+	}
+	// The same two colours must meet further up or down too.
+	bool is_tall = false;
+	for (int side = -1; side <= 1; side += 2) {
+		vec3 on_left = game_colour(ivec2(start - 2, pixel.y + side * TALL));
+		vec3 on_right = game_colour(ivec2(start + 1, pixel.y + side * TALL));
+		is_tall = is_tall || (distance(rgb_to_yiq(on_left).yz, left_iq) < 0.15
+				&& distance(rgb_to_yiq(on_right).yz, right_iq) < 0.15);
+	}
+	if (!is_tall) {
+		return 0.0;
+	}
+	// Nor under the TV's own display, where the signal's alpha is below 1.
+	for (int x = start - 2; x < start + 2; x++) {
+		if (texelFetch(signal_texture, clamp(ivec2(x, pixel.y), ivec2(0), ivec2(game_size) - 1), 0).a < 1.0) {
+			return 0.0;
+		}
+	}
+	// Which line of its tooth this is: 0, 1 or 2, also above the world's origin.
+	int line = ((pixel.y - world_top) % 3 + 3) % 3;
+	// The whole edge moves, blur and all, and the picture eases back into place beside it.
+	float near = 1.0 - smoothstep(1.0, 3.5, abs(point.x - float(start)));
+	return float(line - 1) * edge_sawtooth * strength * near;
 }
+
 
 void fragment() {
 	// How much of the view the picture fills.
@@ -623,7 +707,7 @@ void fragment() {
 
 	// The bend: pushes points outward more the further they are from the centre, so a
 	// little is hidden along every edge and most in the corners.
-	vec2 c = bend(on_picture, curvature_amount);
+	vec2 c = bend(on_picture, curvature * curvature_amount, vertical_curve);
 	if (concave > 0.0) {
 		// Read further in towards the corners and a touch further out in the middle, with
 		// the middle of each edge exactly in place. Never reads past the picture's edge.
@@ -635,25 +719,35 @@ void fragment() {
 		// The overscan margin covers the wobble, so it never pulls lines off the bezel.
 		point.x += sync_wobble(floor(point.y));
 	}
+	if (edge_sawtooth > 0.0) {
+		point.x += tooth_at(point);
+	}
 
 	// What's hidden: past the bent edge, and outside the rounded corners. Both fade over
 	// about one window pixel, so the edge is smooth. The edge comes from the undistorted
 	// picture, so it's always the same symmetrical shape, like a fixed bezel: breathing,
 	// bowing and warping move the picture inside it, never the outline. The picture is
 	// enlarged a touch first (see flaw_margin), so they never pull it in from the edge.
-	vec2 outline = bend(bezel, curvature_amount);
+	vec2 outline = bend(bezel, curvature * curvature_amount, vertical_curve);
 	vec2 outline_point = (outline * 0.5 + 0.5) * game_size;
 	vec2 to_edge = min(outline_point, game_size - outline_point);
 	float shown = clamp(min(to_edge.x, to_edge.y) * scale + 0.5, 0.0, 1.0);
+	// How far inside the outline this is, in game pixels.
+	float inside = min(to_edge.x, to_edge.y);
 	if (flaws_move_edges) {
 		// The picture's own edges, where the flaws have moved them: anywhere they've
 		// pulled in from the bezel is black.
 		vec2 to_picture_edge = min(point, game_size - point);
 		shown *= clamp(min(to_picture_edge.x, to_picture_edge.y) * scale + 0.5, 0.0, 1.0);
+		inside = min(inside, min(to_picture_edge.x, to_picture_edge.y));
 	}
 	if (corner_roundness > 0.0) {
 		float d = rounded_box(bezel * game_size * 0.5, game_size * 0.5, corner_radius * corner_roundness);
 		shown *= clamp(-d * scale + 0.5, 0.0, 1.0);
+		inside = min(inside, -d);
+	}
+	if (edge_fade > 0.0) {
+		shown *= smoothstep(0.0, edge_fade, inside);
 	}
 
 	// From 0 in the middle to 1 in the corners.
@@ -795,5 +889,6 @@ void fragment() {
 		}
 	}
 
-	COLOR = vec4(colour * shown, 1.0);
+	// Clear where it's hidden, so the edge glow behind shows there (see edge_glow.gdshader).
+	COLOR = vec4(colour, shown);
 }
