@@ -76,8 +76,7 @@ names = Dictionary[StringName, String]({
 &"master_volume": "VOLUME",
 &"bass": "BASS",
 &"treble": "TREBLE",
-&"balance": "BALANCE",
-&"surround": "SURROUND"
+&"balance": "BALANCE"
 })
 name_colors = Dictionary[StringName, Color]({
 &"master_volume": Color(0.1, 1, 0.2, 1)

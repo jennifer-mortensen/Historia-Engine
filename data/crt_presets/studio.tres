@@ -29,3 +29,4 @@ is_tv = true
 notes = "Its color temperatures are D65, D93 and D56. No speakers, because its sound comes out of good ones beside it."
 material = ExtResource("2_material")
 color_temps = Array[ExtResource("3_temp")]([SubResource("a"), SubResource("b"), SubResource("c")])
+missing_controls = Array[StringName]([&"surround"])
