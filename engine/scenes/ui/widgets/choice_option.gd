@@ -18,8 +18,8 @@ enum ControlType { CYCLE, STEPS, SLIDER }
 
 #region Exports
 @export_group("Choices")
-## The choices, as shown to the player. STEPS only shows how many there are.
-@export var choices: PackedStringArray = []:
+## The choices, as shown to the player. Use choice_texts to read them.
+@export_custom(PROPERTY_HINT_NONE, GameText.BOX) var choices: Array[StringName] = []:
 	set(value):
 		if choices == value:
 			return
@@ -57,10 +57,18 @@ enum ControlType { CYCLE, STEPS, SLIDER }
 ## Help text for each choice, in the same order, for when they need explaining one by
 ## one. Leave empty to use Help Text for all of them, or leave one line empty to use Help
 ## Text for that choice only.
-@export var choice_help: PackedStringArray = []
+@export_custom(PROPERTY_HINT_NONE, GameText.BOX) var choice_help: Array[StringName] = []
 #endregion
 
 #region Variables
+## Finished names to show in place of Choices, for an option that works its choices out, such as
+## numbers. STEPS only shows how many there are.
+var ready_choices: PackedStringArray = []:
+	set(value):
+		if ready_choices == value:
+			return
+		ready_choices = value
+		changed.emit()
 ## Made the first time it's needed: see control.
 var _control: ChoiceControl = null
 #endregion
@@ -96,9 +104,9 @@ func choose() -> void:
 ## Moves to the next choice (1) or the previous one (-1), going round at the ends. Does
 ## nothing while disabled, or with fewer than two choices.
 func cycle(direction: int) -> void:
-	if choices.size() < 2:
+	if choice_count() < 2:
 		return
-	pick(posmod(current + direction, choices.size()))
+	pick(posmod(current + direction, choice_count()))
 
 
 ## Goes straight to a choice, as the player. Does nothing while disabled.
@@ -107,16 +115,28 @@ func pick(index: int) -> void:
 		_pick(index)
 
 
+func choice_count() -> int:
+	return choices.size() if ready_choices.is_empty() else ready_choices.size()
+
+
+## Every choice, as shown to the player.
+func choice_texts() -> PackedStringArray:
+	return GameText.lines(choices) if ready_choices.is_empty() else ready_choices
+
+
 ## The text of the choice that's showing, or "" if there isn't one.
 func current_text() -> String:
-	return choices[current] if current >= 0 and current < choices.size() else ""
+	if current < 0 or current >= choice_count():
+		return ""
+	return GameText.line(choices[current]) if ready_choices.is_empty() else ready_choices[current]
 
 
 func get_help_text() -> String:
 	var explains_disabled: bool = disabled and not disabled_help.is_empty()
-	if not explains_disabled and current >= 0 and current < choice_help.size() \
-			and not choice_help[current].is_empty():
-		return choice_help[current]
+	if explains_disabled or current < 0:
+		return super()
+	if current < choice_help.size() and not choice_help[current].is_empty():
+		return GameText.line(choice_help[current])
 	return super()
 #endregion
 

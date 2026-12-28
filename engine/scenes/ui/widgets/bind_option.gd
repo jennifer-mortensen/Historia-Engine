@@ -53,7 +53,7 @@ func choose() -> void:
 		return
 	super()
 	var setting: StringName = _shown_setting()
-	var code: int = await BindPrompt.ask(self, text, setting, _for_controller)
+	var code: int = await BindPrompt.ask(self, get_text(), setting, _for_controller)
 	if code != BindPrompt.NONE:
 		UiSounds.play(UiSoundBank.TICK)
 		InputBindings.bind(setting, code)
@@ -79,7 +79,7 @@ func _show_binding() -> void:
 	if hidden:
 		return
 	var code: int = Settings.get_value(setting)
-	choices = [InputLabels.name_of_button(code) if _for_controller else InputLabels.name_of_key(code)]
+	ready_choices = [InputLabels.name_of_button(code) if _for_controller else InputLabels.name_of_key(code)]
 #endregion
 
 #region Signal Handlers

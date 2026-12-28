@@ -6,11 +6,11 @@
 
 [node name="BindPrompt" type="CanvasLayer"]
 script = ExtResource("1_prompt")
-key_question = "Press a key for %s... %d"
-button_question = "Press a button for %s... %d"
-reserved_key_message = "%s always does the same thing."
-reserved_button_message = "That button can't be used."
-in_use_message = "That button is already in use."
+key_question = &"bind_prompt_key_question_8g5x"
+button_question = &"bind_prompt_button_question_x898"
+reserved_key_message = &"bind_prompt_reserved_key_message_x5ro"
+reserved_button_message = &"bind_prompt_reserved_button_message_o2wk"
+in_use_message = &"bind_prompt_in_use_message_pu4t"
 
 [node name="Cover" type="Control" parent="."]
 layout_mode = 3

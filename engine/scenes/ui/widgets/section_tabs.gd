@@ -30,6 +30,7 @@ const OUTLINE_MARGIN: int = 2
 #endregion
 
 #region Exports
+## The sections' names, as shown to the player. The screen fills them in.
 @export var sections: PackedStringArray = []:
 	set(value):
 		sections = value

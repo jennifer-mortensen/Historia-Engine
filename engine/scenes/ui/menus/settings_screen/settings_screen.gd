@@ -22,14 +22,14 @@ const FADE_SECONDS: float = 0.25
 
 #region Exports
 ## Asked on the way out, if anything changed.
-@export_multiline var save_question: String = ""
-## Asked before resetting the open section. %s is the section's name.
-@export_multiline var reset_question: String = ""
+@export_custom(PROPERTY_HINT_MULTILINE_TEXT, GameText.BOX) var save_question: StringName = &""
+## Asked before resetting the open section. {section} is the section's name.
+@export_custom(PROPERTY_HINT_MULTILINE_TEXT, GameText.BOX) var reset_question: StringName = &""
 ## Help on the tabs.
-@export_multiline var tabs_help: String = ""
-## Added below it in a section that can be reset. The first %s is the key, and the second
-## the controller button.
-@export var reset_help: String = ""
+@export_custom(PROPERTY_HINT_MULTILINE_TEXT, GameText.BOX) var tabs_help: StringName = &""
+## Added below it in a section that can be reset. {key} is the key, and {button} the controller
+## button.
+@export_custom(PROPERTY_HINT_NONE, GameText.BOX) var reset_help: StringName = &""
 #endregion
 
 #region Variables
@@ -151,7 +151,8 @@ func _enter_list() -> bool:
 ## it isn't saved until the player leaves.
 func _ask_to_reset() -> void:
 	var list: ChoiceList = _list()
-	var answer: ConfirmPrompt.Answer = await ConfirmPrompt.ask(self, reset_question % list.get_section_name())
+	var answer: ConfirmPrompt.Answer = await ConfirmPrompt.ask(self,
+		GameText.line(reset_question, {"section": list.get_section_name()}))
 	if answer == ConfirmPrompt.Answer.YES:
 		Settings.reset(_settings_in(list))
 
@@ -175,12 +176,14 @@ func _show_section(index: int) -> void:
 
 ## Explains the buttons that work on the tabs, by the names of what they're bound to.
 func _show_tabs_help() -> void:
-	var help: String = tabs_help
+	var help: PackedStringArray = [GameText.line(tabs_help)]
 	if _list().can_reset_section:
 		var button: JoyButton = Settings.get_value(Settings.BIND_BUTTON_MENU)
-		help += "\n" + reset_help % [InputLabels.get_key_name(InputActions.RESET),
-			InputLabels.name_of_button(button)]
-	%HelpBox.idle_text = help
+		help.append(GameText.line(reset_help, {
+			"key": InputLabels.get_key_name(InputActions.RESET),
+			"button": InputLabels.name_of_button(button),
+		}))
+	%HelpBox.ready_idle_text = "\n".join(help).strip_edges()  # Either may be blank.
 
 
 ## Fades the open list and the help box away. The game is behind them, inside a frame just
@@ -270,7 +273,7 @@ func _on_list_left() -> void:
 ## B on the tabs: asks about unsaved changes, then leaves.
 func _on_tabs_cancelled() -> void:
 	if Settings.has_unsaved_changes():
-		match await ConfirmPrompt.ask(self, save_question, ConfirmPrompt.Answer.YES):
+		match await ConfirmPrompt.ask(self, GameText.line(save_question), ConfirmPrompt.Answer.YES):
 			ConfirmPrompt.Answer.YES:
 				Settings.save()
 			ConfirmPrompt.Answer.NO:

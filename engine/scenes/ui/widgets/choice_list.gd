@@ -9,7 +9,7 @@ extends ScrollList
 #region Exports
 ## The name of this list's tab, when it's one section of a screen with SectionTabs.
 ## Leave empty to use the node's name.
-@export var section_name: String = ""
+@export_custom(PROPERTY_HINT_NONE, GameText.BOX) var section_name: StringName = &""
 ## Whether the player can reset this whole section at once. Turn it off if a row of presets
 ## already does that.
 @export var can_reset_section: bool = true
@@ -24,7 +24,7 @@ var _sideways_is_done: bool = false
 #region Public Functions
 ## The name of this list's tab.
 func get_section_name() -> String:
-	return str(name) if section_name.is_empty() else section_name
+	return str(name) if section_name.is_empty() else GameText.line(section_name)
 
 
 func menu_navigate(direction: Vector2i) -> void:

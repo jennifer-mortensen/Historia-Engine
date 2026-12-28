@@ -4,5 +4,4 @@
 
 [node name="VolumeOption" type="Node" unique_id=571471997]
 script = ExtResource("1_setting")
-choice_help = PackedStringArray()
 metadata/_custom_type_script = "uid://bn2cwyr7os3uv"

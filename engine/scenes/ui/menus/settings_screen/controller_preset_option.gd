@@ -5,7 +5,8 @@ extends PresetOption
 ## the list shows the keyboard: see show_for_device.
 
 #region Constants
-const NAMES: PackedStringArray = ["Modern", "Classic"]
+## The IDs of the presets' names in GameText.
+const NAMES: Array[StringName] = [&"controller_preset_modern", &"controller_preset_classic"]
 #endregion
 
 #region Public Functions
@@ -32,7 +33,7 @@ static func presets() -> Array[Dictionary]:
 #endregion
 
 #region Preset Hooks
-func _preset_names() -> PackedStringArray:
+func _preset_names() -> Array[StringName]:
 	return NAMES
 
 

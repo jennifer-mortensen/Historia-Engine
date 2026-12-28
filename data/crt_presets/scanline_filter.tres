@@ -6,6 +6,6 @@
 [resource]
 script = ExtResource("1_preset")
 id = &"scanline_filter"
-display_name = "Scanline Filter"
-description = "Adds the faint scanlines of an old TV, and nothing else."
+display_name = &"scanline_filter_display_name_w7z0"
+description = &"scanline_filter_description_j2rp"
 material = ExtResource("2_material")

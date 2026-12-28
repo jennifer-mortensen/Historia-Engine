@@ -128,43 +128,43 @@ visible_rows = 3
 [node name="Continue" type="Node" parent="SafeArea/Carousel" unique_id=1931849871]
 unique_name_in_owner = true
 script = ExtResource("6_option")
-text = "Continue"
+text = &"continue_text_kwt0"
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="LoadAdventure" type="Node" parent="SafeArea/Carousel" unique_id=1065553149]
 unique_name_in_owner = true
 script = ExtResource("6_option")
-text = "Load Adventure"
+text = &"load_adventure_text_qg4p"
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="NewAdventure" type="Node" parent="SafeArea/Carousel" unique_id=1502844277]
 unique_name_in_owner = true
 script = ExtResource("6_option")
-text = "New Adventure"
+text = &"new_adventure_text_4odd"
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="DeleteAdventure" type="Node" parent="SafeArea/Carousel" unique_id=1773163351]
 unique_name_in_owner = true
 script = ExtResource("6_option")
-text = "Delete Adventure"
+text = &"delete_adventure_text_49dq"
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="Settings" type="Node" parent="SafeArea/Carousel" unique_id=1745473023]
 unique_name_in_owner = true
 script = ExtResource("6_option")
-text = "Settings"
+text = &"settings_text_6m7u"
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="Credits" type="Node" parent="SafeArea/Carousel" unique_id=971502599]
 unique_name_in_owner = true
 script = ExtResource("6_option")
-text = "Credits"
+text = &"credits_text_ev0a"
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="Quit" type="Node" parent="SafeArea/Carousel" unique_id=1911113135]
 unique_name_in_owner = true
 script = ExtResource("6_option")
-text = "Quit"
+text = &"quit_text_qwid"
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="Copyright" type="HBoxContainer" parent="SafeArea" unique_id=1360135593]

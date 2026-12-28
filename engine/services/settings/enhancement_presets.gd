@@ -8,7 +8,9 @@ extends Object
 #region Constants
 const SETTINGS: Script = preload("res://engine/services/settings/settings.gd")
 
-const NAMES: PackedStringArray = ["Enhanced", "Classic", "Purist"]
+## The IDs of the presets' names in GameText.
+const NAMES: Array[StringName] = [&"enhancement_preset_enhanced", &"enhancement_preset_classic",
+	&"enhancement_preset_purist"]
 ## Each preset's values, in the same order as NAMES.
 const VALUES: Array[Dictionary] = [
 	{

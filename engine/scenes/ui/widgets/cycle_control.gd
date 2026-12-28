@@ -9,7 +9,7 @@ extends ChoiceControl
 ## The width of the longest choice, so the place to click doesn't move as it changes.
 func width(canvas: Control, option: ChoiceOption) -> int:
 	var widest: int = 0
-	for choice in option.choices:
+	for choice in option.choice_texts():
 		widest = maxi(widest, MenuStyle.text_width(canvas, choice))
 	return widest
 

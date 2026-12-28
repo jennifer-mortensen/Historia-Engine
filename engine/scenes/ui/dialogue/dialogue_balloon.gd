@@ -229,7 +229,7 @@ func _show_responses() -> void:
 		if response.get_tag_value(TAG_HIDE_IF) == "true":
 			continue
 		var option: MenuOption = MenuOption.new()
-		option.text = response.text
+		option.ready_text = response.text
 		option.disabled = not response.is_allowed
 		option.chosen.connect(_on_response_chosen.bind(response))
 		options.append(option)

@@ -15,13 +15,18 @@ const SCROLL_SPEED: float = 8.0
 
 #region Exports
 ## Shown while no option is highlighted.
-@export_multiline var idle_text: String = "":
+@export_custom(PROPERTY_HINT_MULTILINE_TEXT, GameText.BOX) var idle_text: StringName = &"":
 	set(value):
 		idle_text = value
 		_show_help()
 #endregion
 
 #region Variables
+## Finished text to show in place of Idle Text, for a screen that works it out.
+var ready_idle_text: String = "":
+	set(value):
+		ready_idle_text = value
+		_show_help()
 var _menu: ScrollList = null
 ## How long this text has been showing since it was last at the top, in seconds.
 var _scroll_time: float = 0.0
@@ -31,6 +36,8 @@ var _scroll_time: float = 0.0
 func _ready() -> void:
 	super()
 	_show_help()
+	if Engine.is_editor_hint():
+		GameText.call_on_change(_show_help)
 
 
 func _process(delta: float) -> void:
@@ -59,11 +66,15 @@ func follow(menu: ScrollList) -> void:
 #region Private Functions
 func _show_help() -> void:
 	var option: MenuOption = null if _menu == null else _menu.highlighted_option()
-	var text: String = idle_text if option == null else option.get_help_text()
+	var text: String = _idle_help() if option == null else option.get_help_text()
 	# The same text again, such as when a setting changes, carries on from where it was.
 	if text != message:
 		message = text
 		_scroll_time = 0.0
+
+
+func _idle_help() -> String:
+	return GameText.line(idle_text) if ready_idle_text.is_empty() else ready_idle_text
 
 
 ## How far the text has to scroll to show its last line, in pixels. 0 if it all fits.

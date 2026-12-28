@@ -3,38 +3,38 @@
 [ext_resource type="PackedScene" uid="uid://chb3m340dadk3" path="res://engine/scenes/ui/menu_options/on_off_option.tscn" id="8_xhfd3"]
 [ext_resource type="PackedScene" uid="uid://dq7m3k8x2vb4n" path="res://engine/scenes/ui/menu_options/volume_option.tscn" id="9_volume"]
 [ext_resource type="PackedScene" uid="uid://c3n8w5r6yq2ja" path="res://engine/scenes/ui/menu_options/speed_option.tscn" id="10_speed"]
-[ext_resource type="Script" uid="uid://bmn26vg1sxnhu" path="res://engine/scenes/ui/widgets/menu_option.gd" id="option"]
+[ext_resource type="PackedScene" uid="uid://b4x6t2m8wk5pe" path="res://engine/scenes/ui/widgets/help_box.tscn" id="11_help"]
+[ext_resource type="Script" uid="uid://cb4teuu2yhr4u" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/plays_ambient_sounds.gd" id="ambient"]
+[ext_resource type="Script" uid="uid://bjophyjshqv6w" path="res://engine/scenes/ui/menus/settings_screen/aspect_ratio_option.gd" id="aspect"]
+[ext_resource type="Script" uid="uid://bhmvdq26bfho2" path="res://engine/scenes/ui/menus/settings_screen/settings_backdrop.gd" id="backdrop"]
 [ext_resource type="Script" uid="uid://0pyal0yqd1s6" path="res://engine/scenes/ui/widgets/bind_option.gd" id="bind"]
 [ext_resource type="Script" uid="uid://nigt0g1rmf3d" path="res://engine/scenes/ui/menus/settings_screen/controller_preset_option.gd" id="cpreset"]
+[ext_resource type="PackedScene" uid="uid://24c0v7b2uagt" path="res://engine/scenes/ui/menus/settings_screen/shared_options/crt_preset_option.tscn" id="crtpreset"]
+[ext_resource type="Script" uid="uid://4tyx4dvyn3sb" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/uses_custom_colors.gd" id="custom"]
 [ext_resource type="Script" uid="uid://c2nrnelqwut6c" path="res://engine/scenes/ui/menus/settings_screen/keybind_device_option.gd" id="device"]
 [ext_resource type="Script" uid="uid://bu2olujwm8e2l" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/sprites_can_flicker.gd" id="flicker"]
 [ext_resource type="Script" uid="uid://8vcf0bhr426s" path="res://engine/scenes/ui/widgets/menu_heading.gd" id="heading"]
-[ext_resource type="PackedScene" uid="uid://b4x6t2m8wk5pe" path="res://engine/scenes/ui/widgets/help_box.tscn" id="11_help"]
 [ext_resource type="Script" uid="uid://cxcrj3odc82iy" path="res://engine/scenes/ui/widgets/choice_list.gd" id="list"]
+[ext_resource type="Script" uid="uid://c7bvt03re2u60" path="res://engine/scenes/ui/menus/settings_screen/master_volume_option.gd" id="mastervolume"]
 [ext_resource type="Script" uid="uid://cbubin1ph3c5k" path="res://engine/scenes/ui/menus/settings_screen/menu_color_option.gd" id="mcolor"]
 [ext_resource type="Script" uid="uid://bebp455tvk7ta" path="res://engine/scenes/ui/menus/settings_screen/menu_theme_option.gd" id="mtheme"]
-[ext_resource type="Script" uid="uid://4tyx4dvyn3sb" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/uses_custom_colors.gd" id="custom"]
+[ext_resource type="Script" uid="uid://bvfsbkn5lvu1x" path="res://engine/scenes/ui/menus/settings_screen/number_option.gd" id="number"]
+[ext_resource type="Script" uid="uid://bmn26vg1sxnhu" path="res://engine/scenes/ui/widgets/menu_option.gd" id="option"]
 [ext_resource type="Script" uid="uid://bw2u0nkscg2bd" path="res://engine/scenes/ui/menus/settings_screen/enhancement_preset_option.gd" id="preset"]
+[ext_resource type="Script" uid="uid://b0ei5ttyj1gk8" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/uses_button_prompts.gd" id="prompts"]
 [ext_resource type="Script" uid="uid://b8tt6lvfpyg8i" path="res://engine/scenes/ui/layout/safe_area.gd" id="safe"]
 [ext_resource type="Script" uid="uid://bmvt3unqvk12d" path="res://engine/scenes/ui/menus/settings_screen/window_scale_option.gd" id="scale"]
 [ext_resource type="Script" uid="uid://b1ksmpaomfnjg" path="res://engine/scenes/ui/menus/settings_screen/settings_screen.gd" id="screen"]
 [ext_resource type="Script" uid="uid://rm5bucjqo0p5" path="res://engine/scenes/ui/widgets/setting_option.gd" id="setting"]
 [ext_resource type="Script" uid="uid://bn2cwyr7os3uv" path="res://engine/scenes/ui/widgets/slider_option.gd" id="slideroption"]
-[ext_resource type="Script" uid="uid://bdgch8025xj71" path="res://engine/scenes/ui/widgets/section_tabs.gd" id="tabs"]
-[ext_resource type="Script" uid="uid://bjophyjshqv6w" path="res://engine/scenes/ui/menus/settings_screen/aspect_ratio_option.gd" id="aspect"]
-[ext_resource type="Script" uid="uid://bhmvdq26bfho2" path="res://engine/scenes/ui/menus/settings_screen/settings_backdrop.gd" id="backdrop"]
-[ext_resource type="PackedScene" uid="uid://dv1de0adjw7n2" path="res://engine/scenes/ui/menus/settings_screen/video_adjust.tscn" id="vadjust"]
-[ext_resource type="Script" uid="uid://bm45pv48wkav6" path="res://engine/scenes/ui/menus/settings_screen/tv_control_option.gd" id="tvcontrol"]
-[ext_resource type="Script" uid="uid://blp3ty1skajsj" path="res://engine/scenes/ui/menus/settings_screen/surround_option.gd" id="surround"]
-[ext_resource type="Script" uid="uid://dr3sanwlxap7w" path="res://engine/scenes/ui/menus/settings_screen/sound_mode_option.gd" id="soundmode"]
-[ext_resource type="Script" uid="uid://c7bvt03re2u60" path="res://engine/scenes/ui/menus/settings_screen/master_volume_option.gd" id="mastervolume"]
 [ext_resource type="PackedScene" uid="uid://bq7xk2mw4sd1f" path="res://engine/scenes/ui/menus/settings_screen/sound_display.tscn" id="sounddisplay"]
-[ext_resource type="Script" uid="uid://28o10oyabqak" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/is_windowed.gd" id="windowed"]
-[ext_resource type="PackedScene" uid="uid://24c0v7b2uagt" path="res://engine/scenes/ui/menus/settings_screen/shared_options/crt_preset_option.tscn" id="crtpreset"]
+[ext_resource type="Script" uid="uid://dr3sanwlxap7w" path="res://engine/scenes/ui/menus/settings_screen/sound_mode_option.gd" id="soundmode"]
+[ext_resource type="Script" uid="uid://blp3ty1skajsj" path="res://engine/scenes/ui/menus/settings_screen/surround_option.gd" id="surround"]
+[ext_resource type="Script" uid="uid://bdgch8025xj71" path="res://engine/scenes/ui/widgets/section_tabs.gd" id="tabs"]
+[ext_resource type="Script" uid="uid://bm45pv48wkav6" path="res://engine/scenes/ui/menus/settings_screen/tv_control_option.gd" id="tvcontrol"]
 [ext_resource type="PackedScene" uid="uid://b7hglv4es551p" path="res://engine/scenes/ui/menus/settings_screen/shared_options/use_tv_size_option.tscn" id="tvsize"]
-[ext_resource type="Script" uid="uid://bvfsbkn5lvu1x" path="res://engine/scenes/ui/menus/settings_screen/number_option.gd" id="number"]
-[ext_resource type="Script" uid="uid://b0ei5ttyj1gk8" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/uses_button_prompts.gd" id="prompts"]
-[ext_resource type="Script" uid="uid://cb4teuu2yhr4u" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/plays_ambient_sounds.gd" id="ambient"]
+[ext_resource type="PackedScene" uid="uid://dv1de0adjw7n2" path="res://engine/scenes/ui/menus/settings_screen/video_adjust.tscn" id="vadjust"]
+[ext_resource type="Script" uid="uid://28o10oyabqak" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/is_windowed.gd" id="windowed"]
 
 [node name="SettingsScreen" type="Control" unique_id=1957899939]
 layout_mode = 3
@@ -44,11 +44,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("screen")
-save_question = "Save your changes?"
-reset_question = "Reset everything in %s to its default?"
-tabs_help = "Confirm: Select
-Cancel: Exit"
-reset_help = "%s / %s button: Reset"
+save_question = &"settings_screen_save_question_25ot"
+reset_question = &"settings_screen_reset_question_5qd3"
+tabs_help = &"menu_buttons_help_hkfx"
+reset_help = &"settings_screen_reset_help_6d6o"
 
 [node name="Backdrop" type="Control" parent="." unique_id=231111823]
 unique_name_in_owner = true
@@ -83,6 +82,7 @@ anchor_right = 1.0
 offset_bottom = 16.0
 grow_horizontal = 2
 script = ExtResource("tabs")
+sections = PackedStringArray()
 
 [node name="Lists" type="Control" parent="SafeArea" unique_id=1868825546]
 unique_name_in_owner = true
@@ -97,7 +97,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="Video" type="Control" parent="SafeArea/Lists" unique_id=847379518]
-custom_minimum_size = Vector2(192, 72)
+custom_minimum_size = Vector2(264, 136)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -105,84 +105,81 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("list")
-section_name = "Video"
+section_name = &"video_section_name_od1i"
 visible_rows = 8
 box_row = 3
 arrow_placement = 1
 
 [node name="WindowHeading" type="Node" parent="SafeArea/Lists/Video" unique_id=1530227411]
 script = ExtResource("heading")
-text = "Window"
+text = &"window_heading_text_lwjk"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="WindowMode" type="Node" parent="SafeArea/Lists/Video" unique_id=1617035024]
 script = ExtResource("setting")
 setting = &"window_mode"
-choices = PackedStringArray("Windowed", "Fullscreen")
-choice_help = PackedStringArray("Play in a window.", "Fill the whole screen.")
-text = "Window Mode"
+choices = Array[StringName]([&"window_mode_choices_x6zp", &"window_mode_choices_nxb2"])
+choice_help = Array[StringName]([&"window_mode_choice_help_2y01", &"window_mode_choice_help_bjdb"])
+text = &"window_mode_text_pton"
 metadata/_custom_type_script = "uid://rm5bucjqo0p5"
 
 [node name="WindowScale" type="Node" parent="SafeArea/Lists/Video" unique_id=876571127]
 script = ExtResource("scale")
 setting = &"window_scale"
-values = [1, 2, 3, 4]
-choices = PackedStringArray("1x", "2x", "3x", "4x")
-choice_help = PackedStringArray()
-text = "Window Scale"
-help_text = "The size of the game's window. Only used when Window Mode is Windowed."
+text = &"window_scale_text_zqsz"
+help_text = &"window_scale_help_text_zyde"
 enabled_when = ExtResource("windowed")
 metadata/_custom_type_script = "uid://bmvt3unqvk12d"
 
 [node name="PictureHeading" type="Node" parent="SafeArea/Lists/Video" unique_id=1530227412]
 script = ExtResource("heading")
-text = "Picture"
+text = &"picture_heading_text_i9jv"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="AspectRatio" type="Node" parent="SafeArea/Lists/Video" unique_id=905127348]
 script = ExtResource("aspect")
-tv_choice_help = PackedStringArray("Wider than this TV ever was. 4:3 is the intended look.", "The intended look: these TVs were all 4:3.")
+tv_choice_help = Array[StringName]([&"aspect_ratio_tv_choice_help_2akd", &"aspect_ratio_tv_choice_help_ssfm"])
 setting = &"aspect_ratio"
 confirm_choice = 0
-confirm_question = "These TVs were never this wide. Stretch the cabinet anyway?"
-choices = PackedStringArray("Widescreen", "4:3")
-choice_help = PackedStringArray("See more of the world at the sides.", "The original 4:3 shape.")
-text = "Aspect Ratio"
+confirm_question = &"aspect_ratio_confirm_question_8phw"
+choices = Array[StringName]([&"aspect_ratio_choices_ju6j", &"aspect_ratio_choices_339o"])
+choice_help = Array[StringName]([&"aspect_ratio_choice_help_tosc", &"aspect_ratio_choice_help_j6dn"])
+text = &"aspect_ratio_text_dyc1"
 metadata/_custom_type_script = "uid://bjophyjshqv6w"
 
 [node name="ReduceFlashing" parent="SafeArea/Lists/Video" unique_id=795425564 instance=ExtResource("8_xhfd3")]
 setting = &"reduce_flashing"
-text = "Reduce Flashing"
-help_text = "Anything that would keep flashing flashes only once."
+text = &"reduce_flashing_text_6d5s"
+help_text = &"reduce_flashing_help_text_8m4r"
 
 [node name="PerformanceHeading" type="Node" parent="SafeArea/Lists/Video" unique_id=423946139]
 script = ExtResource("heading")
-text = "Performance"
+text = &"performance_heading_text_o1sm"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="VSync" parent="SafeArea/Lists/Video" unique_id=1439164172 instance=ExtResource("8_xhfd3")]
 setting = &"vsync"
-text = "VSync"
-help_text = "Stops the picture from tearing as it moves. May add a tiny input delay."
+text = &"v_sync_text_d1nr"
+help_text = &"v_sync_help_text_mg4s"
 
 [node name="MaxFrameRate" type="Node" parent="SafeArea/Lists/Video" unique_id=947876999]
 script = ExtResource("number")
 setting = &"max_frame_rate"
-text = "Max Frame Rate"
-help_text = "The most frames the game draws each second."
+text = &"max_frame_rate_text_eczg"
+help_text = &"max_frame_rate_help_text_hcpn"
 metadata/_custom_type_script = "uid://bvfsbkn5lvu1x"
 
 [node name="BackgroundFrameRate" type="Node" parent="SafeArea/Lists/Video" unique_id=1497871144]
 script = ExtResource("number")
-unlimited_text = "No Change"
+unlimited_text = &"background_frame_rate_unlimited_text_8m0y"
 setting = &"background_frame_rate"
-text = "Background Frame Rate"
-help_text = "The most frames the game draws each second while you use another window."
+text = &"background_frame_rate_text_7213"
+help_text = &"background_frame_rate_help_text_0l91"
 metadata/_custom_type_script = "uid://bvfsbkn5lvu1x"
 
 [node name="CrtHeading" type="Node" parent="SafeArea/Lists/Video" unique_id=1530227431]
 script = ExtResource("heading")
-text = "CRT Emulation"
+text = &"crt_heading_text_aksy"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="CrtPreset" parent="SafeArea/Lists/Video" unique_id=297739289 instance=ExtResource("crtpreset")]
@@ -192,13 +189,13 @@ metadata/_custom_type_script = "uid://8vcf0bhr426s"
 [node name="VideoAdjustOption" type="Node" parent="SafeArea/Lists/Video" unique_id=1734420965]
 unique_name_in_owner = true
 script = ExtResource("option")
-text = "Video Adjust"
-help_text = "Adjust the picture while you watch the game."
+text = &"video_adjust_option_text_yhf9"
+help_text = &"video_adjust_option_help_text_sgft"
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="Audio" type="Control" parent="SafeArea/Lists" unique_id=53950257]
 visible = false
-custom_minimum_size = Vector2(256, 72)
+custom_minimum_size = Vector2(216, 136)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -206,88 +203,88 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("list")
-section_name = "Audio"
+section_name = &"audio_section_name_yph3"
 visible_rows = 8
 box_row = 3
 arrow_placement = 1
 
 [node name="VolumeHeading" type="Node" parent="SafeArea/Lists/Audio" unique_id=1530227413]
 script = ExtResource("heading")
-text = "Volume"
+text = &"volume_heading_text_u8s5"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="MasterVolume" parent="SafeArea/Lists/Audio" unique_id=2110947203 instance=ExtResource("9_volume")]
 script = ExtResource("mastervolume")
 setting = &"master_volume"
-text = "Master"
-help_text = "The volume of everything."
+text = &"master_volume_text_4yfx"
+help_text = &"master_volume_help_text_wvuo"
 metadata/_custom_type_script = "uid://c7bvt03re2u60"
 
 [node name="MusicVolume" parent="SafeArea/Lists/Audio" unique_id=362662591 instance=ExtResource("9_volume")]
 setting = &"music_volume"
-text = "Music"
-help_text = "The volume of the music."
+text = &"music_volume_text_pkhi"
+help_text = &"music_volume_help_text_htyi"
 
 [node name="SoundEffectsVolume" parent="SafeArea/Lists/Audio" unique_id=1934096930 instance=ExtResource("9_volume")]
 setting = &"sound_effects_volume"
-text = "Sound Effects"
-help_text = "The volume of sound effects, including menu sounds."
+text = &"sound_effects_volume_text_2b6f"
+help_text = &"sound_effects_volume_help_text_s9h7"
 
 [node name="AmbientVolume" parent="SafeArea/Lists/Audio" unique_id=1198474599 instance=ExtResource("9_volume")]
 setting = &"ambient_volume"
-text = "Ambient"
-help_text = "The volume of background sounds, such as wind and birdsong."
-disabled_help = "Ambient Sounds are off in Enhancements."
+text = &"ambient_volume_text_qckl"
+help_text = &"ambient_volume_help_text_26x3"
+disabled_help = &"ambient_volume_disabled_help_nka3"
 enabled_when = ExtResource("ambient")
 
 [node name="MuteInBackground" parent="SafeArea/Lists/Audio" unique_id=203694312 instance=ExtResource("8_xhfd3")]
 setting = &"mute_in_background"
-text = "Mute in Background"
-help_text = "Silences the game while you use another window."
+text = &"mute_in_background_text_ejjc"
+help_text = &"mute_in_background_help_text_5nrh"
 
 [node name="SpeakersHeading" type="Node" parent="SafeArea/Lists/Audio" unique_id=1530227414]
 script = ExtResource("heading")
-text = "Speakers"
+text = &"speakers_heading_text_yqup"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="SoundMode" type="Node" parent="SafeArea/Lists/Audio" unique_id=1530227420]
 script = ExtResource("soundmode")
 setting = &"sound_mode"
-text = "Sound Mode"
-help_text = "Mono plays the same sound on both sides. Each CRT Preset keeps its own."
-disabled_help = "This TV's speakers are built in, so this can't be changed."
+text = &"sound_mode_text_l5aw"
+help_text = &"sound_mode_help_text_3dng"
+disabled_help = &"sound_mode_disabled_help_6aw9"
 metadata/_custom_type_script = "uid://dr3sanwlxap7w"
 
 [node name="Surround" type="Node" parent="SafeArea/Lists/Audio" unique_id=1530227418]
 script = ExtResource("surround")
 setting = &"surround"
-text = "Surround"
-help_text = "Spreads the sound out past the speakers. Each CRT Preset keeps its own."
-disabled_help = "Only works in stereo."
+text = &"surround_text_crhq"
+help_text = &"surround_help_text_wsn8"
+disabled_help = &"surround_disabled_help_n4xo"
 metadata/_custom_type_script = "uid://blp3ty1skajsj"
 
 [node name="Bass" type="Node" parent="SafeArea/Lists/Audio" unique_id=1530227415]
 script = ExtResource("tvcontrol")
 setting = &"bass"
-text = "Bass"
-help_text = "How strong the low sounds are. Each CRT Preset keeps its own."
-disabled_help = "The Bedroom TV has one small speaker, so this can't be changed."
+text = &"bass_text_e82a"
+help_text = &"bass_help_text_q7e4"
+disabled_help = &"tv_speaker_disabled_help_0viv"
 metadata/_custom_type_script = "uid://bm45pv48wkav6"
 
 [node name="Treble" type="Node" parent="SafeArea/Lists/Audio" unique_id=1530227416]
 script = ExtResource("tvcontrol")
 setting = &"treble"
-text = "Treble"
-help_text = "How strong the high sounds are. Each CRT Preset keeps its own."
-disabled_help = "The Bedroom TV has one small speaker, so this can't be changed."
+text = &"treble_text_0n7q"
+help_text = &"treble_help_text_lsw0"
+disabled_help = &"tv_speaker_disabled_help_0viv"
 metadata/_custom_type_script = "uid://bm45pv48wkav6"
 
 [node name="Balance" type="Node" parent="SafeArea/Lists/Audio" unique_id=1530227417]
 script = ExtResource("tvcontrol")
 setting = &"balance"
-text = "Balance"
-help_text = "Moves the sound to the left or the right. Each CRT Preset keeps its own."
-disabled_help = "The Bedroom TV has one small speaker, so this can't be changed."
+text = &"balance_text_pelw"
+help_text = &"balance_help_text_1cp0"
+disabled_help = &"tv_speaker_disabled_help_0viv"
 metadata/_custom_type_script = "uid://bm45pv48wkav6"
 
 [node name="Enhancements" type="Control" parent="SafeArea/Lists" unique_id=210020986]
@@ -300,108 +297,108 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("list")
-section_name = "Enhancements"
+section_name = &"enhancements_section_name_6q7x"
+can_reset_section = false
 visible_rows = 8
 box_row = 3
 arrow_placement = 1
-can_reset_section = false
 
 [node name="GeneralHeading" type="Node" parent="SafeArea/Lists/Enhancements" unique_id=255555737]
 script = ExtResource("heading")
-text = "General"
+text = &"general_heading_text_wdyc"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="Preset" type="Node" parent="SafeArea/Lists/Enhancements" unique_id=1627873419]
 script = ExtResource("preset")
-choice_help = PackedStringArray("Everything the modern version has to offer.", "The classic look and sound.", "The original game, flaws and all.", "Your own mix of enhancements.")
-text = "Preset"
+choice_help = Array[StringName]([&"enhancement_preset_choice_help_1nkn", &"enhancement_preset_choice_help_gyk1", &"enhancement_preset_choice_help_dvfb", &"enhancement_preset_choice_help_cewz"])
+text = &"enhancement_preset_text_6oru"
 metadata/_custom_type_script = "uid://bw2u0nkscg2bd"
 
 [node name="VideoHeading" type="Node" parent="SafeArea/Lists/Enhancements" unique_id=1078760015]
 script = ExtResource("heading")
-text = "Video"
+text = &"video_heading_text_nwx0"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="RemoveSpriteLimit" parent="SafeArea/Lists/Enhancements" unique_id=2064140927 instance=ExtResource("8_xhfd3")]
 setting = &"remove_sprite_limit"
-text = "Remove Sprite Limit"
-help_text = "Stops sprites from flickering when too many are in a row."
+text = &"remove_sprite_limit_text_8mak"
+help_text = &"remove_sprite_limit_help_text_czxa"
 
 [node name="OutlinesAddFlicker" parent="SafeArea/Lists/Enhancements" unique_id=226564782 instance=ExtResource("8_xhfd3")]
 setting = &"outlines_add_flicker"
-text = "Outlines Add Flicker"
-help_text = "Outlines count as sprites, so sprites flicker sooner."
-disabled_help = "Sprites can't flicker while Remove Sprite Limit is on."
+text = &"outlines_add_flicker_text_07b5"
+help_text = &"outlines_add_flicker_help_text_tg2c"
+disabled_help = &"outlines_add_flicker_disabled_help_7h50"
 enabled_when = ExtResource("flicker")
 
 [node name="AmbientLight" parent="SafeArea/Lists/Enhancements" unique_id=2046539708 instance=ExtResource("8_xhfd3")]
 setting = &"ambient_light"
-text = "Ambient Light"
-help_text = "Torches, lamps and other lights brighten the area around them."
+text = &"ambient_light_text_gt3d"
+help_text = &"ambient_light_help_text_cfdt"
 
 [node name="DynamicShadows" parent="SafeArea/Lists/Enhancements" unique_id=29645202 instance=ExtResource("8_xhfd3")]
 setting = &"dynamic_shadows"
-text = "Dynamic Shadows"
-help_text = "Characters and objects cast shadows."
+text = &"dynamic_shadows_text_pc2v"
+help_text = &"dynamic_shadows_help_text_0ea6"
 
 [node name="Weather" parent="SafeArea/Lists/Enhancements" unique_id=1890004684 instance=ExtResource("8_xhfd3")]
 setting = &"weather"
-text = "Weather"
-help_text = "Shows weather effects, such as rain and snow."
+text = &"weather_text_wh0r"
+help_text = &"weather_help_text_vfuk"
 
 [node name="SmoothDayNight" parent="SafeArea/Lists/Enhancements" unique_id=1959603540 instance=ExtResource("8_xhfd3")]
 setting = &"smooth_day_night"
-text = "Smooth Day/Night Cycles"
-help_text = "Day blends slowly into night. Off changes it in steps."
+text = &"smooth_day_night_text_w0c7"
+help_text = &"smooth_day_night_help_text_z57g"
 
 [node name="SpriteEnhancements" parent="SafeArea/Lists/Enhancements" unique_id=1616122775 instance=ExtResource("8_xhfd3")]
 setting = &"sprite_enhancements"
-text = "Sprite Enhancements"
-help_text = "Gives some sprites more colors than the original hardware allowed."
+text = &"sprite_enhancements_text_65m2"
+help_text = &"sprite_enhancements_help_text_9kae"
 
 [node name="EdgeScrollingFix" type="Node" parent="SafeArea/Lists/Enhancements" unique_id=1342515803]
 script = ExtResource("setting")
 setting = &"edge_scrolling_fix"
-choices = PackedStringArray("Fix", "Crop", "Off")
-choice_help = PackedStringArray("Experimental feature to hide scrolling artifacts at the edge of the screen.", "Crop the screen edge to conceal scrolling artifacts.", "Original behavior.")
-text = "Edge Scroll Fix"
+choices = Array[StringName]([&"edge_scrolling_fix_choices_wzuy", &"edge_scrolling_fix_choices_raz6", &"edge_scrolling_fix_choices_orvm"])
+choice_help = Array[StringName]([&"edge_scrolling_fix_choice_help_d7xm", &"edge_scrolling_fix_choice_help_efjb", &"edge_scrolling_fix_choice_help_d1sh"])
+text = &"edge_scrolling_fix_text_9wuu"
 metadata/_custom_type_script = "uid://rm5bucjqo0p5"
 
 [node name="AudioHeading" type="Node" parent="SafeArea/Lists/Enhancements" unique_id=1880658798]
 script = ExtResource("heading")
-text = "Audio"
+text = &"audio_heading_text_al8s"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="ModernMusic" parent="SafeArea/Lists/Enhancements" unique_id=369497485 instance=ExtResource("8_xhfd3")]
 setting = &"modern_music"
 confirm_choice = 0
-confirm_question = "Only two songs were ever finished. They get repetitive. Are you really suuuure?"
-text = "Modern Music"
-help_text = "Plays the full modern soundtrack. Off uses only the original music."
+confirm_question = &"modern_music_confirm_question_44dw"
+text = &"modern_music_text_wrmj"
+help_text = &"modern_music_help_text_ilyb"
 
 [node name="AudioProcessing" parent="SafeArea/Lists/Enhancements" unique_id=26840425 instance=ExtResource("8_xhfd3")]
 setting = &"audio_processing"
-text = "Audio Processing"
-help_text = "Adds effects, such as echo, that help sounds blend with the music."
+text = &"audio_processing_text_dlfs"
+help_text = &"audio_processing_help_text_a8s2"
 
 [node name="AmbientSounds" parent="SafeArea/Lists/Enhancements" unique_id=2009528590 instance=ExtResource("8_xhfd3")]
 setting = &"ambient_sounds"
-text = "Ambient Sounds"
-help_text = "Plays background sounds, such as wind and birdsong."
+text = &"ambient_sounds_text_t5v6"
+help_text = &"ambient_sounds_help_text_9mdy"
 
 [node name="MumbleSpeech" parent="SafeArea/Lists/Enhancements" unique_id=235658017 instance=ExtResource("8_xhfd3")]
 setting = &"mumble_speech"
-text = "Mumble Speech"
-help_text = "Characters mumble as their words appear."
+text = &"mumble_speech_text_zyxa"
+help_text = &"mumble_speech_help_text_xuph"
 
 [node name="Footsteps" parent="SafeArea/Lists/Enhancements" unique_id=1894140392 instance=ExtResource("8_xhfd3")]
 setting = &"footsteps"
-text = "Footsteps"
-help_text = "Plays a sound as you walk."
+text = &"footsteps_text_xns5"
+help_text = &"footsteps_help_text_as42"
 
 [node name="Gameplay" type="Control" parent="SafeArea/Lists" unique_id=1949105947]
 visible = false
-custom_minimum_size = Vector2(224, 72)
+custom_minimum_size = Vector2(216, 104)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -409,44 +406,44 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("list")
-section_name = "Gameplay"
+section_name = &"gameplay_section_name_djoz"
 visible_rows = 8
 box_row = 3
 arrow_placement = 1
 
 [node name="SpeedHeading" type="Node" parent="SafeArea/Lists/Gameplay" unique_id=1863673106]
 script = ExtResource("heading")
-text = "Speed"
+text = &"speed_heading_text_x64l"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="MessageSpeed" parent="SafeArea/Lists/Gameplay" unique_id=1429810935 instance=ExtResource("10_speed")]
 setting = &"message_speed"
-text = "Message Speed"
-help_text = "How fast text appears. A fuller bar is faster."
+text = &"message_speed_text_3o99"
+help_text = &"message_speed_help_text_l06n"
 
 [node name="CombatSpeed" parent="SafeArea/Lists/Gameplay" unique_id=1915429618 instance=ExtResource("10_speed")]
 setting = &"combat_speed"
-text = "Combat Speed"
-help_text = "How fast battles play out. A fuller bar is faster."
+text = &"combat_speed_text_gvqf"
+help_text = &"combat_speed_help_text_rswn"
 
 [node name="MenusHeading" type="Node" parent="SafeArea/Lists/Gameplay" unique_id=1250797845]
 script = ExtResource("heading")
-text = "Menus"
+text = &"menus_heading_text_5ed7"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="MenuRepeatDelay" parent="SafeArea/Lists/Gameplay" unique_id=1489189676 instance=ExtResource("10_speed")]
-setting = &"repeat_delay"
 use_custom_values = true
+setting = &"repeat_delay"
 values = [0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6]
-text = "Repeat Delay"
-help_text = "How long to hold a direction before the menu keeps moving. A fuller bar is longer."
+text = &"menu_repeat_delay_text_071k"
+help_text = &"menu_repeat_delay_help_text_xjnp"
 
 [node name="MenuRepeatSpeed" parent="SafeArea/Lists/Gameplay" unique_id=2101109107 instance=ExtResource("10_speed")]
-setting = &"repeat_interval"
 use_custom_values = true
+setting = &"repeat_interval"
 values = [0.24, 0.2, 0.17, 0.14, 0.12, 0.1, 0.08, 0.06, 0.05, 0.04, 0.03]
-text = "Repeat Speed"
-help_text = "How fast the menu moves while you hold a direction. A fuller bar is faster."
+text = &"menu_repeat_speed_text_mtwx"
+help_text = &"menu_repeat_speed_help_text_7ryv"
 
 [node name="Controls" type="Control" parent="SafeArea/Lists" unique_id=639105251]
 visible = false
@@ -458,128 +455,118 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("list")
-section_name = "Controls"
+section_name = &"controls_section_name_og23"
 visible_rows = 8
 box_row = 3
 arrow_placement = 1
 
 [node name="PromptsHeading" type="Node" parent="SafeArea/Lists/Controls" unique_id=302142728]
 script = ExtResource("heading")
-text = "Prompts"
+text = &"prompts_heading_text_4yah"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="ButtonPrompts" parent="SafeArea/Lists/Controls" unique_id=284770320 instance=ExtResource("8_xhfd3")]
 setting = &"button_prompts"
-choice_help = PackedStringArray("Name the action to take, such as \"Confirm\".", "Show the button to press.")
-text = "Button Prompts"
+choice_help = Array[StringName]([&"button_prompts_choice_help_pjqi", &"button_prompts_choice_help_maan"])
+text = &"button_prompts_text_gklu"
 
 [node name="PromptType" type="Node" parent="SafeArea/Lists/Controls" unique_id=749882257]
 script = ExtResource("setting")
 setting = &"prompt_type"
-choices = PackedStringArray("Auto", "Mouse + Keyboard", "NES", "SNES", "PlayStation", "Xbox")
-choice_help = PackedStringArray("Show the buttons of the device you\'re using.")
-text = "Prompt Type"
-help_text = "Always show this device's buttons."
-disabled_help = "Turn on Button Prompts to choose which buttons they show."
+choices = Array[StringName]([&"prompt_type_choices_jcd1", &"prompt_type_choices_c3p5", &"prompt_type_choices_e8ap", &"prompt_type_choices_5kuw", &"prompt_type_choices_yxcn", &"prompt_type_choices_0trk"])
+choice_help = Array[StringName]([&"prompt_type_choice_help_ym8m"])
+text = &"prompt_type_text_71x9"
+help_text = &"prompt_type_help_text_b8e3"
+disabled_help = &"prompt_type_disabled_help_fk7u"
 enabled_when = ExtResource("prompts")
 metadata/_custom_type_script = "uid://rm5bucjqo0p5"
 
 [node name="BindingsHeading" type="Node" parent="SafeArea/Lists/Controls" unique_id=1909890049]
 script = ExtResource("heading")
-text = "Bindings"
+text = &"bindings_heading_text_ky6w"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="Device" type="Node" parent="SafeArea/Lists/Controls" unique_id=13100207]
 unique_name_in_owner = true
 script = ExtResource("device")
-choices = PackedStringArray("Mouse + Keyboard", "Controller")
-choice_help = PackedStringArray()
-text = "Device"
-help_text = "Choose which device's controls to show and change below."
+choices = Array[StringName]([&"device_choices_vk9q", &"device_choices_51sv"])
+text = &"device_text_vvtt"
+help_text = &"device_help_text_g2q4"
 metadata/_custom_type_script = "uid://c2nrnelqwut6c"
 
 [node name="ControllerPreset" type="Node" parent="SafeArea/Lists/Controls" unique_id=186349038]
 script = ExtResource("cpreset")
-choice_help = PackedStringArray("Confirm with the bottom button and cancel with the right one.", "Laid out like an NES controller. Cancel is the left button.", "Your own button layout.")
-text = "Preset"
+choice_help = Array[StringName]([&"controller_preset_choice_help_rkq5", &"controller_preset_choice_help_5yh0", &"controller_preset_choice_help_hkm2"])
+text = &"controller_preset_text_m42v"
 skip_when_disabled = true
 metadata/_custom_type_script = "uid://nigt0g1rmf3d"
 
 [node name="Up" type="Node" parent="SafeArea/Lists/Controls" unique_id=1831256721]
 script = ExtResource("bind")
 action = &"up"
-choice_help = PackedStringArray()
-text = "Up"
-help_text = "Move up."
+text = &"up_text_i8rf"
+help_text = &"up_help_text_0q0c"
 metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="Down" type="Node" parent="SafeArea/Lists/Controls" unique_id=1895841853]
 script = ExtResource("bind")
 action = &"down"
-choice_help = PackedStringArray()
-text = "Down"
-help_text = "Move down."
+text = &"down_text_ruiq"
+help_text = &"down_help_text_bfch"
 metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="Left" type="Node" parent="SafeArea/Lists/Controls" unique_id=959835635]
 script = ExtResource("bind")
 action = &"left"
-choice_help = PackedStringArray()
-text = "Left"
-help_text = "Move left."
+text = &"left_text_q47o"
+help_text = &"left_help_text_aj1g"
 metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="Right" type="Node" parent="SafeArea/Lists/Controls" unique_id=1485541349]
 script = ExtResource("bind")
 action = &"right"
-choice_help = PackedStringArray()
-text = "Right"
-help_text = "Move right."
+text = &"right_text_wz01"
+help_text = &"right_help_text_owbr"
 metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="Confirm" type="Node" parent="SafeArea/Lists/Controls" unique_id=1854005157]
 script = ExtResource("bind")
 action = &"confirm"
-choice_help = PackedStringArray()
-text = "Confirm"
-help_text = "Choose things, talk to people and continue messages."
+text = &"confirm_text_irr9"
+help_text = &"confirm_help_text_f7xd"
 metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="Cancel" type="Node" parent="SafeArea/Lists/Controls" unique_id=362224603]
 script = ExtResource("bind")
 action = &"cancel"
-choice_help = PackedStringArray()
-text = "Cancel"
-help_text = "Go back, or show a whole message at once."
+text = &"cancel_text_mttf"
+help_text = &"cancel_help_text_o9j9"
 metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="Menu" type="Node" parent="SafeArea/Lists/Controls" unique_id=1693302239]
 script = ExtResource("bind")
 action = &"menu"
-choice_help = PackedStringArray()
-text = "Menu"
-help_text = "Open the menu."
+text = &"menu_text_lz2m"
+help_text = &"menu_help_text_8t8m"
 metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="PreviousTab" type="Node" parent="SafeArea/Lists/Controls" unique_id=1682497785]
 script = ExtResource("bind")
 action = &"previous_tab"
-choice_help = PackedStringArray()
-text = "Previous Tab"
-help_text = "Go to the previous section of a menu."
+text = &"previous_tab_text_g2js"
+help_text = &"previous_tab_help_text_u4aj"
 metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="NextTab" type="Node" parent="SafeArea/Lists/Controls" unique_id=821438510]
 script = ExtResource("bind")
 action = &"next_tab"
-choice_help = PackedStringArray()
-text = "Next Tab"
-help_text = "Go to the next section of a menu."
+text = &"next_tab_text_fez8"
+help_text = &"next_tab_help_text_41gf"
 metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
 [node name="Theme" type="Control" parent="SafeArea/Lists" unique_id=153043918]
 visible = false
-custom_minimum_size = Vector2(200, 88)
+custom_minimum_size = Vector2(216, 120)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -587,67 +574,66 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("list")
-section_name = "Theme"
+section_name = &"theme_section_name_odg0"
+can_reset_section = false
 visible_rows = 8
 box_row = 3
 arrow_placement = 1
-can_reset_section = false
 
 [node name="StyleHeading" type="Node" parent="SafeArea/Lists/Theme" unique_id=885310972]
 script = ExtResource("heading")
-text = "Style"
+text = &"style_heading_text_hcvb"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="Preset" type="Node" parent="SafeArea/Lists/Theme" unique_id=731904625]
 script = ExtResource("mtheme")
 setting = &"menu_theme"
-text = "Palette"
-help_text = "A set of colors for menus and text boxes. Custom lets you pick your own."
+text = &"menu_theme_text_73mm"
+help_text = &"menu_theme_help_text_fbsz"
 metadata/_custom_type_script = "uid://bebp455tvk7ta"
 
 [node name="Transparency" type="Node" parent="SafeArea/Lists/Theme" unique_id=611740447]
 script = ExtResource("slideroption")
 setting = &"transparency"
-text = "Transparency"
-help_text = "An enhancement that makes menus see-through. Each step takes off 1% of their opacity."
+text = &"transparency_text_rzul"
+help_text = &"transparency_help_text_0i3l"
 metadata/_custom_type_script = "uid://bn2cwyr7os3uv"
 
 [node name="ColorsHeading" type="Node" parent="SafeArea/Lists/Theme" unique_id=560318874]
 script = ExtResource("heading")
-text = "Colors"
+text = &"colors_heading_text_vnjd"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="MenuColor" type="Node" parent="SafeArea/Lists/Theme" unique_id=756135752]
 script = ExtResource("mcolor")
 setting = &"custom_menu_color"
-text = "Menu Color"
-help_text = "The background color of menus and text boxes."
-disabled_help = "Set the palette to Custom to pick your own colors."
+text = &"menu_color_text_oi2j"
+help_text = &"menu_color_help_text_es1u"
+disabled_help = &"custom_color_disabled_help_hoiw"
 enabled_when = ExtResource("custom")
 metadata/_custom_type_script = "uid://cbubin1ph3c5k"
 
 [node name="HighlightColor" type="Node" parent="SafeArea/Lists/Theme" unique_id=909475351]
 script = ExtResource("mcolor")
 setting = &"custom_highlight_color"
-text = "Highlight Color"
-help_text = "The color of the bar behind the selected option."
-disabled_help = "Set the palette to Custom to pick your own colors."
+text = &"highlight_color_text_ualz"
+help_text = &"highlight_color_help_text_u2fz"
+disabled_help = &"custom_color_disabled_help_hoiw"
 enabled_when = ExtResource("custom")
 metadata/_custom_type_script = "uid://cbubin1ph3c5k"
 
 [node name="BorderColor" type="Node" parent="SafeArea/Lists/Theme" unique_id=1481371488]
 script = ExtResource("mcolor")
 setting = &"custom_border_color"
-text = "Border Color"
-help_text = "The color of the frame around menus and text boxes."
-disabled_help = "Set the palette to Custom to pick your own colors."
+text = &"border_color_text_zuq1"
+help_text = &"border_color_help_text_gzv7"
+disabled_help = &"custom_color_disabled_help_hoiw"
 enabled_when = ExtResource("custom")
 metadata/_custom_type_script = "uid://cbubin1ph3c5k"
 
 [node name="HelpBox" parent="SafeArea" unique_id=486785639 instance=ExtResource("11_help")]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 12
 offset_top = -48.0
 offset_bottom = 0.0
 

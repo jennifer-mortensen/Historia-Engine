@@ -9,10 +9,6 @@ extends Control
 signal closed
 #endregion
 
-#region Constants
-const RESET_PICTURE_QUESTION: String = "Reset the picture to its defaults?"
-#endregion
-
 #region Variables
 ## Where the game shows on this screen. The TV's display stays inside it, above this window.
 ## The settings screen sets it.
@@ -107,7 +103,7 @@ func _on_list_cancelled() -> void:
 
 
 func _on_reset_picture_chosen() -> void:
-	if await ConfirmPrompt.ask(self, RESET_PICTURE_QUESTION) == ConfirmPrompt.Answer.YES:
+	if await ConfirmPrompt.ask(self, GameText.line(&"reset_picture_question")) == ConfirmPrompt.Answer.YES:
 		Settings.reset_picture()
 
 

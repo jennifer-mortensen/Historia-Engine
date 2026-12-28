@@ -9,5 +9,5 @@ func _tv_control_type() -> ControlType:
 
 
 func _tv_choices(_preset: CrtPreset) -> PackedStringArray:
-	return PackedStringArray(["Stereo", "Mono"])
+	return GameText.lines([&"sound_mode_stereo", &"sound_mode_mono"])
 #endregion

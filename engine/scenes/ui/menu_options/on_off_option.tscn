@@ -4,6 +4,5 @@
 
 [node name="OnOffOption" type="Node" unique_id=1439164172]
 script = ExtResource("1_kc5i0")
-choices = PackedStringArray("Off", "On")
-choice_help = PackedStringArray()
+choices = Array[StringName]([&"choice_off", &"choice_on"])
 metadata/_custom_type_script = "uid://rm5bucjqo0p5"

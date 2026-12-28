@@ -9,5 +9,5 @@ func _tv_control_type() -> ControlType:
 
 
 func _tv_choices(_preset: CrtPreset) -> PackedStringArray:
-	return PackedStringArray(["Off", "On"])
+	return GameText.lines([&"choice_off", &"choice_on"])
 #endregion

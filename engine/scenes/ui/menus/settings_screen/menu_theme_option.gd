@@ -6,16 +6,16 @@ extends SettingOption
 
 #region Engine Callbacks
 func _ready() -> void:
-	var names: PackedStringArray = []
+	var names: Array[StringName] = []
 	var ids: Array[StringName] = []
-	var help: PackedStringArray = []
+	var help: Array[StringName] = []
 	for theme in MenuThemes.all():
 		names.append(theme.display_name)
 		ids.append(theme.id)
 		help.append(theme.description)
 	names.append(SettingPresets.CUSTOM_NAME)
 	ids.append(MenuThemes.CUSTOM)
-	help.append("")  # Custom shows the row's own help text.
+	help.append(&"")  # Custom shows the row's own help text.
 	choices = names
 	values = ids
 	choice_help = help

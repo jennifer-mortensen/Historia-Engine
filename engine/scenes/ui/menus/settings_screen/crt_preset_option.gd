@@ -5,9 +5,9 @@ extends SettingOption
 
 #region Engine Callbacks
 func _ready() -> void:
-	var names: PackedStringArray = []
+	var names: Array[StringName] = []
 	var ids: Array[StringName] = []
-	var help: PackedStringArray = []
+	var help: Array[StringName] = []
 	for preset in CrtPresets.ALL:
 		names.append(preset.display_name)
 		ids.append(preset.id)

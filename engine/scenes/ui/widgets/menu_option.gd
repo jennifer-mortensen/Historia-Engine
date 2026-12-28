@@ -11,14 +11,9 @@ signal changed
 signal chosen
 #endregion
 
-#region Constants
-## Asked before resetting an option. %s is its text.
-const RESET_QUESTION: String = "Reset setting '%s' to its default?"
-#endregion
-
 #region Exports
-## The text shown in the menu.
-@export var text: String = "":
+## The text shown in the menu. Use get_text to read it.
+@export_custom(PROPERTY_HINT_NONE, GameText.BOX) var text: StringName = &"":
 	set(value):
 		if text == value:
 			return
@@ -42,7 +37,7 @@ const RESET_QUESTION: String = "Reset setting '%s' to its default?"
 		hidden = value
 		changed.emit()
 ## Explains the option. A HelpBox attached to the menu shows it.
-@export_multiline var help_text: String = "":
+@export_custom(PROPERTY_HINT_MULTILINE_TEXT, GameText.BOX) var help_text: StringName = &"":
 	set(value):
 		if help_text == value:
 			return
@@ -50,7 +45,7 @@ const RESET_QUESTION: String = "Reset setting '%s' to its default?"
 		changed.emit()
 ## Shown in place of the help text while this is disabled, such as how to enable it. Leave
 ## empty to keep the usual help text.
-@export_multiline var disabled_help: String = "":
+@export_custom(PROPERTY_HINT_MULTILINE_TEXT, GameText.BOX) var disabled_help: StringName = &"":
 	set(value):
 		if disabled_help == value:
 			return
@@ -66,6 +61,17 @@ const RESET_QUESTION: String = "Reset setting '%s' to its default?"
 @export var enabled_when: Script
 ## Runs when the player chooses this option.
 @export var on_chosen: Script
+#endregion
+
+#region Variables
+## Finished text to show in place of Text, for an option made by a script from text that isn't
+## the game's own, such as a line of dialogue.
+var ready_text: String = "":
+	set(value):
+		if ready_text == value:
+			return
+		ready_text = value
+		changed.emit()
 #endregion
 
 #region Engine Callbacks
@@ -85,9 +91,14 @@ func choose() -> void:
 	Scripting.execute(self, on_chosen)
 
 
+## The text to show in the menu.
+func get_text() -> String:
+	return GameText.line(text) if ready_text.is_empty() else ready_text
+
+
 ## The help text to show right now.
 func get_help_text() -> String:
-	return disabled_help if disabled and not disabled_help.is_empty() else help_text
+	return GameText.line(disabled_help if disabled and not disabled_help.is_empty() else help_text)
 
 
 ## The player's settings this changes, by name, so a screen can reset them. None by default.
@@ -100,7 +111,8 @@ func get_settings() -> Array[StringName]:
 func ask_to_reset() -> void:
 	if disabled or not _can_reset():
 		return
-	if await ConfirmPrompt.ask(self, RESET_QUESTION % text) == ConfirmPrompt.Answer.YES:
+	var question: String = GameText.line(&"reset_setting_question", {"setting": get_text()})
+	if await ConfirmPrompt.ask(self, question) == ConfirmPrompt.Answer.YES:
 		_reset()
 
 

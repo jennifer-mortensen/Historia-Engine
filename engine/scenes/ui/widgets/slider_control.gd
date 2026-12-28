@@ -76,7 +76,7 @@ func value_variation(option: ChoiceOption, name_variation: StringName) -> String
 
 #region Private Functions
 func _last_step(option: ChoiceOption) -> int:
-	return maxi(option.choices.size() - 1, 1)
+	return maxi(option.choice_count() - 1, 1)
 
 
 ## The bar and its arrows, without the number.
@@ -86,7 +86,7 @@ func _slider_width() -> int:
 
 func _number_width(canvas: Control, option: ChoiceOption) -> int:
 	var widest: int = 0
-	for choice in option.choices:
+	for choice in option.choice_texts():
 		widest = maxi(widest, MenuStyle.text_width(canvas, choice))
 	return widest
 

@@ -7,8 +7,8 @@ extends Object
 #region Constants
 ## What find returns when the settings match no preset.
 const CUSTOM: int = -1
-## What a preset row shows while the settings match none of its presets.
-const CUSTOM_NAME: String = "Custom"
+## What a preset row shows while the settings match none of its presets, as an ID in GameText.
+const CUSTOM_NAME: StringName = &"preset_custom"
 #endregion
 
 #region Public Functions

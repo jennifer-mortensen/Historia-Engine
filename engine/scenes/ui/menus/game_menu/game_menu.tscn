@@ -12,9 +12,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ahi3w")
-load_question = "Load an adventure? Progress since your last save will be lost."
-quit_to_menu_question = "Quit to the title screen? Progress since your last save will be lost."
-quit_to_desktop_question = "Quit to the desktop? Progress since your last save will be lost."
+load_question = &"game_menu_load_question_73ve"
+quit_to_menu_question = &"game_menu_quit_to_menu_question_7ct0"
+quit_to_desktop_question = &"game_menu_quit_to_desktop_question_4fud"
 
 [node name="List" type="Control" parent="." unique_id=496718392]
 unique_name_in_owner = true
@@ -40,29 +40,29 @@ metadata/_custom_type_script = "uid://c6aapnf1agqqy"
 [node name="Settings" type="Node" parent="List" unique_id=433490304]
 unique_name_in_owner = true
 script = ExtResource("2_ahi3w")
-text = "Settings"
+text = &"settings_text_jp0n"
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="SuspendAdventure" type="Node" parent="List" unique_id=1042147980]
 unique_name_in_owner = true
 script = ExtResource("2_ahi3w")
-text = "Suspend Adventure"
+text = &"suspend_adventure_text_ttgz"
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="LoadAdventure" type="Node" parent="List" unique_id=1435626279]
 unique_name_in_owner = true
 script = ExtResource("2_ahi3w")
-text = "Load Adventure"
+text = &"load_adventure_text_0y4y"
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="QuitToMenu" type="Node" parent="List" unique_id=1500595259]
 unique_name_in_owner = true
 script = ExtResource("2_ahi3w")
-text = "Quit to Menu"
+text = &"quit_to_menu_text_ccel"
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="QuitToDesktop" type="Node" parent="List" unique_id=1646571339]
 unique_name_in_owner = true
 script = ExtResource("2_ahi3w")
-text = "Quit to Desktop"
+text = &"quit_to_desktop_text_tut2"
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"

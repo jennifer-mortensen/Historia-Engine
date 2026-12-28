@@ -87,7 +87,7 @@ func _find_overlays() -> void:
 		var found: Dictionary[CrtPreset, TvOverlay] = _sound_overlays if overlay.sound_only else _overlays
 		if found.has(overlay.preset):
 			push_error("TvDisplay: '%s' and '%s' in tv_display.tscn are both for the '%s' TV. Only the first one shows."
-				% [found[overlay.preset].name, overlay.name, overlay.preset.display_name])
+				% [found[overlay.preset].name, overlay.name, overlay.preset.id])
 			continue
 		found[overlay.preset] = overlay
 
@@ -98,7 +98,7 @@ func _check_every_tv_has_one() -> void:
 		if preset.is_tv and not _overlays.has(preset):
 			push_error(("TvDisplay: the '%s' TV has no on-screen display, so nothing shows when its controls change. "
 				+ "Add a TvOverlay to tv_display.tscn and set its Preset to %s.")
-				% [preset.display_name, preset.resource_path])
+				% [preset.id, preset.resource_path])
 
 
 ## The current TV's display for a control, or null if it has none.

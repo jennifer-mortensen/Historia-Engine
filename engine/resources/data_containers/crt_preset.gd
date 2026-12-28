@@ -12,9 +12,9 @@ extends Resource
 ## What the settings file calls this preset. It has to be unique. Never change it.
 @export var id: StringName = &""
 ## The name shown to the player.
-@export var display_name: String = ""
+@export_custom(PROPERTY_HINT_NONE, GameText.BOX) var display_name: StringName = &""
 ## Shown in the help box while this preset is picked.
-@export_multiline var description: String = ""
+@export_custom(PROPERTY_HINT_MULTILINE_TEXT, GameText.BOX) var description: StringName = &""
 ## Whether this stands for a whole TV, rather than just a filter. TVs are meant to be 4:3, so
 ## they share a picture shape of their own, and each shows its own display when its controls
 ## change.

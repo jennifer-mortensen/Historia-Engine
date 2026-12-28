@@ -4,7 +4,7 @@ extends PresetOption
 ## The Preset row in Enhancements. The presets themselves are in EnhancementPresets.
 
 #region Preset Hooks
-func _preset_names() -> PackedStringArray:
+func _preset_names() -> Array[StringName]:
 	return EnhancementPresets.NAMES
 
 

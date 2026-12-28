@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="CrtPreset" format=3 uid="uid://tlan7cocxr8f"]
 
 [ext_resource type="Script" uid="uid://b1plg0ys3p280" path="res://engine/resources/data_containers/crt_preset.gd" id="1_preset"]
-[ext_resource type="ShaderMaterial" uid="uid://5jwk6f50wr2" path="res://engine/shaders/crt/millennium.tres" id="2_material"]
+[ext_resource type="Material" uid="uid://5jwk6f50wr2" path="res://engine/shaders/crt/millennium.tres" id="2_material"]
 [ext_resource type="Script" uid="uid://dperhky1y6mmi" path="res://engine/resources/data_containers/color_temp.gd" id="3_temp"]
 [ext_resource type="Script" uid="uid://bqrpckxe5xiw8" path="res://engine/resources/data_containers/tv_speakers.gd" id="4_speakers"]
 
@@ -20,20 +20,17 @@ light = Vector3(0.766, 0.802, 1)
 [sub_resource type="Resource" id="c"]
 script = ExtResource("3_temp")
 display_name = "Warm"
-kelvin = 6500
-light = Vector3(1, 1, 1)
 
 [sub_resource type="Resource" id="speakers"]
 script = ExtResource("4_speakers")
 lowest = 55.0
 highest = 15000.0
-boxiness = 0.7
 
 [resource]
 script = ExtResource("1_preset")
 id = &"millennium"
-display_name = "Millennium"
-description = "A flat TV from around 2000: square and sharp, with vivid colour. Pity about the geometry."
+display_name = &"millennium_display_name_p7m6"
+description = &"millennium_description_jxho"
 is_tv = true
 notes = "Its speakers are deeper and clearer than an older set's. The color temperatures are estimates."
 material = ExtResource("2_material")

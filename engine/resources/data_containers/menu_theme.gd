@@ -7,11 +7,11 @@ extends Resource
 #region Exports
 ## What the settings file calls this preset. It has to be unique. Never change it.
 @export var id: StringName = &""
-## The name shown to the player.
-@export var display_name: String = ""
+## The name shown to the player. A campaign can override it.
+@export_custom(PROPERTY_HINT_NONE, GameText.BOX) var display_name: StringName = &""
 ## Shown in the help box while this preset is picked. Leave empty to show the Palette
 ## row's own help text.
-@export_multiline var description: String = ""
+@export_custom(PROPERTY_HINT_MULTILINE_TEXT, GameText.BOX) var description: StringName = &""
 
 @export_group("Colors")
 ## The background of menus and text boxes.

@@ -28,7 +28,7 @@ func _draw() -> void:
 	if option == null:
 		return
 	var variation: StringName = MenuStyle.option_variation(option, selected)
-	MenuStyle.draw_text(self, option.text, PADDING, variation)
+	MenuStyle.draw_text(self, option.get_text(), PADDING, variation)
 	if has_control(option):
 		var choice_option: ChoiceOption = option as ChoiceOption
 		var control: ChoiceControl = choice_option.control()
@@ -39,12 +39,12 @@ func _draw() -> void:
 ## True if an option has a value to show and change.
 static func has_control(for_option: MenuOption) -> bool:
 	var choice_option: ChoiceOption = for_option as ChoiceOption
-	return choice_option != null and not choice_option.choices.is_empty()
+	return choice_option != null and choice_option.choice_count() > 0
 
 
 ## How wide a row has to be to fit an option. canvas supplies the theme.
 static func width_for(canvas: Control, for_option: MenuOption) -> int:
-	var width: int = PADDING + MenuStyle.text_width(canvas, for_option.text) + PADDING
+	var width: int = PADDING + MenuStyle.text_width(canvas, for_option.get_text()) + PADDING
 	if has_control(for_option):
 		var choice_option: ChoiceOption = for_option as ChoiceOption
 		width += choice_option.control().width(canvas, choice_option) + PADDING

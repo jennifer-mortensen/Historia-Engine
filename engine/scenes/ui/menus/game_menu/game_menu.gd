@@ -12,9 +12,9 @@ const TITLE_SCREEN: PackedScene = preload("res://engine/scenes/ui/menus/title_sc
 
 #region Exports
 @export_group("Questions")
-@export_multiline var load_question: String = ""
-@export_multiline var quit_to_menu_question: String = ""
-@export_multiline var quit_to_desktop_question: String = ""
+@export_custom(PROPERTY_HINT_MULTILINE_TEXT, GameText.BOX) var load_question: StringName = &""
+@export_custom(PROPERTY_HINT_MULTILINE_TEXT, GameText.BOX) var quit_to_menu_question: StringName = &""
+@export_custom(PROPERTY_HINT_MULTILINE_TEXT, GameText.BOX) var quit_to_desktop_question: StringName = &""
 #endregion
 
 #region Engine Callbacks
@@ -50,8 +50,9 @@ func _close() -> void:
 	queue_free()
 
 
-func _confirmed(question: String) -> bool:
-	return await ConfirmPrompt.ask(self, question) == ConfirmPrompt.Answer.YES
+## Asks one of the questions above, by its ID.
+func _confirmed(question: StringName) -> bool:
+	return await ConfirmPrompt.ask(self, GameText.line(question)) == ConfirmPrompt.Answer.YES
 #endregion
 
 #region Signal Handlers

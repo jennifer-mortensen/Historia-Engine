@@ -60,7 +60,7 @@ func _option_height(option: MenuOption) -> int:
 	var font_size: int = get_theme_font_size(&"font_size", MenuStyle.TYPE_TEXT)
 	var line_height: int = ceili(font.get_height(font_size))
 	var text_width: int = max_width - (frame_padding + SIDE_PADDING) * 2
-	var text_height: float = font.get_multiline_string_size(option.text, HORIZONTAL_ALIGNMENT_LEFT, text_width, font_size).y
+	var text_height: float = font.get_multiline_string_size(option.get_text(), HORIZONTAL_ALIGNMENT_LEFT, text_width, font_size).y
 	var lines: int = maxi(roundi(text_height / line_height), 1)
 	if lines == 1:
 		return MenuStyle.ROW_HEIGHT

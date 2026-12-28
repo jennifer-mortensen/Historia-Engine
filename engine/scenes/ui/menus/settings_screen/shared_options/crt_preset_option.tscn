@@ -5,5 +5,5 @@
 [node name="CrtPresetOption" type="Node" unique_id=1204417733]
 script = ExtResource("1_preset")
 setting = &"crt_preset"
-text = "CRT Preset"
+text = &"crt_preset_option_text_z0w7"
 metadata/_custom_type_script = "uid://bmrug7635v5b7"

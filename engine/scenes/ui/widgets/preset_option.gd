@@ -14,7 +14,9 @@ const CUSTOM: int = SettingPresets.CUSTOM
 #region Engine Callbacks
 func _ready() -> void:
 	super()
-	choices = _preset_names() + PackedStringArray([SettingPresets.CUSTOM_NAME])
+	var names: Array[StringName] = _preset_names().duplicate()
+	names.append(SettingPresets.CUSTOM_NAME)
+	choices = names
 	if Engine.is_editor_hint():
 		return
 	Settings.changed.connect(_on_setting_changed)
@@ -40,8 +42,8 @@ func cycle(direction: int) -> void:
 #endregion
 
 #region Preset Hooks
-## The presets' names, in order.
-@abstract func _preset_names() -> PackedStringArray
+## The IDs of the presets' names in GameText, in order.
+@abstract func _preset_names() -> Array[StringName]
 
 
 ## Changes the settings to match a preset.

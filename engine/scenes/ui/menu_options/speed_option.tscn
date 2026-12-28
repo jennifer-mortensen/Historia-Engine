@@ -5,5 +5,4 @@
 [node name="SpeedOption" type="Node" unique_id=383124306]
 script = ExtResource("1_setting")
 reversed = true
-choice_help = PackedStringArray()
 metadata/_custom_type_script = "uid://bn2cwyr7os3uv"

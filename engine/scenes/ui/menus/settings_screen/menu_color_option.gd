@@ -8,7 +8,7 @@ extends SettingOption
 func _ready() -> void:
 	var color_set: ColorSet = SETTINGS.COLOR_SETS.get(setting)
 	if color_set != null:
-		choices = color_set.color_names()
+		ready_choices = color_set.color_names()
 		values = color_set.colors
 	super()
 

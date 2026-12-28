@@ -5,9 +5,6 @@ extends Resource
 ## adventure starts, its title screen and its campaign-wide events. Each campaign has one,
 ## saved at the root of its folder. The engine finds the one in use through
 ## Campaigns.current(), never by a folder name.
-##
-## Folders next to this file that the engine looks in by name:
-##   menu_themes/  MenuTheme presets only this campaign has.
 
 #region Exports
 ## The area a new adventure starts in.
@@ -18,9 +15,12 @@ extends Resource
 ## How the title screen looks and sounds. Leave empty for a plain title screen.
 @export var title_screen: TitleScreenStyle
 ## The menu colors players start with, and go back to when they reset. It has to be one of the
-## presets in the settings: a shared one, or one of this campaign's own. Leave empty for the
-## first shared one, by name.
+## presets in MenuThemes.FOLDER. Leave empty for MenuThemes.FALLBACK. To call a preset
+## something else in this campaign, override its name in Text Overrides.
 @export var default_menu_theme: MenuTheme
+## The lines of the engine's own text this campaign changes, such as a menu's question. Leave
+## empty to change none.
+@export var text_overrides: TextTable
 
 @export_group("Events")
 ## Runs when the player starts a new adventure, before the starting area loads. Use it

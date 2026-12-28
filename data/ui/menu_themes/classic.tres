@@ -4,6 +4,6 @@
 
 [resource]
 script = ExtResource("1_script")
-id = &"historia"
-display_name = "Historia"
+id = &"classic"
+display_name = &"classic_display_name_lixx"
 highlight_color = &"blue_1"

@@ -38,7 +38,7 @@ func draw(row: Control, option: ChoiceOption, right: int, variation: StringName)
 
 
 func move(option: ChoiceOption, direction: int) -> void:
-	option.pick(clampi(option.current + direction, 0, option.choices.size() - 1))
+	option.pick(clampi(option.current + direction, 0, option.choice_count() - 1))
 
 
 func confirm(_option: ChoiceOption) -> void:
@@ -70,7 +70,7 @@ func value_variation(option: ChoiceOption, name_variation: StringName) -> String
 
 #region Private Functions
 func _block_count(option: ChoiceOption) -> int:
-	return option.choices.size() - _empty_steps(option)
+	return option.choice_count() - _empty_steps(option)
 
 
 ## How many choices have no block of their own: 1 if the scale starts empty, or 0.

@@ -14,6 +14,9 @@ const SETTING: String = "historia/campaign"
 #region Variables
 ## The last mistake reported, so it isn't repeated each time something asks for the campaign.
 static var _last_error: String = ""
+## The campaign in use. Godot unloads a file nothing is using, so without this it would be read
+## from disk again each time something asks for it.
+static var _campaign: Campaign = null
 #endregion
 
 #region Public Functions
@@ -26,19 +29,10 @@ static func current() -> Campaign:
 	if not ResourceLoader.exists(path):
 		_report("%s, set in %s, doesn't exist." % [path, SETTING])
 		return null
-	var campaign: Campaign = load(path) as Campaign
-	if campaign == null:
+	_campaign = load(path) as Campaign
+	if _campaign == null:
 		_report("%s, set in %s, isn't a Campaign." % [path, SETTING])
-	return campaign
-
-
-## The campaign's own folder named folder_name, such as "menu_themes", or "" if there's
-## no campaign.
-static func folder(folder_name: String) -> String:
-	var campaign: Campaign = current()
-	if campaign == null:
-		return ""
-	return campaign.resource_path.get_base_dir().path_join(folder_name)
+	return _campaign
 #endregion
 
 #region Private Functions

@@ -28,7 +28,7 @@ const SETTINGS: Script = preload("res://engine/services/settings/settings.gd")
 ## The choice that asks the player to confirm first, counted from 0. -1 for none.
 @export var confirm_choice: int = -1
 ## What it asks.
-@export_multiline var confirm_question: String = ""
+@export_custom(PROPERTY_HINT_MULTILINE_TEXT, GameText.BOX) var confirm_question: StringName = &""
 #endregion
 
 #region Engine Callbacks
@@ -65,7 +65,8 @@ func get_settings() -> Array[StringName]:
 #region Private Functions
 func _pick(index: int) -> void:
 	if _asks_first(index):
-		var answer: ConfirmPrompt.Answer = await ConfirmPrompt.ask(self, confirm_question, ConfirmPrompt.Answer.NO)
+		var answer: ConfirmPrompt.Answer = await ConfirmPrompt.ask(self,
+			GameText.line(confirm_question), ConfirmPrompt.Answer.NO)
 		if answer != ConfirmPrompt.Answer.YES:
 			return
 	super(index)

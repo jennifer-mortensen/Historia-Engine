@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_preset")
 id = &"off"
-display_name = "Off"
-description = "A clean, sharp picture."
+display_name = &"off_display_name_l3pr"
+description = &"off_description_igav"

@@ -46,41 +46,41 @@ metadata/_custom_type_script = "uid://cxcrj3odc82iy"
 [node name="Contrast" type="Node" parent="List" unique_id=1310440211]
 script = ExtResource("tvcontrol")
 setting = &"contrast"
-text = "Contrast"
+text = &"contrast_text_b97l"
 metadata/_custom_type_script = "uid://bm45pv48wkav6"
 
 [node name="Brightness" type="Node" parent="List" unique_id=1310448130]
 script = ExtResource("tvcontrol")
 setting = &"brightness"
-text = "Brightness"
+text = &"brightness_text_gwo2"
 metadata/_custom_type_script = "uid://bm45pv48wkav6"
 
 [node name="Saturation" type="Node" parent="List" unique_id=1310456049]
 script = ExtResource("tvcontrol")
 setting = &"saturation"
-text = "Saturation"
+text = &"saturation_text_s5j9"
 metadata/_custom_type_script = "uid://bm45pv48wkav6"
 
 [node name="Hue" type="Node" parent="List" unique_id=1310463968]
 script = ExtResource("tvcontrol")
 setting = &"hue"
-text = "Hue"
+text = &"hue_text_of83"
 metadata/_custom_type_script = "uid://bm45pv48wkav6"
 
 [node name="Sharpness" type="Node" parent="List" unique_id=1310471887]
 script = ExtResource("tvcontrol")
 setting = &"sharpness"
-text = "Sharpness"
+text = &"sharpness_text_jx56"
 metadata/_custom_type_script = "uid://bm45pv48wkav6"
 
 [node name="ColorTemp" type="Node" parent="List" unique_id=1310479806]
 script = ExtResource("colortemp")
 setting = &"color_temp"
-text = "Color Temp"
+text = &"color_temp_text_omdv"
 metadata/_custom_type_script = "uid://cnltxvpajg32s"
 
 [node name="ResetPicture" type="Node" parent="List" unique_id=1310490377]
 unique_name_in_owner = true
 script = ExtResource("option")
-text = "Reset Picture"
+text = &"reset_picture_text_823d"
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"

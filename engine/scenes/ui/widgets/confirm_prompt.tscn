@@ -65,12 +65,12 @@ arrow_placement = 2
 [node name="Yes" type="Node" parent="Root/SafeArea/Answers"]
 unique_name_in_owner = true
 script = ExtResource("4_option")
-text = "Yes"
+text = &"yes_text_lw04"
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"
 
 [node name="No" type="Node" parent="Root/SafeArea/Answers"]
 unique_name_in_owner = true
 script = ExtResource("4_option")
-text = "No"
+text = &"no_text_c15k"
 chosen_sound = ExtResource("6_cancel")
 metadata/_custom_type_script = "uid://bmn26vg1sxnhu"

@@ -8,7 +8,7 @@ extends SettingOption
 #region Exports
 @export_group("TVs")
 ## Help text for each choice while the CRT preset is a TV, in the same order.
-@export var tv_choice_help: PackedStringArray = []
+@export_custom(PROPERTY_HINT_NONE, GameText.BOX) var tv_choice_help: Array[StringName] = []
 #endregion
 
 #region Public Functions
@@ -18,7 +18,7 @@ func get_settings() -> Array[StringName]:
 
 func get_help_text() -> String:
 	if not Engine.is_editor_hint() and Settings.is_tv_set() and current < tv_choice_help.size():
-		return tv_choice_help[current]
+		return GameText.line(tv_choice_help[current])
 	return super()
 #endregion
 

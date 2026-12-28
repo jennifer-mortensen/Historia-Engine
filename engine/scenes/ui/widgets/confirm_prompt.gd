@@ -29,7 +29,10 @@ func _ready() -> void:
 #region Public Functions
 ## Asks a question and returns the Answer. asker is the node that wants to know: if it
 ## goes away, so does the prompt. default_answer is the one selected at first.
+## A blank question isn't shown: it counts as Yes.
 static func ask(asker: Node, question: String, default_answer: Answer = Answer.NO) -> Answer:
+	if question.strip_edges().is_empty():
+		return Answer.YES
 	var scene: PackedScene = load(SCENE_UID)
 	var prompt: ConfirmPrompt = scene.instantiate()
 	asker.add_child(prompt)

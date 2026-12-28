@@ -140,7 +140,9 @@ func _ready() -> void:
 	child_order_changed.connect(_on_child_order_changed, CONNECT_DEFERRED)
 	mouse_exited.connect(_hover.bind(-1))
 	_build()
-	if not Engine.is_editor_hint():
+	if Engine.is_editor_hint():
+		GameText.call_on_change(_on_option_changed)
+	else:
 		if start_on != null and start_on not in get_children():
 			push_error("ScrollList: %s starts on %s, which isn't one of its options." % [get_path(), start_on.name])
 		MenuStack.focus_changed.connect(_on_focus_changed)
@@ -331,7 +333,7 @@ func _make_row() -> Control:
 ## Shows an option in a row, or nothing if option is null.
 func _show_option(row: Control, option: MenuOption, selected: bool) -> void:
 	var label: Label = row as Label
-	label.text = "" if option == null else option.text
+	label.text = "" if option == null else option.get_text()
 	label.theme_type_variation = MenuStyle.option_variation(option, selected)
 
 
@@ -343,7 +345,7 @@ func _option_height(_option: MenuOption) -> int:
 
 ## How wide a row has to be to fit an option, in pixels.
 func _option_width(option: MenuOption) -> int:
-	return MenuStyle.text_width(self, option.text) + SIDE_PADDING * 2
+	return MenuStyle.text_width(self, option.get_text()) + SIDE_PADDING * 2
 
 
 ## The player clicked an option's row. point is where, in the row's own coordinates.
@@ -703,7 +705,7 @@ func _on_child_order_changed() -> void:
 		_build()
 
 
-## An option's text, disabled or hidden state changed. In the editor, this always goes back
+## An option's text (or, in the editor, any game text), disabled or hidden state changed. In the editor, this always goes back
 ## to the option the selection starts on, so the preview shows how the menu opens.
 func _on_option_changed() -> void:
 	if _collect_options() != _options:

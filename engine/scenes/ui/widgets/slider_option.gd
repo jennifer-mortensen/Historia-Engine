@@ -52,7 +52,7 @@ func _show_setting() -> void:
 		var numbers: PackedStringArray = []
 		for step in values.size():
 			numbers.append(str(step))
-		choices = numbers
+		ready_choices = numbers
 	super()
 
 

@@ -2,15 +2,13 @@
 @abstract
 class_name MenuThemes
 extends Object
-## Finds the presets for the menus' colors. Every MenuTheme file in FOLDER, or in the
-## campaign's own CAMPAIGN_FOLDER (next to its Campaign file), is one, so adding a preset
-## takes no code and nothing to register.
+## Finds the presets for the menus' colors. Every MenuTheme file in FOLDER is one, so adding a
+## preset takes no code and nothing to register.
 
 #region Constants
-## The presets every campaign has.
 const FOLDER: String = "res://data/ui/menu_themes"
-## The name of the folder next to a campaign's Campaign file that holds its own presets.
-const CAMPAIGN_FOLDER: String = "menu_themes"
+## The preset the game starts with if the campaign doesn't choose one.
+const FALLBACK: MenuTheme = preload("res://data/ui/menu_themes/classic.tres")
 ## The ID that means the player's own colors. It's always last, and has no MenuTheme file,
 ## so find returns null for it.
 const CUSTOM: StringName = &"custom"
@@ -31,8 +29,8 @@ static func all() -> Array[MenuTheme]:
 	return _themes
 
 
-## The ID of the preset the game starts with: the campaign's Default Menu Theme, or the first
-## shared preset by name if it has none.
+## The ID of the preset the game starts with: the campaign's Default Menu Theme, or
+## FALLBACK if it has none.
 static func default_id() -> StringName:
 	all()
 	return _default_id
@@ -48,14 +46,8 @@ static func find(id: StringName) -> MenuTheme:
 
 #region Private Functions
 static func _load() -> void:
-	_load_folder(FOLDER)
-	_themes.sort_custom(_comes_first)
-	if _themes.is_empty():
-		push_error("MenuThemes: there are no presets in %s, so there's no default to fall back on." % FOLDER)
-	_default_id = CUSTOM if _themes.is_empty() else _themes[0].id
-	var campaign_folder: String = Campaigns.folder(CAMPAIGN_FOLDER)
-	if not campaign_folder.is_empty() and DirAccess.dir_exists_absolute(campaign_folder):
-		_load_folder(campaign_folder)
+	_load_presets()
+	_default_id = FALLBACK.id
 	_use_campaign_default()
 	_themes.sort_custom(_comes_first)
 
@@ -71,11 +63,11 @@ static func _use_campaign_default() -> void:
 			% [campaign.resource_path, campaign.default_menu_theme.resource_path])
 
 
-static func _load_folder(folder: String) -> void:
-	for file in ResourceLoader.list_directory(folder):
+static func _load_presets() -> void:
+	for file in ResourceLoader.list_directory(FOLDER):
 		if file.ends_with("/"):
 			continue  # A folder.
-		var path: String = folder.path_join(file)
+		var path: String = FOLDER.path_join(file)
 		var theme: MenuTheme = load(path) as MenuTheme
 		if theme == null:
 			push_error("MenuThemes: %s isn't a MenuTheme." % path)
@@ -88,5 +80,5 @@ static func _load_folder(folder: String) -> void:
 static func _comes_first(theme: MenuTheme, other: MenuTheme) -> bool:
 	if theme.id == _default_id or other.id == _default_id:
 		return theme.id == _default_id and other.id != _default_id
-	return theme.display_name.naturalnocasecmp_to(other.display_name) < 0
+	return GameText.line(theme.display_name).naturalnocasecmp_to(GameText.line(other.display_name)) < 0
 #endregion

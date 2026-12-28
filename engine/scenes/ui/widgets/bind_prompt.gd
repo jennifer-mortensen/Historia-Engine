@@ -25,16 +25,16 @@ const SCENE_UID: String = "uid://bnd8pr0mpt4k"
 
 #region Exports
 @export_group("Text")
-## Asks for a key. %s is the action's name, and %d the seconds left.
-@export var key_question: String = ""
-## Asks for a controller button. %s is the action's name, and %d the seconds left.
-@export var button_question: String = ""
-## After a key that always does the same thing, such as an arrow. %s is the key's name.
-@export var reserved_key_message: String = ""
+## Asks for a key. {action} is the action's name, and {seconds} the seconds left.
+@export_custom(PROPERTY_HINT_NONE, GameText.BOX) var key_question: StringName = &""
+## Asks for a controller button. {action} is the action's name, and {seconds} the seconds left.
+@export_custom(PROPERTY_HINT_NONE, GameText.BOX) var button_question: StringName = &""
+## After a key that always does the same thing, such as an arrow. {key} is the key's name.
+@export_custom(PROPERTY_HINT_NONE, GameText.BOX) var reserved_key_message: StringName = &""
 ## After a controller button that can't be rebound.
-@export var reserved_button_message: String = ""
+@export_custom(PROPERTY_HINT_NONE, GameText.BOX) var reserved_button_message: StringName = &""
 ## After a key or button another action already uses.
-@export var in_use_message: String = ""
+@export_custom(PROPERTY_HINT_NONE, GameText.BOX) var in_use_message: StringName = &""
 #endregion
 
 #region Variables
@@ -135,11 +135,11 @@ func _is_still_held() -> bool:
 
 func _press(code: int) -> void:
 	if _for_controller and InputBindings.is_button_reserved(code):
-		_problem = reserved_button_message
+		_problem = GameText.line(reserved_button_message)
 	elif not _for_controller and InputBindings.is_key_reserved(code):
-		_problem = reserved_key_message % InputLabels.name_of_key(code)
+		_problem = GameText.line(reserved_key_message, {"key": InputLabels.name_of_key(code)})
 	elif not InputBindings.can_bind(_setting, code):
-		_problem = in_use_message
+		_problem = GameText.line(in_use_message)
 	else:
 		_pressed_code = code
 		return
@@ -148,7 +148,7 @@ func _press(code: int) -> void:
 
 
 func _show_message() -> void:
-	var format: String = button_question if _for_controller else key_question
-	var question: String = format % [_action_name, ceili(_seconds_left)]
+	var question: String = GameText.line(button_question if _for_controller else key_question,
+		{"action": _action_name, "seconds": ceili(_seconds_left)})
 	%Window.message = question if _problem.is_empty() else _problem + "\n" + question
 #endregion
