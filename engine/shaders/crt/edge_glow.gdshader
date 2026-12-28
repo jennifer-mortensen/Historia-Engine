@@ -9,6 +9,7 @@ shader_type canvas_item;
 // GameView sets everything here, from the preset.
 
 #include "tube_shape.gdshaderinc"
+#include "tube_power.gdshaderinc"
 
 // The haze spread right across the screen (see glass_scatter.gdshader), as square roots.
 uniform sampler2D scatter_texture : hint_default_black, filter_linear, repeat_disable;
@@ -66,12 +67,13 @@ void fragment() {
 		float left = clamp(1.0 - max(outside, 0.0) / REACH, 0.0, 1.0);
 
 		vec3 scatter = textureLod(scatter_texture, clamp(outline * 0.5 + 0.5, 0.0, 1.0), 0.0).rgb;
-		vec3 light = scatter * scatter * glass_scatter * (1.0 - vignette) * tint;
+		vec3 colour_of_light = tint * limited_contrast(picture_level());
+		vec3 light = scatter * scatter * glass_scatter * (1.0 - vignette) * colour_of_light;
 		// Mirrored at the edge: further out, it shows the picture from further in.
 		vec2 edge = clamp(outline, vec2(-1.0), vec2(1.0));
 		vec3 mirrored = textureLod(glow_texture, (2.0 * edge - outline) * 0.5 + 0.5, 0.0).rgb;
 		float near = clamp(1.0 - max(outside, 0.0) / REFLECTION_REACH, 0.0, 1.0);
-		light += mirrored * mirrored * REFLECTION * near * near * near * tint;
+		light += mirrored * mirrored * REFLECTION * near * near * near * colour_of_light;
 		vec3 glass = glass_level + sqrt(light) * (1.0 - glass_level);
 		// Squared, so it falls quickly at first, then eases to nothing without an edge.
 		colour = glass * edge_glow * left * left;

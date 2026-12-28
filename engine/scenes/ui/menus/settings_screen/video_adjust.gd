@@ -40,8 +40,8 @@ func _unhandled_input(event: InputEvent) -> void:
 #endregion
 
 #region Public Functions
-## Shows this and gives it focus. The list always opens on its Start On row, which is past the
-## rows that are also in the Video list, because the player has just come down past those.
+## Shows this and gives it focus. The list always opens on its first row, wherever the player
+## left it last time.
 func open() -> void:
 	show()
 	%List.select_start()

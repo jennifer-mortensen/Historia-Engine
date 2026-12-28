@@ -12,6 +12,10 @@ shader_type canvas_item;
 
 // The picture's size, bend and geometry settings, and what they do, are in this file.
 #include "picture_shape.gdshaderinc"
+// How the Contrast control drives the beam: it multiplies the picture's light, and what comes
+// with a brighter picture follows, such as thicker lines and more strain on the set (breathing,
+// distortion, sag and the brightness limit).
+#include "tube_power.gdshaderinc"
 
 // Set by GameView. Don't set these in a preset.
 // How many window pixels one game pixel covers.
@@ -22,8 +26,7 @@ uniform float corner_radius = 0.0;
 // decoder.gdshader) when the preset uses it, or the game's own picture otherwise. This is
 // what the filter draws, never TEXTURE.
 uniform sampler2D signal_texture : filter_linear, repeat_disable;
-// The TV's Contrast control: multiplies the picture's light. See TvControls.
-uniform float contrast = 1.0;
+
 // The TV's Color Temp control: multiplies red, green and blue light. See ColorTemps.
 uniform vec3 color_temp = vec3(1.0);
 // The game's picture blurred by glow_radius (see glow_blur.gdshader), stored as square
@@ -31,9 +34,7 @@ uniform vec3 color_temp = vec3(1.0);
 uniform sampler2D glow_texture : hint_default_black, filter_linear, repeat_disable;
 // The haze spread right across the screen (see glass_scatter.gdshader), as square roots.
 uniform sampler2D scatter_texture : hint_default_black, filter_linear, repeat_disable;
-// One pixel: how bright the whole picture is, eased over time (see breathing.gdshader),
-// as a square root.
-uniform sampler2D breathing_texture : hint_default_black, filter_nearest, repeat_disable;
+
 // A column: how strained the set's voltage is at each row, built up down the frame (see
 // scan_sag.gdshader), from 0 to 1.
 uniform sampler2D sag_texture : hint_default_black, filter_linear, repeat_disable;
@@ -42,6 +43,9 @@ uniform sampler2D game_picture : hint_default_black, filter_nearest, repeat_disa
 // How far down the picture the world's origin is, in game pixels. The teeth are counted from
 // there, so they scroll with the world. Fixed to the screen, they'd flicker as it scrolls.
 uniform int world_top = 0;
+// Light still left in the phosphors where the picture has just gone darker (see
+// afterglow.gdshader), as square roots. Black wherever nothing has changed.
+uniform sampler2D afterglow_texture : hint_default_black, filter_linear, repeat_disable;
 // How much of the grille wires shows. They're hidden while the picture scrolls.
 uniform float wires_shown = 1.0;
 
@@ -52,6 +56,10 @@ uniform float scanline_strength : hint_range(0.0, 1.0) = 0.5;
 uniform float scanline_width : hint_range(0.1, 0.6) = 0.25;
 // How much thicker bright lines get than dark ones.
 uniform float bright_line_widen : hint_range(0.0, 1.0) = 0.0;
+// How much thicker every line gets towards the corners, in full right in them: the beam lands
+// there at a slant and out of focus. It gives off the same light, spread wider, so the gaps
+// between lines fill in a little. 0.3 is 30%.
+uniform float edge_line_widen : hint_range(0.0, 1.0, 0.05) = 0.0;
 
 group_uniforms Beam;
 // 0 keeps game pixels sharp side to side; 1 blends them smoothly.
@@ -62,8 +70,15 @@ uniform float vertical_softness : hint_range(0.0, 1.0) = 0.0;
 // both softnesses, in full at the corners.
 uniform float edge_softness : hint_range(0.0, 1.0, 0.01) = 0.0;
 // Red and blue drift out of line with green towards the edges, by this many game pixels
-// at the corners: the three beams never quite meet away from the middle.
+// at the worst corner: the three beams never quite meet away from the middle.
 uniform float convergence : hint_range(0.0, 2.0, 0.05) = 0.0;
+// Where on the screen the beams do meet, from the middle (0, 0) to the edges (-1 or 1; below 0
+// is left or up). Off to one side, the opposite corner is the worst and the near one the best,
+// as on a real set. In the middle, every corner is equally bad, which looks engineered.
+uniform vec2 convergence_centre = vec2(0.0);
+// Turns red's drift one way and blue's the other, in degrees, so they don't mirror each other
+// through green.
+uniform float convergence_twist : hint_range(-45.0, 45.0, 1.0) = 0.0;
 // Crisper edges along each line, like the sharpness control and velocity modulation of
 // late sets (Sony's especially), which sped the beam up and slowed it down at edges.
 // Every edge gets a thin bright rim on its light side and a dark one on its dark side,
@@ -74,7 +89,9 @@ group_uniforms Phosphor_Mask;
 // The pattern of red, green and blue dots. Left off while a game pixel covers fewer than
 // 3 window pixels (counting picture_size and tv_size), where it can't be drawn finely enough
 // and only makes stripes. Aperture Grille is tall, unbroken stripes of red, green and blue with
-// a dark gap after each set, like the grille of fine wires in a Trinitron-style tube.
+// a dark gap after each set, like the grille of fine wires in a Trinitron-style tube. Coarse
+// Dots is round dots in staggered rows, each touching only the other two colours, like the
+// shadow mask of an older set. They only look round from about 4 window pixels across.
 uniform int mask_type : hint_enum("None", "Fine Stripes", "Slot Mask", "Coarse Dots", "Aperture Grille") = 0;
 uniform float mask_strength : hint_range(0.0, 1.0) = 0.0;
 // Bright phosphors glow past the mask's gaps, so the pattern fades on bright colours (such
@@ -86,9 +103,17 @@ uniform float mask_highlight_fade : hint_range(0.0, 1.0, 0.05) = 0.7;
 uniform float grille_wires : hint_range(0.0, 0.1, 0.005) = 0.0;
 // How wide one set of red, green and blue is, in game pixels, so the mask keeps a real
 // tube's size at any window size: fine on a studio monitor, coarse on a small cheap set.
-// Each stripe is a whole number of window pixels, and never less than one, so a fine
-// mask can only be as fine as the window allows. 0 is always the finest.
+// Each stripe is a whole number of window pixels, and never less than one (a dot never less
+// than two), so a fine mask can only be as fine as the window allows. 0 is always the finest.
 uniform float mask_pitch : hint_range(0.0, 2.0, 0.05) = 0.0;
+
+group_uniforms Afterglow;
+// Phosphors go on glowing for a moment after the beam has passed, so something bright moving
+// over a dark area leaves a faint trail. How bright the trail starts, next to what left it.
+// Very faint values already show: on black, 0.01 reads as about 10% grey.
+uniform float afterglow : hint_range(0.0, 0.1, 0.001) = 0.0;
+// How long the trail takes to fade to about a third, in seconds. GameView reads this.
+uniform float afterglow_time : hint_range(0.02, 0.5, 0.01) = 0.08;
 
 group_uniforms Glow;
 // Light scattering in the screen's glass: a faint, wide haze, so dark areas beside
@@ -212,6 +237,10 @@ uniform float hue : hint_range(-20.0, 20.0, 0.5) = 0.0;
 uniform float red_push : hint_range(0.0, 0.5, 0.01) = 0.0;
 group_uniforms;
 
+// The colour of the afterglow. The green and blue phosphors in a TV have a longer tail than the
+// red one, so what's left of white leans green.
+const vec3 AFTERGLOW_COLOUR = vec3(0.65, 1.0, 0.85);
+
 // One game pixel, in linear colour.
 vec3 fetch(sampler2D tex, vec2 pixel) {
 	ivec2 p = ivec2(clamp(pixel, vec2(0.0), game_size - 1.0));
@@ -235,8 +264,9 @@ vec3 row_signal(sampler2D tex, vec3 x, vec3 row, float soft) {
 }
 
 // What the beams draw along a row: its colours, with the sharpness, ghost and saturation.
-// swell is the bloom's light, which is the same for every row near here.
-vec3 row_colour(sampler2D tex, vec3 x, vec3 row, float soft, vec3 swell) {
+// drive is how hard the beam is driven: see limited_contrast(). swell is the bloom's light, which
+// is the same for every row near here.
+vec3 row_colour(sampler2D tex, vec3 x, vec3 row, float soft, float drive, vec3 swell) {
 	vec3 colour = row_signal(tex, x, row, soft);
 	if (sharpness > 0.0) {
 		// Compared with the average half a game pixel either side: on flat colour that's
@@ -249,7 +279,13 @@ vec3 row_colour(sampler2D tex, vec3 x, vec3 row, float soft, vec3 swell) {
 	if (ghosting > 0.0) {
 		colour += row_signal(tex, x - ghost_offset, row, soft) * ghosting;
 	}
-	colour += swell;
+	if (afterglow > 0.0) {
+		// On the line that left it, so the trail is striped by the scanlines too. Faint enough
+		// that green's place does for all three.
+		vec3 left_over = texture(afterglow_texture, vec2(x.g, row.g + 0.5) / game_size).rgb;
+		colour += left_over * left_over * AFTERGLOW_COLOUR * afterglow;
+	}
+	colour = colour * drive + swell;
 	if (saturation != 1.0) {
 		// On the signal, before the scanlines and mask, so it doesn't deepen the mask's
 		// own coloured stripes.
@@ -306,8 +342,10 @@ float scanline(float f, float width, float scale) {
 // The light one line's three beams leave at a distance from its middle, in rows. Each beam
 // is as thick as its own colour is bright, and reaches past its row into the ones beside it.
 // However thick it is, it gives off the same light in all: a thicker one spreads it more.
-vec3 beam_light(vec3 colour, vec3 distance_from_line, float scale) {
-	vec3 width = scanline_width * (1.0 + bright_line_widen * clamp(colour, vec3(0.0), vec3(1.0)));
+// base_width is a dark line's thickness here. drive is how hard the beam is driven: above 1, it
+// goes past the game's own white, and the lines go on thickening with it.
+vec3 beam_light(vec3 colour, vec3 distance_from_line, float base_width, float drive, float scale) {
+	vec3 width = base_width * (1.0 + bright_line_widen * clamp(colour, vec3(0.0), vec3(max(drive, 1.0))));
 	float spread = 1.0 / (3.0 * scale);
 	vec3 sum = vec3(0.0);
 	for (int i = -1; i <= 1; i++) {
@@ -348,13 +386,42 @@ vec3 white_tint() {
 	return white / dot(white, vec3(0.2126, 0.7152, 0.0722));
 }
 
-// Red, green and blue dots for a window pixel. scale is how many window pixels one game
-// pixel covers on screen.
+// Red, green and blue round dots for a window pixel, in staggered rows, so each dot touches only
+// the other two colours. dark is how much light gets through beside a dot.
+vec3 dot_mask(vec2 window_pixel, float scale, float dark) {
+	// How far apart the dots are along a row, and the rows, in whole window pixels, so every dot
+	// comes out alike. Rows are closer than dots, by the height of an even triangle.
+	float across = max(2.0, round(mask_pitch * scale / 3.0));
+	float down = round(across * 0.866);
+	float nearest_row = floor(window_pixel.y / down);
+	vec3 lit = vec3(0.0);
+	for (int i = -1; i <= 1; i++) {
+		float row = nearest_row + float(i);
+		// Each row sits half a dot further along than the one above.
+		float along = window_pixel.x / across - 0.5 * mod(row, 2.0);
+		float dot_number = floor(along);
+		vec2 from_dot = vec2((along - dot_number - 0.5) * across, window_pixel.y - (row + 0.5) * down);
+		// How much of the window pixel the dot covers.
+		float cover = clamp(0.5 * across - length(from_dot) + 0.5, 0.0, 1.0);
+		// The colour carries on round the triangle from row to row.
+		float channel = mod(dot_number + 2.0 * mod(row, 2.0), 3.0);
+		lit += cover * (1.0 - min(abs(vec3(channel) - vec3(0.0, 1.0, 2.0)), vec3(1.0)));
+	}
+	// The share of the screen each colour's dots cover, to scale the average back up by.
+	float covered = 0.7854 * across / down / 3.0;
+	return mix(vec3(dark), vec3(1.0), min(lit, vec3(1.0))) / mix(dark, 1.0, covered);
+}
+
+// Red, green and blue stripes or dots for a window pixel. scale is how many window pixels one
+// game pixel covers on screen.
 vec3 phosphor_mask(vec2 window_pixel, float scale) {
 	float dark = 1.0 - mask_strength;
+	if (mask_type == 3) {
+		return dot_mask(window_pixel, scale, dark);
+	}
 	float channel;
 	float row_dim = 1.0;
-	// How many mask pixels one set of stripes or dots takes up, gap included.
+	// How many mask pixels one set of stripes takes up, gap included.
 	float period = mask_type == 4 ? 4.0 : 3.0;
 	// How many window pixels wide each mask pixel is, to keep the set's mask_pitch.
 	float stripe = max(1.0, round(mask_pitch * scale / period));
@@ -363,17 +430,15 @@ vec3 phosphor_mask(vec2 window_pixel, float scale) {
 		// Red, green, blue, then a gap (channel 3, which lights nothing), unbroken top to
 		// bottom.
 		channel = mod(p.x, 4.0);
-	} else if (mask_type == 1) {
+	} else {
 		channel = mod(p.x, 3.0);
-	} else if (mask_type == 2) {
-		channel = mod(p.x, 3.0);
+	}
+	if (mask_type == 2) {
 		// Each slot is cut every 4 rows, staggered between neighbouring slots.
 		float slot = floor(p.x / 3.0);
 		if (mod(p.y + mod(slot, 2.0) * 2.0, 4.0) < 1.0) {
 			row_dim = dark;
 		}
-	} else {
-		channel = mod(floor(p.x / 2.0) + floor(p.y / 2.0), 3.0);
 	}
 	// 1 for the lit channel, 0 for the others; all 0 in an aperture grille's gap.
 	vec3 lit = 1.0 - min(abs(vec3(channel) - vec3(0.0, 1.0, 2.0)), vec3(1.0));
@@ -381,6 +446,10 @@ vec3 phosphor_mask(vec2 window_pixel, float scale) {
 	// Scale up so the average brightness stays the same. Each channel is lit in one pixel
 	// of every period and dark in the rest.
 	float average = (1.0 + (period - 1.0) * dark) / period;
+	if (mask_type == 2) {
+		// One row in every 4 is a cut.
+		average *= (3.0 + dark) / 4.0;
+	}
 	return mask * row_dim / average;
 }
 
@@ -534,11 +603,11 @@ void fragment() {
 
 	// Where on the picture it shows, once the picture has breathed, bowed and warped.
 	vec2 on_picture = bezel;
-	float level = 0.0;
-	if (breathing > 0.0 || bright_distortion > 0.0 || brightness_limit > 0.0) {
-		float eased = texelFetch(breathing_texture, ivec2(0), 0).r;
-		level = eased * eased;
-	}
+	// How bright the whole picture is, and how much Contrast is left on one that bright.
+	float plain_level = picture_level();
+	float power = limited_contrast(plain_level);
+	// Turning Contrast up strains the set as much as a brighter picture does.
+	float level = plain_level * power;
 	if (breathing > 0.0) {
 		on_picture /= 1.0 + breathing * level;
 	}
@@ -546,12 +615,13 @@ void fragment() {
 		// Lines brighter than the average widen and dimmer ones narrow, such as a mostly
 		// black dialogue box under a bright scene. The overscan margin covers the
 		// narrowing, so it never pulls the picture in from the bezel.
-		float row = row_brightness(on_picture.y * 0.5 + 0.5);
-		on_picture.x /= 1.0 + bright_distortion * (row - level);
+		// No narrower than flaw_margin allows for, whatever the contrast.
+		float row = row_brightness(on_picture.y * 0.5 + 0.5) * power;
+		on_picture.x /= 1.0 + bright_distortion * max(row - level, -1.0);
 	}
 	if (scan_sag > 0.0) {
 		float strain = texture(sag_texture, vec2(0.5, clamp(on_picture.y * 0.5 + 0.5, 0.0, 1.0))).r;
-		on_picture.x /= 1.0 + scan_sag * strain;
+		on_picture.x /= 1.0 + scan_sag * strain * power;
 	}
 	vec2 uv = picture_at(on_picture);
 	vec2 point = uv * game_size;
@@ -598,35 +668,54 @@ void fragment() {
 	// window pixels, a window pixel's worth changes nothing.
 	vec2 soft = clamp(max(vec2(horizontal_softness, vertical_softness) + edge_softness * edge,
 		vec2(1.0 / scale)), 0.0, 1.0);
-	// Fringing is the same everywhere; convergence error grows towards the edges.
-	vec2 misalign = vec2(colour_fringing, 0.0) + convergence * bezel * sqrt(edge);
+	// Convergence error grows away from where the beams meet, and is 1 at the corner furthest
+	// from there.
+	vec2 apart = (bezel - convergence_centre) / (1.0 + abs(convergence_centre));
+	apart *= convergence * sqrt(0.5 * dot(apart, apart));
+	float twist = radians(convergence_twist);
+	vec2 sideways = vec2(-apart.y, apart.x) * sin(twist);
+	apart *= cos(twist);
+	// Where red and blue land. Fringing is the same everywhere.
+	vec2 red_off = vec2(colour_fringing, 0.0) + apart + sideways;
+	vec2 blue_off = vec2(-colour_fringing, 0.0) - apart + sideways;
+	// The Contrast control drives the beam, so it comes before the lines and the bloom. Not for
+	// the TV's own display, where the signal's alpha is 0 (see decoder.gdshader).
+	float is_game = 1.0;
+	if (contrast != 1.0 || color_temp != vec3(1.0)) {
+		is_game = texture(signal_texture, point / game_size).a;
+	}
+	float drive = mix(1.0, power, is_game);
 	vec3 swell = vec3(0.0);
 	if (bloom > 0.0) {
-		swell = max(diffuse(signal_texture, point, bloom_radius, 12) - bloom_threshold, vec3(0.0)) * bloom;
+		// The threshold goes by the picture before Contrast, or turning it up would make light
+		// greys bloom too and wash them out.
+		swell = max(diffuse(signal_texture, point, bloom_radius, 12) - bloom_threshold, vec3(0.0)) * bloom * drive;
 	}
 	// Where red, green and blue each are: red is out of line one way and blue the other. Their
 	// lines shift with them, not just their picture. Otherwise they'd change rows away from the
 	// gap between lines, as broken coloured dashes.
-	vec3 beam_x = point.x + vec3(misalign.x, 0.0, -misalign.x);
-	vec3 beam_y = point.y + vec3(misalign.y, 0.0, -misalign.y);
+	vec3 beam_x = point.x + vec3(red_off.x, 0.0, blue_off.x);
+	vec3 beam_y = point.y + vec3(red_off.y, 0.0, blue_off.y);
 	vec3 row = floor(beam_y);
 	// How far below the middle of its row, from -0.5 to 0.5.
 	vec3 below = beam_y - row - 0.5;
-	vec3 here = row_colour(signal_texture, beam_x, row, soft.x, swell);
-	vec3 row_above = row_colour(signal_texture, beam_x, row - 1.0, soft.x, swell);
-	vec3 row_below = row_colour(signal_texture, beam_x, row + 1.0, soft.x, swell);
+	vec3 here = row_colour(signal_texture, beam_x, row, soft.x, drive, swell);
+	vec3 row_above = row_colour(signal_texture, beam_x, row - 1.0, soft.x, drive, swell);
+	vec3 row_below = row_colour(signal_texture, beam_x, row + 1.0, soft.x, drive, swell);
 	// The picture without its scanlines.
 	vec3 colour = mix(here, mix(row_above, row_below, step(vec3(0.0), below)),
 		smoothstep(vec3(0.5 - soft.y * 0.5), vec3(0.5 + soft.y * 0.5), abs(below)));
 
 	// How bright the picture is here, before the scanlines and mask cut it up.
 	float picture_light = dot(colour, vec3(0.299, 0.587, 0.114));
+	float line_width = scanline_width * (1.0 + edge_line_widen * edge);
 	if (scanline_strength > 0.0) {
 		// Beams overlap, so a line's light is added to that of the ones above and below. That
 		// way bright lines spill into the gaps and over darker lines, and the average
 		// brightness stays the game's.
-		vec3 lines = beam_light(here, below, scale) + beam_light(row_above, below + 1.0, scale)
-			+ beam_light(row_below, below - 1.0, scale);
+		vec3 lines = beam_light(here, below, line_width, drive, scale)
+			+ beam_light(row_above, below + 1.0, line_width, drive, scale)
+			+ beam_light(row_below, below - 1.0, line_width, drive, scale);
 		colour = mix(colour, lines, scanline_strength);
 	}
 	// Scattered light leaves the spot it came from, so it's taken away there before the
@@ -643,21 +732,20 @@ void fragment() {
 	// front of them, so it fills the gaps between lines instead of being striped by them.
 	if (glow > 0.0) {
 		vec3 haze = texture(glow_texture, uv).rgb;
-		colour += haze * haze * glow;
+		colour += haze * haze * glow * drive;
 	}
 	if (glass_scatter > 0.0) {
 		vec3 scatter = texture(scatter_texture, uv).rgb;
-		colour += scatter * scatter * glass_scatter;
+		colour += scatter * scatter * glass_scatter * drive;
 	}
 	if (vignette > 0.0) {
 		float v = 16.0 * uv.x * uv.y * (1.0 - uv.x) * (1.0 - uv.y);
 		colour *= mix(1.0, pow(clamp(v, 0.0, 1.0), 0.25), vignette);
 	}
-	colour *= brightness * (1.0 - brightness_limit * level);
-	if (contrast != 1.0 || color_temp != vec3(1.0)) {
-		// Not the TV's own display, where the signal's alpha is 0 (see decoder.gdshader).
-		float game = texture(signal_texture, point / game_size).a;
-		colour *= mix(vec3(1.0), contrast * color_temp, game);
+	// Contrast's share of the strain (see level) doesn't dim the TV's own display.
+	colour *= brightness * (1.0 - brightness_limit * mix(plain_level, level, is_game));
+	if (color_temp != vec3(1.0)) {
+		colour *= mix(vec3(1.0), color_temp, is_game);
 	}
 	if (white_point != 6500.0 || white_red != 0.0) {
 		colour *= white_tint();
@@ -686,11 +774,12 @@ void fragment() {
 		// for its gaps), and a dimmed value past white still shows as white. So the wires
 		// would vanish in exactly the bright areas where real ones show best. Before the
 		// glass level, which is light on the glass, in front of the wires.
-		// Each wire darkens one whole line evenly, following its curve. A shadow of its own
-		// shape would darken part of a line, or the gap beside it, and look like a broken
-		// scanline.
+		// Each wire darkens one line, following its curve. It's darkest along the line's middle
+		// and fades out before the gaps, so it looks thinner than the line. A hard-edged shadow
+		// thinner than the line, or one that reaches a gap, looks like a broken scanline.
 		float from_middle = floor(abs(point.y - 0.5 * game_size.y));
 		float shadow = from_middle == floor(game_size.y / 6.0) - 1.0 ? 1.0 : 0.0;
+		shadow *= 1.0 - smoothstep(0.15, 0.45, abs(fract(point.y) - 0.5));
 		// Only near-white shows them: on anything darker or more colourful they blend in.
 		shadow *= smoothstep(0.8, 0.95, picture_light);
 		colour = min(colour, vec3(1.0)) * (1.0 - grille_wires * wires_shown * shadow);
@@ -698,7 +787,7 @@ void fragment() {
 	colour = glass_level + colour * (1.0 - glass_level);
 	if (noise > 0.0 || colour_noise > 0.0) {
 		// Grain rides on the beam, so it's on the lit lines, not in the gaps.
-		float on_beam = mix(1.0, scanline(fract(point.y) - 0.5, scanline_width, scale), scanline_strength);
+		float on_beam = mix(1.0, scanline(fract(point.y) - 0.5, line_width, scale), scanline_strength);
 		// Brightness grain: fine specks everywhere.
 		colour += grain_at(point, 0.5, 0.0) * noise * on_beam;
 		if (colour_noise > 0.0) {

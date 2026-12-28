@@ -75,15 +75,18 @@ const _GLOW_BLUR: Shader = preload("res://engine/shaders/crt/glow_blur.gdshader"
 const _GLASS_SCATTER: Shader = preload("res://engine/shaders/crt/glass_scatter.gdshader")
 const _BREATHING: Shader = preload("res://engine/shaders/crt/breathing.gdshader")
 const _SCAN_SAG: Shader = preload("res://engine/shaders/crt/scan_sag.gdshader")
+const _PHOSPHOR_MEMORY: Shader = preload("res://engine/shaders/crt/phosphor_memory.gdshader")
+const _AFTERGLOW: Shader = preload("res://engine/shaders/crt/afterglow.gdshader")
 const _EDGE_GLOW: Shader = preload("res://engine/shaders/crt/edge_glow.gdshader")
 ## The glass scatter's picture is this many times smaller than the game's.
 const _SCATTER_SHRINK: int = 8
 ## How quickly the breathing follows the picture's brightness, per second. At 5, it gets most
 ## of the way in about a third of a second.
 const _BREATHING_SPEED: float = 5.0
-## The breathing is drawn at most about this often, in seconds. More often, each step would be
-## too small for its pixel to store, and it would stop short.
-const _BREATHING_SECONDS: float = 1.0 / 60.0
+## The passes that ease over time (the breathing and the phosphors' memory) are drawn at most
+## about this often, in seconds. More often, each step would be too small for their pixels to
+## store, and they would stop short.
+const _EASING_SECONDS: float = 1.0 / 60.0
 ## How long the picture has to stop scrolling before the grille wires start to show, in seconds.
 const _WIRES_WAIT: float = 0.3
 ## How long the grille wires then take to fade in, in seconds.
@@ -110,8 +113,17 @@ var _scatter_rect: ColorRect = null
 ## cleared, so each draw only moves it part of the way: see _process.
 var _breathing_pass: SubViewport = null
 var _breathing_rect: ColorRect = null
-## How long since the breathing was last drawn, in seconds.
-var _breathing_time: float = 0.0
+## What the phosphors remember of the picture, for the afterglow. Never cleared, like the
+## breathing, so it eases towards what's on screen.
+var _memory_pass: SubViewport = null
+var _memory_rect: ColorRect = null
+## The afterglow: the light left where the picture has just gone darker.
+var _afterglow_pass: SubViewport = null
+var _afterglow_rect: ColorRect = null
+## How long since the passes that ease over time were last drawn, in seconds.
+var _easing_time: float = 0.0
+## True if the phosphors still remember a picture from before the afterglow was last off.
+var _memory_is_stale: bool = true
 ## The scan sag: a column, one pixel per row of the scatter picture, of how strained the
 ## set's voltage is by the time the beam reaches that row.
 var _sag_pass: SubViewport = null
@@ -182,17 +194,22 @@ func _propagate_input_event(event: InputEvent) -> bool:
 	return false
 
 
-## Draws the breathing, when it's due, by how much time has passed. That way it looks the same
-## at any frame rate. This only runs while the filter needs it.
+## Draws the passes that ease over time, when they're due, by how much time has passed. That way
+## they look the same at any frame rate. This only runs while the filter needs one of them.
 func _process(delta: float) -> void:
-	_breathing_time += delta
+	_easing_time += delta
 	# A little early is fine, or uneven frames at 60 a second would skip some.
-	if _breathing_time < _BREATHING_SECONDS * 0.9:
+	if _easing_time < _EASING_SECONDS * 0.9:
 		return
-	(_breathing_rect.material as ShaderMaterial).set_shader_parameter(&"ease_amount",
-		1.0 - exp(-_BREATHING_SPEED * _breathing_time))
-	_breathing_pass.render_target_update_mode = SubViewport.UPDATE_ONCE
-	_breathing_time = 0.0
+	if _needs_breathing():
+		_ease_pass(_breathing_pass, _breathing_rect, 1.0 - exp(-_BREATHING_SPEED * _easing_time))
+	if _preset_uses(&"afterglow"):
+		var fade_time: float = maxf(_preset_value(&"afterglow_time", 0.08), 0.001)
+		# All the way at first, or an old picture would show as a trail.
+		var amount: float = 1.0 if _memory_is_stale else 1.0 - exp(-_easing_time / fade_time)
+		_ease_pass(_memory_pass, _memory_rect, amount)
+		_memory_is_stale = false
+	_easing_time = 0.0
 #endregion
 
 #region Public Functions
@@ -287,6 +304,7 @@ func _update_filter() -> void:
 	crt_preset.set_shader_parameter(&"scatter_texture", _scatter_pass.get_texture())
 	crt_preset.set_shader_parameter(&"breathing_texture", _breathing_pass.get_texture())
 	crt_preset.set_shader_parameter(&"sag_texture", _sag_pass.get_texture())
+	crt_preset.set_shader_parameter(&"afterglow_texture", _afterglow_pass.get_texture())
 	crt_preset.set_shader_parameter(&"game_size", Vector2(resolution))
 	crt_preset.set_shader_parameter(&"view_scale", float(stretch_shrink))
 	crt_preset.set_shader_parameter(&"curvature", CrtPresets.CURVATURE)
@@ -298,7 +316,8 @@ func _update_filter() -> void:
 ## Makes the decoder, which reads the game's picture, then the glow's two blur passes (the
 ## first reads the picture as it reaches the tube, the second reads the first), then the
 ## glass scatter, which reads the second, then the breathing and the scan sag, which both
-## read the scatter. The decoder comes first, so it's drawn before the passes that read it.
+## read the scatter, then the phosphors' memory and the afterglow, which reads it. The decoder
+## comes first, so it's drawn before the passes that read it.
 func _build_glow_passes() -> void:
 	var holder: Node = Node.new()
 	holder.name = "Glow"
@@ -330,6 +349,13 @@ func _build_glow_passes() -> void:
 	_sag_rect = _add_pass(holder, "ScanSag", _SCAN_SAG)
 	(_sag_rect.material as ShaderMaterial).set_shader_parameter(&"source", _scatter_pass.get_texture())
 	_sag_pass = _sag_rect.get_parent() as SubViewport
+	# What these two read of the picture is set in _update_glow_passes(), like the first blur's.
+	_memory_rect = _add_pass(holder, "PhosphorMemory", _PHOSPHOR_MEMORY)
+	_memory_pass = _memory_rect.get_parent() as SubViewport
+	_memory_pass.render_target_clear_mode = SubViewport.CLEAR_MODE_NEVER
+	_afterglow_rect = _add_pass(holder, "Afterglow", _AFTERGLOW)
+	(_afterglow_rect.material as ShaderMaterial).set_shader_parameter(&"memory", _memory_pass.get_texture())
+	_afterglow_pass = _afterglow_rect.get_parent() as SubViewport
 
 
 ## Adds the edge glow behind the picture.
@@ -363,8 +389,10 @@ func _update_edge_glow() -> void:
 	glow.set_shader_parameter(&"vertical_curve", _preset_value(&"vertical_curve", 1.0))
 	glow.set_shader_parameter(&"corner_radius",
 		CrtPresets.CORNER_RADIUS * _preset_value(&"corner_roundness", 0.0))
-	glow.set_shader_parameter(&"tint",
-		color_temp * TvControls.contrast(_tv_level(Settings.CONTRAST)))
+	glow.set_shader_parameter(&"tint", color_temp)
+	glow.set_shader_parameter(&"contrast", TvControls.contrast(_tv_level(Settings.CONTRAST)))
+	glow.set_shader_parameter(&"contrast_limit", _preset_value(&"contrast_limit", 0.0))
+	glow.set_shader_parameter(&"breathing_texture", _breathing_pass.get_texture())
 
 
 ## Turns on the power light if the preset has one, and places it below the picture.
@@ -394,8 +422,8 @@ func _add_pass(holder: Node, pass_name: String, shader: Shader) -> ColorRect:
 ## only drawn while the filter needs it, so it costs nothing otherwise.
 func _update_glow_passes() -> void:
 	var radius: float = _preset_value(&"glow_radius", 10.0)
-	var needs_breathing: bool = _preset_uses(&"breathing") or _preset_uses(&"bright_distortion") \
-			or _preset_uses(&"brightness_limit")
+	var needs_breathing: bool = _needs_breathing()
+	var needs_afterglow: bool = _preset_uses(&"afterglow")
 	var needs_sag: bool = _preset_uses(&"scan_sag")
 	var needs_scatter: bool = needs_breathing or needs_sag or _preset_uses(&"glass_scatter")
 	var needs_glow: bool = needs_scatter or _preset_uses(&"glow")
@@ -420,7 +448,7 @@ func _update_glow_passes() -> void:
 	var scatter_size: Vector2i = resolution / _SCATTER_SHRINK
 	_scatter_pass.size = scatter_size
 	_scatter_pass.render_target_update_mode = _update_mode(needs_scatter)
-	set_process(needs_breathing)
+	set_process(needs_breathing or needs_afterglow)
 	_scatter_rect.size = Vector2(scatter_size)
 	(_scatter_rect.material as ShaderMaterial).set_shader_parameter(&"game_size", Vector2(resolution))
 	_sag_pass.size = Vector2i(1, scatter_size.y)
@@ -429,6 +457,25 @@ func _update_glow_passes() -> void:
 	var sag: ShaderMaterial = _sag_rect.material as ShaderMaterial
 	sag.set_shader_parameter(&"rows", scatter_size.y)
 	sag.set_shader_parameter(&"recovery", _preset_value(&"scan_sag_recovery", 0.5))
+	if not needs_afterglow or _memory_pass.size != resolution:
+		_memory_is_stale = true
+	for rect: ColorRect in [_memory_rect, _afterglow_rect]:
+		(rect.get_parent() as SubViewport).size = resolution
+		rect.size = Vector2(resolution)
+		(rect.material as ShaderMaterial).set_shader_parameter(&"source", _signal_texture())
+	_afterglow_pass.render_target_update_mode = _update_mode(needs_afterglow)
+
+
+## True if the preset uses anything that follows the whole picture's brightness.
+func _needs_breathing() -> bool:
+	return _preset_uses(&"breathing") or _preset_uses(&"bright_distortion") \
+			or _preset_uses(&"brightness_limit") or _preset_uses(&"contrast_limit")
+
+
+## Draws a pass that eases over time once, amount of the way to what it's following.
+func _ease_pass(pass_viewport: SubViewport, rect: ColorRect, amount: float) -> void:
+	(rect.material as ShaderMaterial).set_shader_parameter(&"ease_amount", amount)
+	pass_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 ## How far one of the TV's controls is from its middle, from -1 to 1.
