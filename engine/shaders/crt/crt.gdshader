@@ -42,6 +42,8 @@ uniform sampler2D game_picture : hint_default_black, filter_nearest, repeat_disa
 // How far down the picture the world's origin is, in game pixels. The teeth are counted from
 // there, so they scroll with the world. Fixed to the screen, they'd flicker as it scrolls.
 uniform int world_top = 0;
+// How much of the grille wires shows. They're hidden while the picture scrolls.
+uniform float wires_shown = 1.0;
 
 group_uniforms Scanlines;
 // How dark the gaps between lines get. 0 means no scanlines.
@@ -78,10 +80,10 @@ uniform float mask_strength : hint_range(0.0, 1.0) = 0.0;
 // Bright phosphors glow past the mask's gaps, so the pattern fades on bright colours (such
 // as white text) and shows most in mid-tones. How much of it is gone at full white.
 uniform float mask_highlight_fade : hint_range(0.0, 1.0, 0.05) = 0.7;
-// An aperture grille is held steady by two thin wires stretched across it, which show as
-// faint dark lines about a third of the way down and up. How dark they are (0 is none).
-// They're part of the tube, so they stay put while the picture moves.
-uniform float grille_wires : hint_range(0.0, 0.5, 0.01) = 0.0;
+// An aperture grille is held steady by two thin wires stretched across it, which show very
+// faintly on near-white areas. Drawn as two lines of the picture, a third of the way down and
+// up, that are slightly darker. How much darker (0.01 is 1%, and 0 is none).
+uniform float grille_wires : hint_range(0.0, 0.1, 0.005) = 0.0;
 // How wide one set of red, green and blue is, in game pixels, so the mask keeps a real
 // tube's size at any window size: fine on a studio monitor, coarse on a small cheap set.
 // Each stripe is a whole number of window pixels, and never less than one, so a fine
@@ -217,26 +219,44 @@ vec3 fetch(sampler2D tex, vec2 pixel) {
 	return c * c;
 }
 
-// The colour at a point in game pixels (pixel centres sit at .5), blended with its
-// neighbours as much as soft says, across and down: none at 0, smoothly at 1.
-vec3 beam(sampler2D tex, vec2 point, vec2 soft) {
-	vec2 q = point - 0.5;
-	vec2 base = floor(q);
-	soft = max(soft, vec2(0.001));
-	vec2 t = smoothstep(0.5 - soft * 0.5, 0.5 + soft * 0.5, fract(q));
-	vec3 top = mix(fetch(tex, base), fetch(tex, base + vec2(1.0, 0.0)), t.x);
-	vec3 bottom = mix(fetch(tex, base + vec2(0.0, 1.0)), fetch(tex, base + vec2(1.0, 1.0)), t.x);
-	return mix(top, bottom, t.y);
+// Part of three lines, side to side only: red's from row.r, green's from row.g and blue's from
+// row.b, each at its own place along the line, x. The three beams can land out of line.
+vec3 row_signal(sampler2D tex, vec3 x, vec3 row, float soft) {
+	vec3 q = x - 0.5;
+	vec3 base = floor(q);
+	vec3 t = smoothstep(vec3(0.5 - soft * 0.5), vec3(0.5 + soft * 0.5), q - base);
+	if (row.r == row.b && base.r == base.b && base.r == base.g) {
+		return mix(fetch(tex, vec2(base.g, row.g)), fetch(tex, vec2(base.g + 1.0, row.g)), t);
+	}
+	return vec3(
+		mix(fetch(tex, vec2(base.r, row.r)).r, fetch(tex, vec2(base.r + 1.0, row.r)).r, t.r),
+		mix(fetch(tex, vec2(base.g, row.g)).g, fetch(tex, vec2(base.g + 1.0, row.g)).g, t.g),
+		mix(fetch(tex, vec2(base.b, row.b)).b, fetch(tex, vec2(base.b + 1.0, row.b)).b, t.b));
 }
 
-// The colour at a point, with red and blue pulled out of line with green: red by
-// misalign, blue the opposite way.
-vec3 signal(sampler2D tex, vec2 point, vec2 soft, vec2 misalign) {
-	if (misalign == vec2(0.0)) {
-		return beam(tex, point, soft);
+// What the beams draw along a row: its colours, with the sharpness, ghost and saturation.
+// swell is the bloom's light, which is the same for every row near here.
+vec3 row_colour(sampler2D tex, vec3 x, vec3 row, float soft, vec3 swell) {
+	vec3 colour = row_signal(tex, x, row, soft);
+	if (sharpness > 0.0) {
+		// Compared with the average half a game pixel either side: on flat colour that's
+		// the same, so nothing changes; at an edge the difference pushes the bright side
+		// brighter and the dark side darker, in rims half a game pixel wide.
+		vec3 left = row_signal(tex, x - 0.5, row, soft);
+		vec3 right = row_signal(tex, x + 0.5, row, soft);
+		colour = max(colour + sharpness * (colour - 0.5 * (left + right)), vec3(0.0));
 	}
-	return vec3(beam(tex, point + misalign, soft).r, beam(tex, point, soft).g,
-		beam(tex, point - misalign, soft).b);
+	if (ghosting > 0.0) {
+		colour += row_signal(tex, x - ghost_offset, row, soft) * ghosting;
+	}
+	colour += swell;
+	if (saturation != 1.0) {
+		// On the signal, before the scanlines and mask, so it doesn't deepen the mask's
+		// own coloured stripes.
+		float grey = dot(colour, vec3(0.2126, 0.7152, 0.0722));
+		colour = max(mix(vec3(grey), colour, saturation), vec3(0.0));
+	}
+	return colour;
 }
 
 // How bright a row of the picture is, from 0 to 1, read from the glass scatter's blurred
@@ -283,14 +303,19 @@ float scanline(float f, float width, float scale) {
 	return sum / 3.0;
 }
 
-// How much of a row a scanline's beam lights on average, at this width: what the
-// scanlines take away, so it can be given back exactly. (The area under the beam's
-// curve, out to half a row each side; erf is approximated.)
-float scanline_coverage(float width) {
-	float x = 0.5 / (1.41421 * width);
-	float x2 = x * x;
-	float e = sqrt(1.0 - exp(-x2 * (1.27324 + 0.147 * x2) / (1.0 + 0.147 * x2)));
-	return width * 2.50663 * e;
+// The light one line's three beams leave at a distance from its middle, in rows. Each beam
+// is as thick as its own colour is bright, and reaches past its row into the ones beside it.
+// However thick it is, it gives off the same light in all: a thicker one spreads it more.
+vec3 beam_light(vec3 colour, vec3 distance_from_line, float scale) {
+	vec3 width = scanline_width * (1.0 + bright_line_widen * clamp(colour, vec3(0.0), vec3(1.0)));
+	float spread = 1.0 / (3.0 * scale);
+	vec3 sum = vec3(0.0);
+	for (int i = -1; i <= 1; i++) {
+		// Averaged over the window pixel, as in scanline().
+		vec3 d = (distance_from_line + float(i) * spread) / width;
+		sum += exp(-0.5 * d * d);
+	}
+	return colour * sum / (3.0 * 2.50663 * width);
 }
 
 // Leaves each channel alone up to knee, then eases it towards 1 instead of clipping it
@@ -575,44 +600,34 @@ void fragment() {
 		vec2(1.0 / scale)), 0.0, 1.0);
 	// Fringing is the same everywhere; convergence error grows towards the edges.
 	vec2 misalign = vec2(colour_fringing, 0.0) + convergence * bezel * sqrt(edge);
-	vec3 colour = signal(signal_texture, point, soft, misalign);
-	if (sharpness > 0.0) {
-		// Compared with the average half a game pixel either side: on flat colour that's
-		// the same, so nothing changes; at an edge the difference pushes the bright side
-		// brighter and the dark side darker, in rims half a game pixel wide.
-		vec3 left = signal(signal_texture, point - vec2(0.5, 0.0), soft, misalign);
-		vec3 right = signal(signal_texture, point + vec2(0.5, 0.0), soft, misalign);
-		colour = max(colour + sharpness * (colour - 0.5 * (left + right)), vec3(0.0));
-	}
-	if (ghosting > 0.0) {
-		colour += beam(signal_texture, point - vec2(ghost_offset, 0.0), soft) * ghosting;
-	}
+	vec3 swell = vec3(0.0);
 	if (bloom > 0.0) {
-		vec3 swell = diffuse(signal_texture, point, bloom_radius, 12);
-		colour += max(swell - bloom_threshold, vec3(0.0)) * bloom;
+		swell = max(diffuse(signal_texture, point, bloom_radius, 12) - bloom_threshold, vec3(0.0)) * bloom;
 	}
-	if (saturation != 1.0) {
-		// On the signal, before the scanlines and mask, so it doesn't deepen the mask's
-		// own coloured stripes.
-		float grey = dot(colour, vec3(0.2126, 0.7152, 0.0722));
-		colour = max(mix(vec3(grey), colour, saturation), vec3(0.0));
-	}
+	// Where red, green and blue each are: red is out of line one way and blue the other. Their
+	// lines shift with them, not just their picture. Otherwise they'd change rows away from the
+	// gap between lines, as broken coloured dashes.
+	vec3 beam_x = point.x + vec3(misalign.x, 0.0, -misalign.x);
+	vec3 beam_y = point.y + vec3(misalign.y, 0.0, -misalign.y);
+	vec3 row = floor(beam_y);
+	// How far below the middle of its row, from -0.5 to 0.5.
+	vec3 below = beam_y - row - 0.5;
+	vec3 here = row_colour(signal_texture, beam_x, row, soft.x, swell);
+	vec3 row_above = row_colour(signal_texture, beam_x, row - 1.0, soft.x, swell);
+	vec3 row_below = row_colour(signal_texture, beam_x, row + 1.0, soft.x, swell);
+	// The picture without its scanlines.
+	vec3 colour = mix(here, mix(row_above, row_below, step(vec3(0.0), below)),
+		smoothstep(vec3(0.5 - soft.y * 0.5), vec3(0.5 + soft.y * 0.5), abs(below)));
 
+	// How bright the picture is here, before the scanlines and mask cut it up.
+	float picture_light = dot(colour, vec3(0.299, 0.587, 0.114));
 	if (scanline_strength > 0.0) {
-		float lum = clamp(dot(colour, vec3(0.299, 0.587, 0.114)), 0.0, 1.0);
-		float width = scanline_width * (1.0 + bright_line_widen * lum);
-		// The light the gaps lose goes into the line itself, so the average brightness
-		// stays the game's, however thick the line. A thicker bright line spreads its
-		// light more; it doesn't get brighter.
-		vec3 lines = vec3(scanline(fract(point.y) - 0.5, width, scale));
-		if (misalign.y != 0.0) {
-			// Red and blue beams that land off target draw their whole lines off target,
-			// not just their picture, so each colour's lines shift with it. Otherwise they'd
-			// change rows away from the gap between lines, as broken coloured dashes.
-			lines.r = scanline(fract(point.y + misalign.y) - 0.5, width, scale);
-			lines.b = scanline(fract(point.y - misalign.y) - 0.5, width, scale);
-		}
-		colour *= mix(vec3(1.0), lines / scanline_coverage(width), scanline_strength);
+		// Beams overlap, so a line's light is added to that of the ones above and below. That
+		// way bright lines spill into the gaps and over darker lines, and the average
+		// brightness stays the game's.
+		vec3 lines = beam_light(here, below, scale) + beam_light(row_above, below + 1.0, scale)
+			+ beam_light(row_below, below - 1.0, scale);
+		colour = mix(colour, lines, scanline_strength);
 	}
 	// Scattered light leaves the spot it came from, so it's taken away there before the
 	// haze spreads it: the glow and scatter move light around rather than adding it.
@@ -665,20 +680,20 @@ void fragment() {
 	// faintest grain in black areas into a grey haze.
 	colour = sqrt(max(colour, vec3(0.0)));
 	colour = pow(colour, vec3(gamma));
-	if (grille_wires > 0.0) {
+	if (grille_wires > 0.0 && wires_shown > 0.0) {
 		// Done here, on the colour as the screen shows it: earlier, the brightest parts
 		// are still past full white (the scanlines brighten each line's middle to make up
 		// for its gaps), and a dimmed value past white still shows as white. So the wires
 		// would vanish in exactly the bright areas where real ones show best. Before the
 		// glass level, which is light on the glass, in front of the wires.
-		// Measured on the bezel, so the wires stay put. A third of the way exactly would
-		// land on the dark gap between two scanlines, where there's no light to block, so
-		// they sit a little further out. How far this window pixel is from the nearer
-		// wire, in game pixels; each wire's shadow is about a third of a line thick, with
-		// soft edges a window pixel wide.
-		float from_wire = abs(abs(bezel.y) - 0.34) * 0.5 * game_size.y;
-		float shadow = clamp((0.17 - from_wire) * scale + 0.5, 0.0, 1.0);
-		colour = min(colour, vec3(1.0)) * (1.0 - grille_wires * shadow);
+		// Each wire darkens one whole line evenly, following its curve. A shadow of its own
+		// shape would darken part of a line, or the gap beside it, and look like a broken
+		// scanline.
+		float from_middle = floor(abs(point.y - 0.5 * game_size.y));
+		float shadow = from_middle == floor(game_size.y / 6.0) - 1.0 ? 1.0 : 0.0;
+		// Only near-white shows them: on anything darker or more colourful they blend in.
+		shadow *= smoothstep(0.8, 0.95, picture_light);
+		colour = min(colour, vec3(1.0)) * (1.0 - grille_wires * wires_shown * shadow);
 	}
 	colour = glass_level + colour * (1.0 - glass_level);
 	if (noise > 0.0 || colour_noise > 0.0) {

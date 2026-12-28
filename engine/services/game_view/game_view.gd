@@ -84,6 +84,10 @@ const _BREATHING_SPEED: float = 5.0
 ## The breathing is drawn at most about this often, in seconds. More often, each step would be
 ## too small for its pixel to store, and it would stop short.
 const _BREATHING_SECONDS: float = 1.0 / 60.0
+## How long the picture has to stop scrolling before the grille wires start to show, in seconds.
+const _WIRES_WAIT: float = 0.3
+## How long the grille wires then take to fade in, in seconds.
+const _WIRES_FADE: float = 0.5
 
 var _viewport: SubViewport = SubViewport.new()
 var _plain_picture: ShaderMaterial = ShaderMaterial.new()
@@ -119,6 +123,10 @@ var _edge_glow: ColorRect = ColorRect.new()
 var _power_light: PowerLight = PowerLight.new()
 ## Finds what the mouse is pointing at on a CRT preset's picture.
 var _pointer_map: PointerMap = PointerMap.new()
+## Where the world was on screen when last drawn, in whole game pixels.
+var _last_scroll: Vector2 = Vector2.ZERO
+## How long the picture has gone without scrolling, in seconds.
+var _still_time: float = 0.0
 ## Holds the current scene and the overlays. It pauses with the world. The view itself
 ## never pauses, so input still reaches the menus that run while the world is paused.
 var _game: Node = Node.new()
@@ -456,6 +464,19 @@ func _preset_uses(parameter: StringName) -> bool:
 	return crt_preset != null and _preset_value(parameter, 0.0) > 0.0
 
 
+## Hides the grille wires while the picture scrolls, and fades them in once it's still. They're
+## fixed to the screen, so the world sliding past behind them would look like a flicker.
+func _update_grille_wires() -> void:
+	if not _preset_uses(&"grille_wires"):
+		return
+	# Rounded the way the view snaps its picture to whole pixels.
+	var scroll: Vector2 = (_viewport.canvas_transform.origin + Vector2(0.5, 0.5)).floor()
+	_still_time = _still_time + get_process_delta_time() if scroll == _last_scroll else 0.0
+	_last_scroll = scroll
+	crt_preset.set_shader_parameter(&"wires_shown",
+		clampf((_still_time - _WIRES_WAIT) / _WIRES_FADE, 0.0, 1.0))
+
+
 ## Drawn every frame while needed, otherwise not at all.
 func _update_mode(needed: bool) -> SubViewport.UpdateMode:
 	return SubViewport.UPDATE_ALWAYS if needed else SubViewport.UPDATE_DISABLED
@@ -508,9 +529,11 @@ func _copy_render_settings(root: Window) -> void:
 #endregion
 
 #region Signal Handlers
-## Tells the CRT filter where the world is, so the teeth on colour edges scroll with it. It's done
-## just before drawing, once the camera has moved, or the teeth would be a frame behind.
+## Tells the CRT filter where the world is, so the teeth on colour edges scroll with it, and the
+## grille wires hide while it moves. It's done just before drawing, once the camera has moved, or
+## they would be a frame behind.
 func _on_frame_pre_draw() -> void:
+	_update_grille_wires()
 	if not _preset_uses(&"edge_sawtooth"):
 		return
 	# Rounded the way the view snaps its picture to whole pixels.
