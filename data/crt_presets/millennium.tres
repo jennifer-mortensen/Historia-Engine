@@ -9,13 +9,13 @@
 script = ExtResource("3_temp")
 display_name = "Cool"
 kelvin = 11000
-light = Vector3(0.571, 0.664, 1)
+light = Vector3(0.54, 0.684, 1)
 
 [sub_resource type="Resource" id="b"]
 script = ExtResource("3_temp")
 display_name = "Neutral"
 kelvin = 8000
-light = Vector3(0.766, 0.802, 1)
+light = Vector3(0.747, 0.836, 1)
 
 [sub_resource type="Resource" id="c"]
 script = ExtResource("3_temp")
@@ -37,6 +37,6 @@ material = ExtResource("2_material")
 color_temps = Array[ExtResource("3_temp")]([SubResource("a"), SubResource("b"), SubResource("c")])
 speakers = SubResource("speakers")
 control_defaults = Dictionary[StringName, int]({
-&"color_temp": 2
+&"color_temp": 1
 })
 missing_controls = Array[StringName]([&"sound_mode"])

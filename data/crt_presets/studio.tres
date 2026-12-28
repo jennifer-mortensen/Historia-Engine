@@ -18,7 +18,7 @@ light = Vector3(0.63, 0.753, 1)
 script = ExtResource("3_temp")
 display_name = "COL2"
 kelvin = 5600
-light = Vector3(1, 0.874, 0.776)
+light = Vector3(1, 0.907, 0.772)
 
 [resource]
 script = ExtResource("1_preset")
