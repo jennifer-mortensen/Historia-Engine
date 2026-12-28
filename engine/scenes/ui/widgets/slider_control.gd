@@ -50,8 +50,8 @@ func confirm(_option: ChoiceOption) -> void:
 	pass  # The whole scale is already in view, so there's nothing to confirm.
 
 
-func click(option: ChoiceOption, x: float) -> void:
-	var on_bar: float = x - _bar_left_of(option)
+func click(canvas: Control, option: ChoiceOption, x: float) -> void:
+	var on_bar: float = x - _bar_left_of(canvas, option)
 	if on_bar < 0.0:
 		if on_bar >= -(ARROW_WIDTH + PADDING):
 			move(option, -1)
@@ -91,7 +91,7 @@ func _number_width(canvas: Control, option: ChoiceOption) -> int:
 	return widest
 
 
-## Where the bar starts, from the control's left edge. The option's list supplies the theme.
-func _bar_left_of(option: ChoiceOption) -> int:
-	return _number_width(option.get_parent() as Control, option) + PADDING + ARROW_WIDTH + PADDING
+## Where the bar starts, from the control's left edge.
+func _bar_left_of(canvas: Control, option: ChoiceOption) -> int:
+	return _number_width(canvas, option) + PADDING + ARROW_WIDTH + PADDING
 #endregion

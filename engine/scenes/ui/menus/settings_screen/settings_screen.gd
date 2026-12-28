@@ -1,3 +1,4 @@
+class_name SettingsScreen
 extends Control
 ## The settings screen: a row of sections, and the open section's list of settings
 ## below. Changes show at once, but are only kept if the player saves them when asked on
@@ -41,6 +42,9 @@ var shows_game: bool = true:
 var _lists: Array[ChoiceList] = []
 ## The fade between the list and the game, or null before the first one.
 var _fade: Tween = null
+## Held because the sound display still reports while this screen is leaving the tree, when
+## it can no longer be looked up by name.
+@onready var _help_box: HelpBox = %HelpBox
 #endregion
 
 #region Engine Callbacks
@@ -62,6 +66,7 @@ func _ready() -> void:
 	# Picking a TV can change the screen's shape while the game shows.
 	%SafeArea.item_rect_changed.connect(_move_window)
 	_show_device(%Device.device())
+	%SoundDisplay.showing_changed.connect(_on_sound_display_showing_changed)
 	%Tabs.section_changed.connect(_on_section_changed)
 	%Tabs.entered.connect(_on_tabs_entered)
 	%Tabs.cancelled.connect(_on_tabs_cancelled)
@@ -225,6 +230,11 @@ func _list_area() -> Rect2:
 #region Signal Handlers
 func _on_section_changed(index: int) -> void:
 	_show_section(index)
+
+
+## The TV's display takes the help box's place, so it never covers the row being changed.
+func _on_sound_display_showing_changed(showing: bool) -> void:
+	_help_box.visible = not showing
 
 
 ## Rebinding Menu, or changing Prompt Type, changes what Reset's button is called.

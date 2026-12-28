@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CrtPreset" format=3 uid="uid://bvuoeic5f2vxh"]
+
+[ext_resource type="Script" uid="uid://b1plg0ys3p280" path="res://engine/resources/data_containers/crt_preset.gd" id="1_preset"]
+[ext_resource type="ShaderMaterial" uid="uid://bmwimd3okyeim" path="res://engine/shaders/crt/scanline_filter.tres" id="2_material"]
+
+[resource]
+script = ExtResource("1_preset")
+id = &"scanline_filter"
+display_name = "Scanline Filter"
+description = "Adds the faint scanlines of an old TV, and nothing else."
+material = ExtResource("2_material")

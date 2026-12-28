@@ -27,7 +27,10 @@ func _validate_property(property: Dictionary) -> void:
 #endregion
 
 #region Public Functions
+## Goes round the presets, leaving out Custom. Does nothing while disabled.
 func cycle(direction: int) -> void:
+	if disabled:
+		return
 	var last: int = _preset_names().size() - 1
 	var preset: int = _find_preset()
 	if preset == CUSTOM:

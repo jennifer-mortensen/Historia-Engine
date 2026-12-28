@@ -35,7 +35,7 @@ var view_scale: int:
 		return stretch_shrink
 ## The scene being played, such as the title screen or an area. Read it, don't set it.
 var scene: Node = null
-## The CRT preset the picture is drawn through: one of CrtPresets.ALL, or null for a
+## What the picture is drawn through: the material of a CrtPreset, or null for a
 ## clean picture. VideoDisplay sets it from the CRT Preset setting.
 var crt_preset: ShaderMaterial = null:
 	set(value):
@@ -117,6 +117,8 @@ var _sag_rect: ColorRect = null
 var _edge_glow: ColorRect = ColorRect.new()
 ## The power light on the front of the TV, just below the picture.
 var _power_light: PowerLight = PowerLight.new()
+## Finds what the mouse is pointing at on a CRT preset's picture.
+var _pointer_map: PointerMap = PointerMap.new()
 ## Holds the current scene and the overlays. It pauses with the world. The view itself
 ## never pauses, so input still reaches the menus that run while the world is paused.
 var _game: Node = Node.new()
@@ -136,6 +138,8 @@ func _init() -> void:
 	_build_glow_passes()
 	_build_edge_glow()
 	add_child(_power_light)
+	_pointer_map.name = "PointerMap"
+	add_child(_pointer_map)
 
 
 func _ready() -> void:
@@ -151,6 +155,23 @@ func _ready() -> void:
 	# Dialogue Manager adds its balloons to, and reads variables from, the current scene.
 	DialogueManager.get_current_scene = func() -> Node: return scene
 	_fit()
+
+
+## Godot asks this about each event before passing it to the game. On a CRT preset the picture
+## can be smaller than the view, bent and crooked, so a mouse event is moved to what the player
+## sees under the pointer, and passed on here instead.
+## Godot works out mouse_entered and mouse_exited itself, before this, so on a CRT preset they can
+## be wrong. Go by the position in the mouse events instead.
+func _propagate_input_event(event: InputEvent) -> bool:
+	var mouse: InputEventMouse = event as InputEventMouse
+	if mouse == null or crt_preset == null:
+		return true
+	var point: Vector2 = _pointer_map.picture_place(mouse.position / size) * Vector2(resolution)
+	# Scaling it as well keeps how far the mouse has moved in game pixels.
+	var shrink: float = 1.0 / picture_scale()
+	var to_picture: Transform2D = Transform2D(0.0, Vector2(shrink, shrink), 0.0, point - mouse.position * shrink)
+	_viewport.push_input(mouse.xformed_by(to_picture), true)
+	return false
 
 
 ## Draws the breathing, when it's due, by how much time has passed. That way it looks the same
@@ -246,6 +267,7 @@ func _update_filter() -> void:
 		material = _plain_picture if _needs_decoder() or contrast != 1.0 else null
 		_plain_picture.set_shader_parameter(&"signal_texture", _signal_texture())
 		_plain_picture.set_shader_parameter(&"contrast", contrast)
+		_pointer_map.update(null, resolution)
 		return
 	material = crt_preset
 	crt_preset.set_shader_parameter(&"signal_texture", _signal_texture())
@@ -261,6 +283,8 @@ func _update_filter() -> void:
 	crt_preset.set_shader_parameter(&"view_scale", float(stretch_shrink))
 	crt_preset.set_shader_parameter(&"curvature", CrtPresets.CURVATURE)
 	crt_preset.set_shader_parameter(&"corner_radius", CrtPresets.CORNER_RADIUS)
+	# Last, as it reads the preset.
+	_pointer_map.update(crt_preset, resolution)
 
 
 ## Makes the decoder, which reads the game's picture, then the glow's two blur passes (the

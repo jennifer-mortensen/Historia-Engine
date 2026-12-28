@@ -23,7 +23,7 @@ script = ExtResource("adjust")
 [node name="TvDisplay" parent="." unique_id=1310511002 instance=ExtResource("tvdisplay")]
 unique_name_in_owner = true
 
-[node name="List" type="Control" parent="." unique_id=1310511003]
+[node name="List" type="Control" parent="." unique_id=1310511003 node_paths=PackedStringArray("start_on")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(240, 56)
 layout_mode = 1
@@ -35,6 +35,7 @@ grow_vertical = 2
 script = ExtResource("list")
 visible_rows = 3
 box_row = 1
+start_on = NodePath("Contrast")
 arrow_placement = 1
 metadata/_custom_type_script = "uid://cxcrj3odc82iy"
 
@@ -43,7 +44,6 @@ metadata/_custom_type_script = "uid://cxcrj3odc82iy"
 [node name="UseTvSize" parent="List" unique_id=1310511005 instance=ExtResource("tvsize")]
 
 [node name="Contrast" type="Node" parent="List" unique_id=1310440211]
-unique_name_in_owner = true
 script = ExtResource("tvcontrol")
 setting = &"contrast"
 text = "Contrast"

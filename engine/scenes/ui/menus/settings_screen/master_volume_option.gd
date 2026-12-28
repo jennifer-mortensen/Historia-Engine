@@ -1,6 +1,6 @@
 @tool
 class_name MasterVolumeOption
-extends SettingOption
+extends SliderOption
 ## The Master volume row, which is also the TV's volume.
 
 #region Private Functions

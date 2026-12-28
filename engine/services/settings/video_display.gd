@@ -63,8 +63,7 @@ func _apply_aspect_ratio() -> void:
 
 
 func _apply_crt_preset() -> void:
-	var preset: int = Settings.get_value(Settings.CRT_PRESET)
-	GameView.crt_preset = null if preset == Settings.CrtPreset.OFF else CrtPresets.ALL[preset - 1]
+	GameView.crt_preset = Settings.current_crt_preset().material
 
 
 func _apply_tv_size() -> void:
@@ -78,7 +77,7 @@ func _apply_tv_controls() -> void:
 		if setting != Settings.COLOR_TEMP:
 			levels[setting] = (Settings.get_tv_control(setting) - middle) / middle
 	GameView.tv_controls = levels
-	GameView.color_temp = ColorTemps.light(Settings.get_value(Settings.CRT_PRESET),
+	GameView.color_temp = Settings.current_crt_preset().color_temp_light(
 		Settings.get_tv_control(Settings.COLOR_TEMP))
 
 

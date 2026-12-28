@@ -24,6 +24,9 @@ func _ready() -> void:
 	%LoadAdventure.chosen.connect(_on_load_adventure_chosen)
 	%QuitToMenu.chosen.connect(_on_quit_to_menu_chosen)
 	%QuitToDesktop.chosen.connect(_on_quit_to_desktop_chosen)
+	# The options that need saving. Suspending can't be done at all yet.
+	%SuspendAdventure.disabled = true
+	%LoadAdventure.disabled = not SaveSystem.has_saves()
 	Pause.request(Pause.Reason.MENU)
 	MenuStack.push(%List)
 	UiSounds.play(UiSoundBank.WINDOW_OPEN, UiSoundBank.BUS, UiSoundBank.Priority.SCREEN)

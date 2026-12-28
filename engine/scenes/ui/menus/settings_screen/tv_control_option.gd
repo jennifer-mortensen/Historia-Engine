@@ -30,7 +30,7 @@ func _tv_control_type() -> ControlType:
 
 
 ## The choices on a CRT preset.
-func _tv_choices(_preset: int) -> PackedStringArray:
+func _tv_choices(_preset: CrtPreset) -> PackedStringArray:
 	var numbers: PackedStringArray = []
 	for value in SETTINGS.MAX_TV_CONTROL + 1:
 		numbers.append(str(value))
@@ -45,14 +45,14 @@ func _reset() -> void:
 
 func _show_setting() -> void:
 	if Engine.is_editor_hint() or not is_node_ready():
-		choices = _tv_choices(SETTINGS.DEFAULTS[SETTINGS.CRT_PRESET])
+		choices = _tv_choices(CrtPresets.find(CrtPresets.DEFAULT))
 	else:
-		choices = _tv_choices(Settings.get_value(Settings.CRT_PRESET))
+		choices = _tv_choices(Settings.current_crt_preset())
 	super()
 
 
 func _default_value() -> Variant:
-	return SETTINGS.DEFAULTS[setting][SETTINGS.DEFAULTS[SETTINGS.CRT_PRESET]]
+	return SETTINGS.TV_CONTROL_DEFAULTS[setting]
 
 
 func _stored_value() -> Variant:

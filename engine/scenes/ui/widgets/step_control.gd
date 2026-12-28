@@ -45,7 +45,7 @@ func confirm(_option: ChoiceOption) -> void:
 	pass  # Every step is already in view, so there's nothing to confirm.
 
 
-func click(option: ChoiceOption, x: float) -> void:
+func click(_canvas: Control, option: ChoiceOption, x: float) -> void:
 	var block: int = floori((x - BLOCKS_LEFT) / BLOCK_SPACING)
 	if block < 0:
 		move(option, -1)

@@ -19,6 +19,7 @@
 [ext_resource type="Script" uid="uid://bmvt3unqvk12d" path="res://engine/scenes/ui/menus/settings_screen/window_scale_option.gd" id="scale"]
 [ext_resource type="Script" uid="uid://b1ksmpaomfnjg" path="res://engine/scenes/ui/menus/settings_screen/settings_screen.gd" id="screen"]
 [ext_resource type="Script" uid="uid://rm5bucjqo0p5" path="res://engine/scenes/ui/widgets/setting_option.gd" id="setting"]
+[ext_resource type="Script" uid="uid://bn2cwyr7os3uv" path="res://engine/scenes/ui/widgets/slider_option.gd" id="slideroption"]
 [ext_resource type="Script" uid="uid://bdgch8025xj71" path="res://engine/scenes/ui/widgets/section_tabs.gd" id="tabs"]
 [ext_resource type="Script" uid="uid://bjophyjshqv6w" path="res://engine/scenes/ui/menus/settings_screen/aspect_ratio_option.gd" id="aspect"]
 [ext_resource type="Script" uid="uid://bhmvdq26bfho2" path="res://engine/scenes/ui/menus/settings_screen/settings_backdrop.gd" id="backdrop"]
@@ -435,12 +436,14 @@ metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
 [node name="MenuRepeatDelay" parent="SafeArea/Lists/Gameplay" unique_id=1489189676 instance=ExtResource("10_speed")]
 setting = &"repeat_delay"
+use_custom_values = true
 values = [0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6]
 text = "Repeat Delay"
 help_text = "How long to hold a direction before the menu keeps moving. A fuller bar is longer."
 
 [node name="MenuRepeatSpeed" parent="SafeArea/Lists/Gameplay" unique_id=2101109107 instance=ExtResource("10_speed")]
 setting = &"repeat_interval"
+use_custom_values = true
 values = [0.24, 0.2, 0.17, 0.14, 0.12, 0.1, 0.08, 0.06, 0.05, 0.04, 0.03]
 text = "Repeat Speed"
 help_text = "How fast the menu moves while you hold a direction. A fuller bar is faster."
@@ -502,118 +505,73 @@ text = "Preset"
 skip_when_disabled = true
 metadata/_custom_type_script = "uid://nigt0g1rmf3d"
 
-[node name="KeyUp" type="Node" parent="SafeArea/Lists/Controls" unique_id=1831256721]
+[node name="Up" type="Node" parent="SafeArea/Lists/Controls" unique_id=1831256721]
 script = ExtResource("bind")
-setting = &"key_up"
+action = &"up"
 choice_help = PackedStringArray()
 text = "Up"
 help_text = "Move up."
 metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
-[node name="KeyDown" type="Node" parent="SafeArea/Lists/Controls" unique_id=1895841853]
+[node name="Down" type="Node" parent="SafeArea/Lists/Controls" unique_id=1895841853]
 script = ExtResource("bind")
-setting = &"key_down"
+action = &"down"
 choice_help = PackedStringArray()
 text = "Down"
 help_text = "Move down."
 metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
-[node name="KeyLeft" type="Node" parent="SafeArea/Lists/Controls" unique_id=959835635]
+[node name="Left" type="Node" parent="SafeArea/Lists/Controls" unique_id=959835635]
 script = ExtResource("bind")
-setting = &"key_left"
+action = &"left"
 choice_help = PackedStringArray()
 text = "Left"
 help_text = "Move left."
 metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
-[node name="KeyRight" type="Node" parent="SafeArea/Lists/Controls" unique_id=1485541349]
+[node name="Right" type="Node" parent="SafeArea/Lists/Controls" unique_id=1485541349]
 script = ExtResource("bind")
-setting = &"key_right"
+action = &"right"
 choice_help = PackedStringArray()
 text = "Right"
 help_text = "Move right."
 metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
-[node name="KeyConfirm" type="Node" parent="SafeArea/Lists/Controls" unique_id=1854005157]
+[node name="Confirm" type="Node" parent="SafeArea/Lists/Controls" unique_id=1854005157]
 script = ExtResource("bind")
-setting = &"key_confirm"
+action = &"confirm"
 choice_help = PackedStringArray()
 text = "Confirm"
 help_text = "Choose things, talk to people and continue messages."
 metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
-[node name="KeyCancel" type="Node" parent="SafeArea/Lists/Controls" unique_id=362224603]
+[node name="Cancel" type="Node" parent="SafeArea/Lists/Controls" unique_id=362224603]
 script = ExtResource("bind")
-setting = &"key_cancel"
+action = &"cancel"
 choice_help = PackedStringArray()
 text = "Cancel"
 help_text = "Go back, or show a whole message at once."
 metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
-[node name="KeyMenu" type="Node" parent="SafeArea/Lists/Controls" unique_id=1693302239]
+[node name="Menu" type="Node" parent="SafeArea/Lists/Controls" unique_id=1693302239]
 script = ExtResource("bind")
-setting = &"key_menu"
+action = &"menu"
 choice_help = PackedStringArray()
 text = "Menu"
 help_text = "Open the menu."
 metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
-[node name="KeyPreviousTab" type="Node" parent="SafeArea/Lists/Controls" unique_id=1682497785]
+[node name="PreviousTab" type="Node" parent="SafeArea/Lists/Controls" unique_id=1682497785]
 script = ExtResource("bind")
-setting = &"key_previous_tab"
+action = &"previous_tab"
 choice_help = PackedStringArray()
 text = "Previous Tab"
 help_text = "Go to the previous section of a menu."
 metadata/_custom_type_script = "uid://0pyal0yqd1s6"
 
-[node name="KeyNextTab" type="Node" parent="SafeArea/Lists/Controls" unique_id=821438510]
+[node name="NextTab" type="Node" parent="SafeArea/Lists/Controls" unique_id=821438510]
 script = ExtResource("bind")
-setting = &"key_next_tab"
-choice_help = PackedStringArray()
-text = "Next Tab"
-help_text = "Go to the next section of a menu."
-metadata/_custom_type_script = "uid://0pyal0yqd1s6"
-
-[node name="ButtonConfirm" type="Node" parent="SafeArea/Lists/Controls" unique_id=1839546184]
-script = ExtResource("bind")
-setting = &"button_confirm"
-for_controller = true
-choice_help = PackedStringArray()
-text = "Confirm"
-help_text = "Choose things, talk to people and continue messages."
-metadata/_custom_type_script = "uid://0pyal0yqd1s6"
-
-[node name="ButtonCancel" type="Node" parent="SafeArea/Lists/Controls" unique_id=1225031867]
-script = ExtResource("bind")
-setting = &"button_cancel"
-for_controller = true
-choice_help = PackedStringArray()
-text = "Cancel"
-help_text = "Go back, or show a whole message at once."
-metadata/_custom_type_script = "uid://0pyal0yqd1s6"
-
-[node name="ButtonMenu" type="Node" parent="SafeArea/Lists/Controls" unique_id=201090494]
-script = ExtResource("bind")
-setting = &"button_menu"
-for_controller = true
-choice_help = PackedStringArray()
-text = "Menu"
-help_text = "Open the menu."
-metadata/_custom_type_script = "uid://0pyal0yqd1s6"
-
-[node name="ButtonPreviousTab" type="Node" parent="SafeArea/Lists/Controls" unique_id=1819086749]
-script = ExtResource("bind")
-setting = &"button_previous_tab"
-for_controller = true
-choice_help = PackedStringArray()
-text = "Previous Tab"
-help_text = "Go to the previous section of a menu."
-metadata/_custom_type_script = "uid://0pyal0yqd1s6"
-
-[node name="ButtonNextTab" type="Node" parent="SafeArea/Lists/Controls" unique_id=934624333]
-script = ExtResource("bind")
-setting = &"button_next_tab"
-for_controller = true
+action = &"next_tab"
 choice_help = PackedStringArray()
 text = "Next Tab"
 help_text = "Go to the next section of a menu."
@@ -648,13 +606,11 @@ help_text = "A set of colors for menus and text boxes. Custom lets you pick your
 metadata/_custom_type_script = "uid://bebp455tvk7ta"
 
 [node name="Transparency" type="Node" parent="SafeArea/Lists/Theme" unique_id=611740447]
-script = ExtResource("setting")
+script = ExtResource("slideroption")
 setting = &"transparency"
-choices = PackedStringArray("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20")
-control_type = 2
 text = "Transparency"
 help_text = "An enhancement that makes menus see-through. Each step takes off 1% of their opacity."
-metadata/_custom_type_script = "uid://rm5bucjqo0p5"
+metadata/_custom_type_script = "uid://bn2cwyr7os3uv"
 
 [node name="ColorsHeading" type="Node" parent="SafeArea/Lists/Theme" unique_id=560318874]
 script = ExtResource("heading")
@@ -700,6 +656,7 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
-[node name="SoundDisplay" parent="." unique_id=1530227419 node_paths=PackedStringArray("list", "help_box") instance=ExtResource("sounddisplay")]
+[node name="SoundDisplay" parent="." unique_id=1530227419 node_paths=PackedStringArray("list", "display_area") instance=ExtResource("sounddisplay")]
+unique_name_in_owner = true
 list = NodePath("../SafeArea/Lists/Audio")
-help_box = NodePath("../SafeArea/HelpBox")
+display_area = NodePath("../SafeArea/HelpBox")

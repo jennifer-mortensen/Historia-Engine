@@ -17,6 +17,10 @@ extends Resource
 @export var start_tag: String = ""
 ## How the title screen looks and sounds. Leave empty for a plain title screen.
 @export var title_screen: TitleScreenStyle
+## The menu colors players start with, and go back to when they reset. It has to be one of the
+## presets in the settings: a shared one, or one of this campaign's own. Leave empty for the
+## first shared one, by name.
+@export var default_menu_theme: MenuTheme
 
 @export_group("Events")
 ## Runs when the player starts a new adventure, before the starting area loads. Use it

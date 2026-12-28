@@ -29,8 +29,8 @@ const PADDING: int = Screen.UI_HALF_UNIT
 @abstract func confirm(option: ChoiceOption) -> void
 
 
-## The player clicked the control. x is measured from its left edge.
-@abstract func click(option: ChoiceOption, x: float) -> void
+## The player clicked the control. x is measured from its left edge. canvas supplies the theme.
+@abstract func click(canvas: Control, option: ChoiceOption, x: float) -> void
 
 
 ## Plays the sound for a change the player made. direction is 1 if the choice went up the

@@ -70,8 +70,8 @@ func _on_new_adventure_chosen() -> void:
 
 
 func _on_settings_chosen() -> void:
-	var settings: Node = Screens.open(SETTINGS_SCREEN, self)
-	settings.set(&"shows_game", false)
+	var settings: SettingsScreen = Screens.open(SETTINGS_SCREEN, self) as SettingsScreen
+	settings.shows_game = false
 
 
 func _on_credits_chosen() -> void:

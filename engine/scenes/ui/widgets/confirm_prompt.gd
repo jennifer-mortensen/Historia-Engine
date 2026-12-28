@@ -45,7 +45,7 @@ func _open(question: String, default_answer: Answer) -> void:
 	%Yes.chosen.connect(_on_answer_chosen.bind(Answer.YES))
 	%No.chosen.connect(_on_answer_chosen.bind(Answer.NO))
 	%Answers.cancelled.connect(_on_answers_cancelled)
-	%Answers.select_at_once(1 if default_answer == Answer.NO else 0)
+	%Answers.select_at_once(%No if default_answer == Answer.NO else %Yes)
 	MenuStack.push(%Answers)
 	UiSounds.play(UiSoundBank.NOTICE, UiSoundBank.BUS, UiSoundBank.Priority.PROMPT)
 

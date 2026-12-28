@@ -46,6 +46,8 @@ var _seconds_left: float = SECONDS_TO_ANSWER
 ## What the player pressed. The prompt stays until they let go of it, so the press
 ## doesn't also do something in the menu underneath.
 var _pressed_code: int = NONE
+## Which controller that press came from.
+var _pressed_device: int = 0
 ## Shown above the question, after a key that can't be used.
 var _problem: String = ""
 #endregion
@@ -60,6 +62,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if _pressed_code != NONE:
+		# The release may never arrive: Godot drops what's held, without an event, when
+		# the game loses focus or a controller disconnects. Give up and change nothing.
+		if not _is_still_held():
+			_finished.emit(NONE)
 		return
 	_seconds_left -= delta
 	if _seconds_left <= 0.0:
@@ -83,6 +89,7 @@ func _input(event: InputEvent) -> void:
 		if code == _pressed_code and not event.is_pressed():
 			_finished.emit(code)
 	elif event.is_pressed() and not event.is_echo():
+		_pressed_device = event.device
 		_press(code)
 #endregion
 
@@ -118,6 +125,12 @@ func _code_of(event: InputEvent) -> int:
 	if not _for_controller and event is InputEventKey:
 		return event.physical_keycode
 	return NONE
+
+
+func _is_still_held() -> bool:
+	if _for_controller:
+		return Input.is_joy_button_pressed(_pressed_device, _pressed_code)
+	return Input.is_physical_key_pressed(_pressed_code)
 
 
 func _press(code: int) -> void:

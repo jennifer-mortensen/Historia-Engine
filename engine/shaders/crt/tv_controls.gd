@@ -4,7 +4,7 @@ extends Object
 ## How strong the TV's picture controls are: what the ends of each one do. A level is how
 ## far a control is from its middle, from -1 to 1, and 0 leaves the picture as it is.
 ## They adjust whatever the CRT preset does, and never replace it.
-## Color Temp isn't here, because it picks from a list: see ColorTemps.
+## Color Temp isn't here, because it picks from a list: see CrtPreset.color_temps.
 
 #region Constants
 ## How bright the picture's light is at each end. The low end stays readable, so the

@@ -77,5 +77,5 @@ func _click_option(index: int, row: Control, point: Vector2) -> void:
 	select(index)
 	var option: ChoiceOption = get_option(index) as ChoiceOption
 	if option != null and x >= 0.0:
-		option.control().click(option, x)
+		option.control().click(row, option, x)
 #endregion

@@ -1,8 +1,13 @@
 class_name SoundDisplay
 extends Node
 ## Shows the TV's own display for a moment when the player changes its volume or a sound
-## control in the Audio list. It takes the place of the help box, so it never covers the row
-## being changed. CRT presets that show nothing for sound leave the help box alone.
+## control in the list. It's drawn over Display Area, and says when it's showing so that the
+## screen can clear that space. CRT presets that show nothing for sound never show.
+
+#region Signals
+## The display appeared or went away. May repeat the same value.
+signal showing_changed(showing: bool)
+#endregion
 
 #region Constants
 ## How long the display stays after the last change, in seconds.
@@ -12,8 +17,8 @@ const SHOW_SECONDS: float = 2.0
 #region Exports
 ## The list with the sound controls.
 @export var list: ScrollList
-## Hidden while the display shows in its place.
-@export var help_box: Control
+## The space on screen the display takes.
+@export var display_area: Control
 #endregion
 
 #region Engine Callbacks
@@ -33,16 +38,16 @@ func _hide_display() -> void:
 	%Timer.stop()
 	if %TvDisplay.is_showing():
 		%TvDisplay.hide_overlay()
-	help_box.show()
+	showing_changed.emit(false)
 #endregion
 
 #region Signal Handlers
 func _on_sound_changed(_index: int, setting: StringName) -> void:
-	%TvDisplay.show_overlay(setting, Rect2i(help_box.get_global_rect()))
+	%TvDisplay.show_overlay(setting, Rect2i(display_area.get_global_rect()))
 	if not %TvDisplay.is_showing():
 		return
 	%TvDisplay.play_change_sound(setting)
-	help_box.hide()
+	showing_changed.emit(true)
 	%Timer.start()
 
 

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CrtPreset" format=3 uid="uid://djmd8h05apt0"]
+
+[ext_resource type="Script" uid="uid://b1plg0ys3p280" path="res://engine/resources/data_containers/crt_preset.gd" id="1_preset"]
+[ext_resource type="ShaderMaterial" uid="uid://tlla2f5kom0u" path="res://engine/shaders/crt/bedroom_tv.tres" id="2_material"]
+[ext_resource type="Script" uid="uid://bqrpckxe5xiw8" path="res://engine/resources/data_containers/tv_speakers.gd" id="4_speakers"]
+
+[sub_resource type="Resource" id="speakers"]
+script = ExtResource("4_speakers")
+lowest = 220.0
+highest = 5000.0
+boxiness = 1.1
+
+[resource]
+script = ExtResource("1_preset")
+id = &"bedroom"
+display_name = "Bedroom"
+description = "The old TV in the bedroom: fuzzy and flickering, with one small speaker. Needs a faster computer."
+is_tv = true
+notes = "One small speaker, so it's in mono. Kept gentle, because it's heard for hours."
+material = ExtResource("2_material")
+speakers = SubResource("speakers")
+control_defaults = Dictionary[StringName, int]({
+&"sound_mode": 1
+})
+missing_controls = Array[StringName]([&"sharpness", &"sound_mode", &"bass", &"treble", &"balance", &"surround"])

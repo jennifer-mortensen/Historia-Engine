@@ -8,6 +8,6 @@ func _tv_control_type() -> ControlType:
 	return ControlType.CYCLE
 
 
-func _tv_choices(_preset: int) -> PackedStringArray:
+func _tv_choices(_preset: CrtPreset) -> PackedStringArray:
 	return PackedStringArray(["Off", "On"])
 #endregion

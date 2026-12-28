@@ -81,6 +81,13 @@ enum ListStyle { MENU, DIALOG }
 		list_style = value
 		if is_node_ready():
 			_build()
+## The option the selection starts on. Leave empty for the first one. If the selection can't
+## stop on it, such as while it's hidden, that's the first one too.
+@export var start_on: MenuOption = null:
+	set(value):
+		start_on = value
+		if is_node_ready():
+			_build()
 @export var arrow_placement: ScrollArrows.Placement = ScrollArrows.Placement.BESIDE:
 	set(value):
 		arrow_placement = value
@@ -134,6 +141,8 @@ func _ready() -> void:
 	mouse_exited.connect(_hover.bind(-1))
 	_build()
 	if not Engine.is_editor_hint():
+		if start_on != null and start_on not in get_children():
+			push_error("ScrollList: %s starts on %s, which isn't one of its options." % [get_path(), start_on.name])
 		MenuStack.focus_changed.connect(_on_focus_changed)
 		active = MenuStack.has(self)
 
@@ -146,6 +155,17 @@ func _process(delta: float) -> void:
 	if was_walking:
 		_refresh()
 	_update_arrow_blink(delta)
+
+
+## Clears the highlight once the mouse is off the list. mouse_exited alone can miss that: Godot
+## sends it without knowing that a CRT preset can draw the picture smaller or bent, but the
+## mouse events themselves are right (see GameView).
+func _input(event: InputEvent) -> void:
+	if _hovered_index < 0 or not event is InputEventMouseMotion:
+		return
+	var motion: InputEventMouseMotion = make_input_local(event) as InputEventMouseMotion
+	if not Rect2(Vector2.ZERO, size).has_point(motion.position):
+		_hover(-1)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -215,8 +235,10 @@ func select(index: int) -> void:
 		_select(index)
 
 
-## Selects an option without scrolling to it or playing a sound.
-func select_at_once(index: int) -> void:
+## Selects an option without scrolling to it or playing a sound. Does nothing if the selection
+## can't stop on it.
+func select_at_once(option: MenuOption) -> void:
+	var index: int = _options.find(option)
 	if not can_select(index):
 		return
 	current_index = index
@@ -224,6 +246,11 @@ func select_at_once(index: int) -> void:
 	_jump_to_selection()
 	selection_changed.emit(current_index)
 	highlight_changed.emit()
+
+
+## Goes back to the option the selection starts on, without scrolling or a sound.
+func select_start() -> void:
+	select_at_once(get_option(_starting_index()))
 
 
 ## True if the selection can stop on this option.
@@ -240,7 +267,7 @@ func can_select(index: int) -> bool:
 	return not _skips_by_default()
 
 
-## Draws the menu again from its current options, starting from the first.
+## Draws the menu again from its current options, with the selection back at its start.
 func rebuild() -> void:
 	_hovered_index = -1
 	_build()
@@ -362,7 +389,7 @@ func _build() -> void:
 			remove_child(child)
 			child.queue_free()
 	_rows.clear()
-	current_index = _first_selectable()
+	current_index = _starting_index()
 	_scroll.jump_to(current_index)
 	_blink_time = 0.0
 
@@ -612,6 +639,12 @@ func _collect_options() -> Array[MenuOption]:
 	return found
 
 
+## Where the selection starts: on Start On, or else the first option it can stop on.
+func _starting_index() -> int:
+	var chosen: int = _options.find(start_on)
+	return chosen if can_select(chosen) else _first_selectable()
+
+
 ## The first option the selection can stop on, or 0 if there isn't one.
 func _first_selectable() -> int:
 	for index in _options.size():
@@ -671,17 +704,17 @@ func _on_child_order_changed() -> void:
 
 
 ## An option's text, disabled or hidden state changed. In the editor, this always goes back
-## to the first option that can be selected, so the preview shows how the menu opens.
+## to the option the selection starts on, so the preview shows how the menu opens.
 func _on_option_changed() -> void:
 	if _collect_options() != _options:
 		# One was hidden or shown. Keep the selection, if it's still there.
 		var selected: MenuOption = selected_option()
 		rebuild()
-		select_at_once(_options.find(selected))
+		select_at_once(selected)
 		return
 	_measure()
 	if Engine.is_editor_hint() or not can_select(current_index):
-		current_index = _first_selectable()
+		current_index = _starting_index()
 		_jump_to_selection()
 		selection_changed.emit(current_index)
 	_refresh()

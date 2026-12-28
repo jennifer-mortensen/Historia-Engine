@@ -44,11 +44,11 @@ func _unhandled_input(event: InputEvent) -> void:
 #endregion
 
 #region Public Functions
-## Shows this and gives it focus. It starts on Contrast, past the rows that are also in the
-## Video list, because the player has just come down past those.
+## Shows this and gives it focus. The list always opens on its Start On row, which is past the
+## rows that are also in the Video list, because the player has just come down past those.
 func open() -> void:
 	show()
-	%List.select_at_once(%Contrast.get_index())
+	%List.select_start()
 	MenuStack.push(%List)
 
 

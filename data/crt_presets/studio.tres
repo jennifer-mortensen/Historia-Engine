@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="CrtPreset" format=3 uid="uid://dd5kuohvumt02"]
+
+[ext_resource type="Script" uid="uid://b1plg0ys3p280" path="res://engine/resources/data_containers/crt_preset.gd" id="1_preset"]
+[ext_resource type="ShaderMaterial" uid="uid://c1gtcrx1yno1e" path="res://engine/shaders/crt/studio_monitor.tres" id="2_material"]
+[ext_resource type="Script" uid="uid://dperhky1y6mmi" path="res://engine/resources/data_containers/color_temp.gd" id="3_temp"]
+
+[sub_resource type="Resource" id="a"]
+script = ExtResource("3_temp")
+display_name = "STD"
+kelvin = 6500
+light = Vector3(1, 1, 1)
+
+[sub_resource type="Resource" id="b"]
+script = ExtResource("3_temp")
+display_name = "COL1"
+kelvin = 9300
+light = Vector3(0.63, 0.753, 1)
+
+[sub_resource type="Resource" id="c"]
+script = ExtResource("3_temp")
+display_name = "COL2"
+kelvin = 5600
+light = Vector3(1, 0.874, 0.776)
+
+[resource]
+script = ExtResource("1_preset")
+id = &"studio"
+display_name = "Studio"
+description = "A fine studio screen: sharp and flat, with a soft glow. Needs a faster computer."
+is_tv = true
+notes = "Its color temperatures are D65, D93 and D56. No speakers, because its sound comes out of good ones beside it."
+material = ExtResource("2_material")
+color_temps = Array[ExtResource("3_temp")]([SubResource("a"), SubResource("b"), SubResource("c")])

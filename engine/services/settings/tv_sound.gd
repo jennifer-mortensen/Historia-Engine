@@ -72,7 +72,7 @@ func _bus() -> int:
 
 
 func _apply() -> void:
-	var speakers: Dictionary = TvSpeakers.ALL[Settings.get_value(Settings.CRT_PRESET)]
+	var speakers: TvSpeakers = Settings.current_crt_preset().speakers
 	var bass: float = _level(Settings.BASS)
 	var treble: float = _level(Settings.TREBLE)
 	var balance: float = _level(Settings.BALANCE)
@@ -87,7 +87,7 @@ func _apply() -> void:
 	_bass.gain = db_to_linear(bass * TONE_RANGE_DB / 2.0)
 	_treble.gain = db_to_linear(treble * TONE_RANGE_DB / 2.0)
 	_balance.pan = balance
-	if not speakers.is_empty():
+	if speakers != null:
 		_low_cut.cutoff_hz = speakers.lowest
 		_low_cut.resonance = speakers.boxiness
 		_high_cut.cutoff_hz = speakers.highest
@@ -95,11 +95,11 @@ func _apply() -> void:
 	_use(_width, mono or surround or not _width_cleared)
 	_use(_bass, bass != 0.0)
 	_use(_treble, treble != 0.0)
-	_use(_low_cut, not speakers.is_empty())
-	_use(_high_cut, not speakers.is_empty())
+	_use(_low_cut, speakers != null)
+	_use(_high_cut, speakers != null)
 	_use(_balance, balance != 0.0)
 	# Only these can make the sound louder.
-	_use(_limiter, surround or bass > 0.0 or treble > 0.0 or balance != 0.0 or not speakers.is_empty())
+	_use(_limiter, surround or bass > 0.0 or treble > 0.0 or balance != 0.0 or speakers != null)
 
 
 ## Plays a moment of silence through _width before Surround can use it. In Godot 4.8 its delay starts

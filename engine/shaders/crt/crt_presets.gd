@@ -1,7 +1,10 @@
+@tool
+@abstract
 class_name CrtPresets
-## The CRT presets, and the amounts they all share. Each preset is a
-## ShaderMaterial in this folder using crt.gdshader; GameView wears one as its material.
-## Tune a preset by opening its .tres in the Inspector.
+extends Object
+## The CRT presets, and the amounts their filters share. Each is a CrtPreset file in
+## data/crt_presets. Tune how one looks by opening its material in the Inspector; GameView
+## wears that material.
 ##
 ## The curvature and corner radius live here, not in the presets, because the curvature
 ## guide reads them too: keeping them in one place means the guide and the shader never
@@ -17,22 +20,33 @@ const CURVATURE: Vector2 = Vector2(0.015, 0.02)
 ## at a preset's corner_roundness of 1. Later, flatter tubes use a fraction of it.
 const CORNER_RADIUS: float = 10.0
 
-## The presets, in the order of Settings.CrtPreset (after Off).
-const ALL: Array[ShaderMaterial] = [
-	preload("res://engine/shaders/crt/scanline_filter.tres"),
-	preload("res://engine/shaders/crt/studio_monitor.tres"),
-	preload("res://engine/shaders/crt/living_room_tv.tres"),
-	preload("res://engine/shaders/crt/millennium.tres"),
-	preload("res://engine/shaders/crt/bedroom_tv.tres"),
+## The ID of the preset the game starts with.
+const DEFAULT: StringName = &"scanline_filter"
+## Every preset, in the order the settings show them. Nothing else depends on the order.
+const ALL: Array[CrtPreset] = [
+	preload("res://data/crt_presets/off.tres"),
+	preload("res://data/crt_presets/scanline_filter.tres"),
+	preload("res://data/crt_presets/studio.tres"),
+	preload("res://data/crt_presets/living_room.tres"),
+	preload("res://data/crt_presets/millennium.tres"),
+	preload("res://data/crt_presets/bedroom.tres"),
 ]
 #endregion
 
 #region Public Functions
-## How big a preset's TV is next to the biggest one, which fills the screen at 1. Also 1 with no
-## preset, or for one that isn't a TV.
-static func tv_size(preset: ShaderMaterial) -> float:
-	if preset == null:
+## The preset with an ID, or null if there isn't one.
+static func find(id: StringName) -> CrtPreset:
+	for preset in ALL:
+		if preset.id == id:
+			return preset
+	return null
+
+
+## How big a preset's TV is next to the biggest one, which fills the screen at 1. Goes by the
+## preset's material. Also 1 with no material, or for one that isn't a TV.
+static func tv_size(material: ShaderMaterial) -> float:
+	if material == null:
 		return 1.0
-	var size: Variant = preset.get_shader_parameter(&"tv_size")
+	var size: Variant = material.get_shader_parameter(&"tv_size")
 	return 1.0 if size == null else float(size)
 #endregion

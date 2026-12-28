@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CrtPreset" format=3 uid="uid://btj6h5aqcnrru"]
+
+[ext_resource type="Script" uid="uid://b1plg0ys3p280" path="res://engine/resources/data_containers/crt_preset.gd" id="1_preset"]
+
+[resource]
+script = ExtResource("1_preset")
+id = &"off"
+display_name = "Off"
+description = "A clean, sharp picture."

@@ -46,6 +46,9 @@ func is_held(reason: Reason) -> bool:
 
 #region Private Functions
 func _apply() -> void:
+	# While the game quits, this can leave the tree before the menus that release it.
+	if not is_inside_tree():
+		return
 	var paused: bool = is_paused()
 
 	if get_tree().paused == paused:

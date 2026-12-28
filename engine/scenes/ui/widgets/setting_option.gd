@@ -15,6 +15,7 @@ const SETTINGS: Script = preload("res://engine/services/settings/settings.gd")
 @export var setting: StringName = &"":
 	set(value):
 		setting = value
+		update_configuration_warnings()
 		_show_setting()
 ## The value each choice stands for, in the same order. Leave empty for on/off
 ## settings (off first) and enums, which go by the order of the choices.
@@ -32,10 +33,20 @@ const SETTINGS: Script = preload("res://engine/services/settings/settings.gd")
 
 #region Engine Callbacks
 func _ready() -> void:
+	if not Engine.is_editor_hint() and not SETTINGS.DEFAULTS.has(setting):
+		push_error("SettingOption: %s shows '%s', which isn't a setting. Was it renamed?" % [get_path(), setting])
 	super()
 	_show_setting()
 	if not Engine.is_editor_hint():
 		Settings.changed.connect(_on_setting_changed)
+
+
+## Marks the row in the Scene dock if its setting is gone, such as after being renamed. An empty
+## one is fine there: that's a blueprint, for each menu to fill in.
+func _get_configuration_warnings() -> PackedStringArray:
+	if setting.is_empty() or SETTINGS.DEFAULTS.has(setting):
+		return []
+	return ["'%s' isn't a setting. If it was renamed, pick its new name in Setting." % setting]
 
 
 func _validate_property(property: Dictionary) -> void:

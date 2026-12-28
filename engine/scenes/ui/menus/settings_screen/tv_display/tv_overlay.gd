@@ -1,9 +1,9 @@
 @abstract
 class_name TvOverlay
 extends Control
-## A TV's own display of its volume and controls. Each TV in TvDisplay has one, which decides what it
-## shows and how it looks. Its colors don't have to be on the NES palette, because it's the
-## TV drawing them, not the game.
+## A TV's own display of its volume and controls. Every TV has one in tv_display.tscn,
+## which decides what it shows and how it looks. Its colors don't have to be on the NES
+## palette, because it's the TV drawing them, not the game.
 
 #region Constants
 ## What's selected when it's the reset, rather than a control.
@@ -19,6 +19,11 @@ const OUTLINE: Color = Color.BLACK
 #endregion
 
 #region Exports
+## The CRT preset whose TV this belongs to.
+@export var preset: CrtPreset = null
+## Whether this shows only the volume and the sound controls, for a TV whose sound comes from
+## somewhere else. The TV has another display for its picture.
+@export var sound_only: bool = false
 ## What this TV calls each of its controls, and its volume (master_volume), by setting. Leave
 ## out any it doesn't have.
 @export var names: Dictionary[StringName, String] = {}
@@ -84,7 +89,7 @@ static func _highest_value_of(what: StringName) -> int:
 func _choice_names(what: StringName) -> PackedStringArray:
 	match what:
 		Settings.COLOR_TEMP:
-			return ColorTemps.names(Settings.get_value(Settings.CRT_PRESET))
+			return Settings.current_crt_preset().color_temp_names()
 		Settings.SURROUND:
 			return PackedStringArray([off_name, on_name])
 	return PackedStringArray()

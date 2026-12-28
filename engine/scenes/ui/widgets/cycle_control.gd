@@ -27,7 +27,7 @@ func confirm(option: ChoiceOption) -> void:
 	option.cycle(1)
 
 
-func click(option: ChoiceOption, _x: float) -> void:
+func click(_canvas: Control, option: ChoiceOption, _x: float) -> void:
 	option.choose()  # The same as confirming it.
 
 
