@@ -16,12 +16,16 @@ const BLANK: String = "(says nothing)"
 const FADED: Color = Color(1.0, 1.0, 1.0, 0.4)
 const NORMAL: Color = Color(1.0, 1.0, 1.0, 0.85)
 const EDITOR_WIDTH: int = 360
+## The script editor's own shortcuts, so these follow any keys the author has changed.
+const FIND_SHORTCUT: String = "script_text_editor/find"
+const REPLACE_SHORTCUT: String = "script_text_editor/replace"
 
 var _store: TextStore
 ## The IDs the list was last built from, and each one's row. Some may be hidden by the search.
 var _built_ids: Array[StringName] = []
 var _items: Dictionary[StringName, TreeItem] = {}
 var _selected: StringName = &""
+var _find_shortcut: Shortcut = EditorInterface.get_editor_settings().get_shortcut(FIND_SHORTCUT)
 
 var _search: LineEdit = LineEdit.new()
 var _campaign_label: Label = Label.new()
@@ -56,8 +60,22 @@ func _notification(what: int) -> void:
 		return
 	if is_visible_in_tree():
 		refresh()
+		_search.grab_focus()  # The shortcuts only work while the focus is in this tab.
 	else:
 		_line_editor.lock_engine_text()
+
+
+## Moves to the search box, but only while the author is working in this tab.
+func _shortcut_input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not event.is_pressed() or event.is_echo():
+		return
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	if focused == null or not is_ancestor_of(focused):
+		return
+	if _find_shortcut.matches_event(event):
+		_search.grab_focus()
+		_search.select_all()
+		accept_event()
 
 
 ## Shows the tables as they are now. The rows are only rebuilt when lines come or go, so
@@ -83,6 +101,8 @@ func _build_toolbar() -> void:
 	toolbar.add_child(_search)
 	var replace_button: Button = Button.new()
 	replace_button.text = "Find and Replace"
+	replace_button.shortcut = EditorInterface.get_editor_settings().get_shortcut(REPLACE_SHORTCUT)
+	replace_button.shortcut_context = self
 	replace_button.pressed.connect(_replace_dialog.ask)
 	toolbar.add_child(replace_button)
 	var add_button: Button = Button.new()
