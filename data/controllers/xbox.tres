@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="ControllerProfile" format=3 uid="uid://bnfdtkda8xhh"]
+
+[ext_resource type="Script" uid="uid://b2egvp3dsnkh" path="res://engine/resources/data_containers/controller_profile.gd" id="profile"]
+[ext_resource type="Script" uid="uid://bbj8cfy8m8jn" path="res://engine/resources/data_containers/controller_button.gd" id="button"]
+[ext_resource type="Texture2D" uid="uid://bae0pqgmetpap" path="res://assets/textures/ui/buttons/xbox_a.png" id="a"]
+[ext_resource type="Texture2D" uid="uid://citof4o68xhrs" path="res://assets/textures/ui/buttons/xbox_b.png" id="b"]
+[ext_resource type="Texture2D" uid="uid://r7nxgddbxoqq" path="res://assets/textures/ui/buttons/xbox_x.png" id="x"]
+[ext_resource type="Texture2D" uid="uid://jecc1gy8q0uj" path="res://assets/textures/ui/buttons/xbox_y.png" id="y"]
+[ext_resource type="Texture2D" uid="uid://doqrcnou1gku5" path="res://assets/textures/ui/buttons/xbox_lb.png" id="lb"]
+[ext_resource type="Texture2D" uid="uid://dvq3cyo81b02e" path="res://assets/textures/ui/buttons/xbox_rb.png" id="rb"]
+[ext_resource type="Texture2D" uid="uid://cmqro1es23rd0" path="res://assets/textures/ui/buttons/xbox_lt.png" id="lt"]
+[ext_resource type="Texture2D" uid="uid://dyfivfq01e4wy" path="res://assets/textures/ui/buttons/xbox_rt.png" id="rt"]
+[ext_resource type="Texture2D" uid="uid://cjv2c03nftl0n" path="res://assets/textures/ui/buttons/xbox_l_stick.png" id="l_stick"]
+[ext_resource type="Texture2D" uid="uid://cuiisf08l44ce" path="res://assets/textures/ui/buttons/xbox_r_stick.png" id="r_stick"]
+[ext_resource type="Texture2D" uid="uid://xnno0v1ivx78" path="res://assets/textures/ui/buttons/xbox_view.png" id="view"]
+[ext_resource type="Texture2D" uid="uid://dkex28pi0asgu" path="res://assets/textures/ui/buttons/xbox_menu.png" id="menu"]
+
+[sub_resource type="Resource" id="button_a"]
+resource_name = "A"
+script = ExtResource("button")
+label = "A"
+icon = ExtResource("a")
+starting_action = &"confirm"
+
+[sub_resource type="Resource" id="button_b"]
+resource_name = "B"
+script = ExtResource("button")
+position = 1
+label = "B"
+icon = ExtResource("b")
+starting_action = &"cancel"
+
+[sub_resource type="Resource" id="button_x"]
+resource_name = "X"
+script = ExtResource("button")
+position = 2
+label = "X"
+icon = ExtResource("x")
+
+[sub_resource type="Resource" id="button_y"]
+resource_name = "Y"
+script = ExtResource("button")
+position = 3
+label = "Y"
+icon = ExtResource("y")
+
+[sub_resource type="Resource" id="button_lb"]
+resource_name = "LB"
+script = ExtResource("button")
+position = 9
+label = "LB"
+icon = ExtResource("lb")
+starting_action = &"previous_tab"
+
+[sub_resource type="Resource" id="button_rb"]
+resource_name = "RB"
+script = ExtResource("button")
+position = 10
+label = "RB"
+icon = ExtResource("rb")
+starting_action = &"next_tab"
+
+[sub_resource type="Resource" id="button_lt"]
+resource_name = "LT"
+script = ExtResource("button")
+position = 100
+label = "LT"
+icon = ExtResource("lt")
+
+[sub_resource type="Resource" id="button_rt"]
+resource_name = "RT"
+script = ExtResource("button")
+position = 101
+label = "RT"
+icon = ExtResource("rt")
+
+[sub_resource type="Resource" id="button_l_stick"]
+resource_name = "L Stick"
+script = ExtResource("button")
+position = 7
+label = "L Stick"
+icon = ExtResource("l_stick")
+
+[sub_resource type="Resource" id="button_r_stick"]
+resource_name = "R Stick"
+script = ExtResource("button")
+position = 8
+label = "R Stick"
+icon = ExtResource("r_stick")
+
+[sub_resource type="Resource" id="button_view"]
+resource_name = "View"
+script = ExtResource("button")
+position = 4
+label = "View"
+icon = ExtResource("view")
+starting_action = &"menu"
+
+[sub_resource type="Resource" id="button_menu"]
+resource_name = "Menu"
+script = ExtResource("button")
+position = 6
+label = "Menu"
+icon = ExtResource("menu")
+
+[resource]
+script = ExtResource("profile")
+id = &"xbox"
+display_name = "Xbox"
+help_text = &"xbox_help_text_z3ne"
+recognized_by = PackedStringArray("xbox")
+buttons = Array[ExtResource("button")]([SubResource("button_a"), SubResource("button_b"), SubResource("button_x"), SubResource("button_y"), SubResource("button_lb"), SubResource("button_rb"), SubResource("button_lt"), SubResource("button_rt"), SubResource("button_l_stick"), SubResource("button_r_stick"), SubResource("button_view"), SubResource("button_menu")])

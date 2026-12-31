@@ -71,12 +71,13 @@ enum ContinueIndicator {
 @export var continue_arrow_scale: float = 0.5
 ## How far the arrow bobs up and down, in pixels.
 @export var continue_arrow_bob_pixels: float = 2.0
-## Text indicator only. {key} is replaced with the name of the key that continues.
+## Text indicator only. {key} is replaced with the key or button that continues. A colon after it
+## only shows with a name, not a picture: see PromptLabel.
 ## Leave empty to show no prompt.
-@export var continue_prompt_text: String = "[Press {key} to continue]"
+@export var continue_prompt_text: String = "{key}: Continue"
 ## Text indicator only. Shown in place of the continue prompt on the last page,
 ## since continuing ends the cutscene. {key} works the same way.
-@export var exit_prompt_text: String = "[Press {key} to exit]"
+@export var exit_prompt_text: String = "{key}: Exit"
 ## How long to wait after a page has fully appeared before the prompt or arrow fades in.
 @export var continue_prompt_delay_seconds: float = 1.5
 

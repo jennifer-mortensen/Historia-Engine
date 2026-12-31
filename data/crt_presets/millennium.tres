@@ -36,7 +36,7 @@ notes = "Its speakers are deeper and clearer than an older set's. The color temp
 material = ExtResource("2_material")
 color_temps = Array[ExtResource("3_temp")]([SubResource("a"), SubResource("b"), SubResource("c")])
 speakers = SubResource("speakers")
+sound_modes = Array[int]([0, 2])
 control_defaults = Dictionary[StringName, int]({
 &"color_temp": 1
 })
-missing_controls = Array[StringName]([&"sound_mode"])

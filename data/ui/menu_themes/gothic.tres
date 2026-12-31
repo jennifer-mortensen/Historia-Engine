@@ -6,6 +6,7 @@
 script = ExtResource("1_script")
 id = &"gothic"
 display_name = &"gothic_display_name_4vvo"
+description = &"gothic_description_r7bx"
 menu_color = &"black_1"
 highlight_color = &"red_1"
 border_color = &"red_2"

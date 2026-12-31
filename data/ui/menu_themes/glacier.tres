@@ -6,6 +6,7 @@
 script = ExtResource("1_script")
 id = &"glacier"
 display_name = &"glacier_display_name_z2ah"
+description = &"glacier_description_t5wn"
 menu_color = &"teal_1"
 highlight_color = &"teal_2"
 border_color = &"blue_4"

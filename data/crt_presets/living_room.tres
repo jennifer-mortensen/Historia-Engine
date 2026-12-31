@@ -18,4 +18,4 @@ is_tv = true
 notes = "A big mid-90s set, with a fair-sized speaker at each side."
 material = ExtResource("2_material")
 speakers = SubResource("speakers")
-missing_controls = Array[StringName]([&"sound_mode", &"surround"])
+sound_modes = Array[int]([0])

@@ -47,5 +47,5 @@ func _color_of(row: StringName) -> Color:
 func _value_text(row: StringName) -> String:
 	if row == RESET or not Settings.has_tv_control(row):
 		return ""
-	return _color_temp_name() if row == Settings.COLOR_TEMP else str(_value_of(row))
+	return _choice_name(row) if row == Settings.COLOR_TEMP else str(_value_of(row))
 #endregion

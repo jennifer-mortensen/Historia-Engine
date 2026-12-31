@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="ControllerProfile" format=3 uid="uid://b2e6as8l8476"]
+
+[ext_resource type="Script" uid="uid://b2egvp3dsnkh" path="res://engine/resources/data_containers/controller_profile.gd" id="profile"]
+[ext_resource type="Script" uid="uid://bbj8cfy8m8jn" path="res://engine/resources/data_containers/controller_button.gd" id="button"]
+[ext_resource type="Texture2D" uid="uid://bv83dngi0rq0k" path="res://assets/textures/ui/buttons/playstation_cross.png" id="cross"]
+[ext_resource type="Texture2D" uid="uid://d2768r7rc0bx4" path="res://assets/textures/ui/buttons/playstation_circle.png" id="circle"]
+[ext_resource type="Texture2D" uid="uid://d3oimyf53hnxh" path="res://assets/textures/ui/buttons/playstation_square.png" id="square"]
+[ext_resource type="Texture2D" uid="uid://dq4gphueo41a8" path="res://assets/textures/ui/buttons/playstation_triangle.png" id="triangle"]
+[ext_resource type="Texture2D" uid="uid://h24v8tdhh7fo" path="res://assets/textures/ui/buttons/playstation_l1.png" id="l1"]
+[ext_resource type="Texture2D" uid="uid://bdwpfs3p4vpi3" path="res://assets/textures/ui/buttons/playstation_r1.png" id="r1"]
+[ext_resource type="Texture2D" uid="uid://67d1wh0knteu" path="res://assets/textures/ui/buttons/playstation_l2.png" id="l2"]
+[ext_resource type="Texture2D" uid="uid://dkqjtst7h78xx" path="res://assets/textures/ui/buttons/playstation_r2.png" id="r2"]
+[ext_resource type="Texture2D" uid="uid://qf6xo3qwdrr1" path="res://assets/textures/ui/buttons/playstation_l_stick.png" id="l_stick"]
+[ext_resource type="Texture2D" uid="uid://vxoly2f8uxgx" path="res://assets/textures/ui/buttons/playstation_r_stick.png" id="r_stick"]
+[ext_resource type="Texture2D" uid="uid://dkfmjgyoyn8av" path="res://assets/textures/ui/buttons/playstation_share.png" id="share"]
+[ext_resource type="Texture2D" uid="uid://jn15wf10iocb" path="res://assets/textures/ui/buttons/playstation_options.png" id="options"]
+
+[sub_resource type="Resource" id="button_cross"]
+resource_name = "Cross"
+script = ExtResource("button")
+label = "Cross"
+icon = ExtResource("cross")
+starting_action = &"confirm"
+
+[sub_resource type="Resource" id="button_circle"]
+resource_name = "Circle"
+script = ExtResource("button")
+position = 1
+label = "Circle"
+icon = ExtResource("circle")
+starting_action = &"cancel"
+
+[sub_resource type="Resource" id="button_square"]
+resource_name = "Square"
+script = ExtResource("button")
+position = 2
+label = "Square"
+icon = ExtResource("square")
+
+[sub_resource type="Resource" id="button_triangle"]
+resource_name = "Triangle"
+script = ExtResource("button")
+position = 3
+label = "Triangle"
+icon = ExtResource("triangle")
+
+[sub_resource type="Resource" id="button_l1"]
+resource_name = "L1"
+script = ExtResource("button")
+position = 9
+label = "L1"
+icon = ExtResource("l1")
+starting_action = &"previous_tab"
+
+[sub_resource type="Resource" id="button_r1"]
+resource_name = "R1"
+script = ExtResource("button")
+position = 10
+label = "R1"
+icon = ExtResource("r1")
+starting_action = &"next_tab"
+
+[sub_resource type="Resource" id="button_l2"]
+resource_name = "L2"
+script = ExtResource("button")
+position = 100
+label = "L2"
+icon = ExtResource("l2")
+
+[sub_resource type="Resource" id="button_r2"]
+resource_name = "R2"
+script = ExtResource("button")
+position = 101
+label = "R2"
+icon = ExtResource("r2")
+
+[sub_resource type="Resource" id="button_l_stick"]
+resource_name = "L3"
+script = ExtResource("button")
+position = 7
+label = "L3"
+icon = ExtResource("l_stick")
+
+[sub_resource type="Resource" id="button_r_stick"]
+resource_name = "R3"
+script = ExtResource("button")
+position = 8
+label = "R3"
+icon = ExtResource("r_stick")
+
+[sub_resource type="Resource" id="button_share"]
+resource_name = "Share"
+script = ExtResource("button")
+position = 4
+label = "Share"
+icon = ExtResource("share")
+starting_action = &"menu"
+
+[sub_resource type="Resource" id="button_options"]
+resource_name = "Options"
+script = ExtResource("button")
+position = 6
+label = "Options"
+icon = ExtResource("options")
+
+[resource]
+script = ExtResource("profile")
+id = &"playstation"
+display_name = "PlayStation"
+help_text = &"playstation_help_text_g6tr"
+recognized_by = PackedStringArray("playstation", "dualsense", "dualshock", "sony", "ps3", "ps4", "ps5")
+buttons = Array[ExtResource("button")]([SubResource("button_cross"), SubResource("button_circle"), SubResource("button_square"), SubResource("button_triangle"), SubResource("button_l1"), SubResource("button_r1"), SubResource("button_l2"), SubResource("button_r2"), SubResource("button_l_stick"), SubResource("button_r_stick"), SubResource("button_share"), SubResource("button_options")])

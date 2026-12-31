@@ -20,7 +20,8 @@ is_tv = true
 notes = "One small speaker, so it's in mono. Kept gentle, because it's heard for hours."
 material = ExtResource("2_material")
 speakers = SubResource("speakers")
+sound_modes = Array[int]([1])
 control_defaults = Dictionary[StringName, int]({
 &"sound_mode": 1
 })
-missing_controls = Array[StringName]([&"sharpness", &"sound_mode", &"bass", &"treble", &"balance", &"surround"])
+missing_controls = Array[StringName]([&"sharpness", &"bass", &"treble", &"balance"])

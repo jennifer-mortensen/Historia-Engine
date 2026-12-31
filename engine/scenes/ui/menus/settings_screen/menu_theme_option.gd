@@ -15,7 +15,7 @@ func _ready() -> void:
 		help.append(theme.description)
 	names.append(SettingPresets.CUSTOM_NAME)
 	ids.append(MenuThemes.CUSTOM)
-	help.append(&"")  # Custom shows the row's own help text.
+	help.append(MenuThemes.CUSTOM_DESCRIPTION)
 	choices = names
 	values = ids
 	choice_help = help

@@ -6,4 +6,5 @@
 script = ExtResource("1_script")
 id = &"classic"
 display_name = &"classic_display_name_lixx"
+description = &"classic_description_q3vd"
 highlight_color = &"blue_1"

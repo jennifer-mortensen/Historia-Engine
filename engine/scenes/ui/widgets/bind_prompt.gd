@@ -31,7 +31,7 @@ const SCENE_UID: String = "uid://bnd8pr0mpt4k"
 @export_custom(PROPERTY_HINT_NONE, GameText.BOX) var button_question: StringName = &""
 ## After a key that always does the same thing, such as an arrow. {key} is the key's name.
 @export_custom(PROPERTY_HINT_NONE, GameText.BOX) var reserved_key_message: StringName = &""
-## After a controller button that can't be rebound.
+## After a key or controller button that can't be used for anything.
 @export_custom(PROPERTY_HINT_NONE, GameText.BOX) var reserved_button_message: StringName = &""
 ## After a key or button another action already uses.
 @export_custom(PROPERTY_HINT_NONE, GameText.BOX) var in_use_message: StringName = &""
@@ -135,6 +135,8 @@ func _is_still_held() -> bool:
 
 func _press(code: int) -> void:
 	if _for_controller and InputBindings.is_button_reserved(code):
+		_problem = GameText.line(reserved_button_message)
+	elif not _for_controller and not InputBindings.is_key_usable(code):
 		_problem = GameText.line(reserved_button_message)
 	elif not _for_controller and InputBindings.is_key_reserved(code):
 		_problem = GameText.line(reserved_key_message, {"key": InputLabels.name_of_key(code)})

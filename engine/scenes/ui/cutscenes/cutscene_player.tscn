@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://koaxrx1hcj3j" path="res://engine/scenes/ui/cutscenes/cutscene_player.gd" id="1_14bk6"]
 [ext_resource type="Resource" uid="uid://b17o6j6grmjot" path="res://data/ui/cutscene_styles/cutscene_style_classic.tres" id="2_akcia"]
+[ext_resource type="Script" uid="uid://bmdtjokna3pwk" path="res://engine/scenes/ui/widgets/prompt_label.gd" id="prompt"]
 
 [node name="CutscenePlayer" type="CanvasLayer" unique_id=1136647242]
 process_mode = 3
@@ -66,7 +67,7 @@ fit_content = true
 scroll_active = false
 horizontal_alignment = 1
 
-[node name="ContinuePrompt" type="Label" parent="Screen" unique_id=188674844]
+[node name="ContinuePrompt" type="Control" parent="Screen" unique_id=188674844]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 12
@@ -76,9 +77,12 @@ anchor_bottom = 1.0
 offset_top = -24.0
 grow_horizontal = 2
 grow_vertical = 0
-text = "[Press ACTION to continue.]"
-horizontal_alignment = 1
-vertical_alignment = 1
+script = ExtResource("prompt")
+text = "[Press {confirm} to continue]"
+alignment = 1
+is_centered_vertically = true
+invites_press = true
+metadata/_custom_type_script = "uid://bmdtjokna3pwk"
 
 [node name="ContinueArrow" type="Polygon2D" parent="Screen" unique_id=1345970289]
 unique_name_in_owner = true

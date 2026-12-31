@@ -44,11 +44,15 @@ func _reset() -> void:
 
 
 func _show_setting() -> void:
-	if Engine.is_editor_hint() or not is_node_ready():
-		ready_choices = _tv_choices(CrtPresets.find(CrtPresets.DEFAULT))
-	else:
-		ready_choices = _tv_choices(Settings.current_crt_preset())
+	ready_choices = _tv_choices(_shown_preset())
 	super()
+
+
+## The CRT preset in use, or the default one before the settings are there, such as in the editor.
+func _shown_preset() -> CrtPreset:
+	if Engine.is_editor_hint() or not is_node_ready():
+		return CrtPresets.find(CrtPresets.DEFAULT)
+	return Settings.current_crt_preset()
 
 
 func _default_value() -> Variant:

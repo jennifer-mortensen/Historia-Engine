@@ -49,7 +49,7 @@ func _draw_stack() -> void:
 		var color: Color = selected_color if row == selected else text_color
 		_draw_text(_name_of(row), left, baseline, SMALL_FONT, color)
 		if row == Settings.COLOR_TEMP:
-			_draw_text(_color_temp_name(), bars_left, baseline, SMALL_FONT, text_color)
+			_draw_text(_choice_name(Settings.COLOR_TEMP), bars_left, baseline, SMALL_FONT, text_color)
 		elif row != RESET:
 			_draw_bars(row, Vector2i(bars_left, middle), STACK_BAR_COUNT, STACK_TALL_HEIGHT,
 				STACK_SHORT_HEIGHT, STACK_MARKER_WIDTH)

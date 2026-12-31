@@ -16,8 +16,6 @@ signal _advance_pressed
 #region Constants
 ## The manual pause tag, as written in dialogue files: [pause=1.5]
 const PAUSE_TAG: String = "[pause="
-## How many times faster a page (and its continue indicator) appears while A is held.
-const FAST_FORWARD_SPEED: float = 8.0
 ## Space between the bottom of the page's text and the top of the continue arrow.
 const ARROW_GAP_PIXELS: float = 2.0
 #endregion
@@ -39,8 +37,8 @@ var _beat_effect: BeatTextEffect = BeatTextEffect.new()
 var _reveal_tween: Tween = null
 ## Waits, then fades the continue indicator in.
 var _indicator_tween: Tween = null
-## True while A is held down after a press inside the cutscene.
-var _is_holding: bool = false
+## Speeds the page and its indicator up while A is held.
+var _fast_forward: FastForward = FastForward.new()
 #endregion
 
 #region Dependencies
@@ -49,7 +47,7 @@ var _is_holding: bool = false
 @onready var background_image: TextureRect = %BackgroundImage
 @onready var text_window: Control = %TextWindow
 @onready var text_label: RichTextLabel = %TextLabel
-@onready var continue_prompt: Label = %ContinuePrompt
+@onready var continue_prompt: PromptLabel = %ContinuePrompt
 @onready var continue_arrow: Polygon2D = %ContinueArrow
 @onready var page_turn_sound: AudioStreamPlayer = %PageTurnSound
 #endregion
@@ -71,10 +69,7 @@ func _ready() -> void:
 
 ## While A is held, the page and its indicator run fast.
 func _process(_delta: float) -> void:
-	# MenuStack passes on presses, not releases, so check here whether A is still held.
-	if _is_holding and not Input.is_action_pressed(InputActions.CONFIRM):
-		_is_holding = false
-	var speed: float = FAST_FORWARD_SPEED if _is_holding else 1.0
+	var speed: float = _fast_forward.speed()
 	for tween: Tween in [_reveal_tween, _indicator_tween]:
 		if tween != null and tween.is_valid():
 			tween.set_speed_scale(speed)
@@ -88,9 +83,7 @@ func _unhandled_input(_event: InputEvent) -> void:
 #region Public Functions
 ## Called by MenuStack while the cutscene has focus.
 func menu_confirm() -> void:
-	# Only presses made inside the cutscene count as a hold, so the press that
-	# started it (talking to an NPC, say) doesn't fast-forward the first page.
-	_is_holding = true
+	_fast_forward.press()
 	if _is_waiting_for_input:
 		_is_waiting_for_input = false
 		_advance_pressed.emit()
@@ -226,8 +219,7 @@ func _prepare_indicator(is_last_page: bool) -> CanvasItem:
 	var prompt_text: String = style.exit_prompt_text if is_last_page else style.continue_prompt_text
 	if prompt_text.is_empty():
 		return null
-	var key_name: String = InputLabels.get_key_name(InputActions.CONFIRM)
-	continue_prompt.text = prompt_text.replace("{key}", key_name)
+	continue_prompt.text = prompt_text.replace("{key}", "{%s}" % InputActions.CONFIRM)
 	return continue_prompt
 
 ## Returns where the arrow goes: just below the bottom-right corner of the page's

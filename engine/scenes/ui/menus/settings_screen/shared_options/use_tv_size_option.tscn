@@ -5,7 +5,9 @@
 
 [node name="UseTvSizeOption" unique_id=1204425652 instance=ExtResource("1_onoff")]
 setting = &"use_tv_size"
-choice_help = Array[StringName]([&"use_tv_size_option_choice_help_blbk", &"use_tv_size_option_choice_help_toxl"])
+values = [true, false]
+choices = Array[StringName]([&"use_tv_size_option_choices_t9mx", &"use_tv_size_option_choices_f4rl"])
+choice_help = Array[StringName]([&"use_tv_size_option_choice_help_toxl", &"use_tv_size_option_choice_help_blbk"])
 text = &"use_tv_size_option_text_07pg"
 disabled_help = &"use_tv_size_option_disabled_help_zfou"
 enabled_when = ExtResource("2_tvsize")

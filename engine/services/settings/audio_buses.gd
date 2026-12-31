@@ -9,6 +9,7 @@ const VOLUMES: Dictionary[StringName, StringName] = {
 	&"Master": Settings.MASTER_VOLUME,
 	&"Music": Settings.MUSIC_VOLUME,
 	&"Sound Effects": Settings.SOUND_EFFECTS_VOLUME,
+	&"Speech": Settings.SPEECH_VOLUME,
 	&"Ambience": Settings.AMBIENT_VOLUME,
 }
 const AMBIENCE: StringName = &"Ambience"

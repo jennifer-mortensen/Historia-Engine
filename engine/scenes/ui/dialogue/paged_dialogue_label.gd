@@ -11,11 +11,18 @@ extends DialogueLabel
 ## Obsidian/Engine/Architecture/UI Review.md.
 
 #region Variables
+## How many times faster than usual to type, pauses included.
+var typing_speed: float = 1.0
 ## True while a page is full and there's more to come.
 var is_waiting_for_page: bool = false
 
 ## The line of text at the top of the page, counted from 0.
 var _top_line: int = 0
+#endregion
+
+#region Engine Callbacks
+func _process(delta: float) -> void:
+	super(delta * typing_speed)
 #endregion
 
 #region Public Functions

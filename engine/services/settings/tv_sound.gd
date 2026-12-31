@@ -1,7 +1,7 @@
 class_name TvSound
 extends Node
 ## Plays the whole game through the TV: the CRT preset's speakers (see TvSpeakers), and the
-## TV's Sound Mode, Bass, Treble, Balance and Surround. Settings adds one when the game starts. It adds
+## TV's Sound Mode, Bass, Treble and Balance. Settings adds one when the game starts. It adds
 ## its effects to the Master bus, after the game's own mix, and turns off any it doesn't
 ## need, so with no TV and every control in the middle, the sound isn't touched.
 ## AudioMixer applies the volumes.
@@ -76,8 +76,8 @@ func _apply() -> void:
 	var bass: float = _level(Settings.BASS)
 	var treble: float = _level(Settings.TREBLE)
 	var balance: float = _level(Settings.BALANCE)
-	var surround: bool = _width_cleared and Settings.has_tv_control(Settings.SURROUND) \
-			and Settings.get_tv_control(Settings.SURROUND) == 1
+	var surround: bool = _width_cleared \
+			and Settings.get_tv_control(Settings.SOUND_MODE) == CrtPreset.SoundMode.SURROUND
 	var mono: bool = Settings.is_mono()
 
 	_width.pan_pullout = MONO_WIDTH if mono else SURROUND_WIDTH if surround else NORMAL_WIDTH

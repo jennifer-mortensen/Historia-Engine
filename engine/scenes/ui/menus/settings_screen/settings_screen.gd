@@ -25,10 +25,9 @@ const FADE_SECONDS: float = 0.25
 @export_custom(PROPERTY_HINT_MULTILINE_TEXT, GameText.BOX) var save_question: StringName = &""
 ## Asked before resetting the open section. {section} is the section's name.
 @export_custom(PROPERTY_HINT_MULTILINE_TEXT, GameText.BOX) var reset_question: StringName = &""
-## Help on the tabs.
+## Help on the tabs. The help box fills in the buttons' names.
 @export_custom(PROPERTY_HINT_MULTILINE_TEXT, GameText.BOX) var tabs_help: StringName = &""
-## Added below it in a section that can be reset. {key} is the key, and {button} the controller
-## button.
+## Added below it in a section that can be reset.
 @export_custom(PROPERTY_HINT_NONE, GameText.BOX) var reset_help: StringName = &""
 #endregion
 
@@ -59,20 +58,17 @@ func _ready() -> void:
 	for list in _lists:
 		names.append(list.get_section_name())
 	%Tabs.sections = names
-	%Device.device_changed.connect(_show_device)
 	%VideoAdjustOption.chosen.connect(_on_video_adjust_chosen)
 	%VideoAdjust.closed.connect(_on_video_adjust_closed)
 	%VideoAdjust.modulate.a = 0.0
 	# Picking a TV can change the screen's shape while the game shows.
 	%SafeArea.item_rect_changed.connect(_move_window)
-	_show_device(%Device.device())
 	%SoundDisplay.showing_changed.connect(_on_sound_display_showing_changed)
 	%Tabs.section_changed.connect(_on_section_changed)
 	%Tabs.entered.connect(_on_tabs_entered)
 	%Tabs.cancelled.connect(_on_tabs_cancelled)
 	%Tabs.focus_requested.connect(_focus.bind(%Tabs))
 	_show_section(%Tabs.current)
-	Settings.changed.connect(_on_setting_changed)
 	Pause.request(Pause.Reason.SETTINGS)
 	MenuStack.push(%Tabs)
 	UiSounds.play(UiSoundBank.WINDOW_OPEN, UiSoundBank.BUS, UiSoundBank.Priority.SCREEN)
@@ -112,15 +108,6 @@ func _unhandled_input(event: InputEvent) -> void:
 #endregion
 
 #region Private Functions
-## Tells every option that cares which device's keybinds are showing. Each decides what that
-## means for itself, such as hiding or locking.
-func _show_device(device: KeybindDeviceOption.Device) -> void:
-	for list in _lists:
-		for option in list.get_children():
-			if option.has_method(&"show_for_device"):
-				option.show_for_device(device)
-
-
 ## The open section's list.
 func _list() -> ChoiceList:
 	return _lists[%Tabs.current]
@@ -174,15 +161,11 @@ func _show_section(index: int) -> void:
 	%HelpBox.follow(_lists[index])
 
 
-## Explains the buttons that work on the tabs, by the names of what they're bound to.
+## Explains the buttons that work on the tabs.
 func _show_tabs_help() -> void:
 	var help: PackedStringArray = [GameText.line(tabs_help)]
 	if _list().can_reset_section:
-		var button: JoyButton = Settings.get_value(Settings.BIND_BUTTON_MENU)
-		help.append(GameText.line(reset_help, {
-			"key": InputLabels.get_key_name(InputActions.RESET),
-			"button": InputLabels.name_of_button(button),
-		}))
+		help.append(GameText.line(reset_help))
 	%HelpBox.ready_idle_text = "\n".join(help).strip_edges()  # Either may be blank.
 
 
@@ -238,12 +221,6 @@ func _on_section_changed(index: int) -> void:
 ## The TV's display takes the help box's place, so it never covers the row being changed.
 func _on_sound_display_showing_changed(showing: bool) -> void:
 	_help_box.visible = not showing
-
-
-## Rebinding Menu, or changing Prompt Type, changes what Reset's button is called.
-func _on_setting_changed(setting: StringName) -> void:
-	if setting in [Settings.BIND_BUTTON_MENU, Settings.PROMPT_TYPE]:
-		_show_tabs_help()
 
 
 func _on_tabs_entered(by_confirm: bool) -> void:

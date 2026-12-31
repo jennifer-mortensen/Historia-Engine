@@ -6,6 +6,7 @@
 script = ExtResource("1_script")
 id = &"mirage"
 display_name = &"mirage_display_name_5r9d"
+description = &"mirage_description_h2pz"
 menu_color = &"brown_1"
 highlight_color = &"brown_2"
 border_color = &"brown_4"

@@ -14,10 +14,10 @@ signal changed(setting: StringName)
 enum WindowMode { WINDOWED, FULLSCREEN }
 ## The shape of the game's picture: Screen.SIZE_HD or Screen.SIZE_SD.
 enum AspectRatio { WIDESCREEN, FOUR_BY_THREE }
-enum EdgeScrollingFix { FIX_OVERSCAN, CROP_OVERSCAN, OFF }
-## Which device's buttons the game shows. AUTO goes by the device in use; the rest always
-## show that one's.
-enum PromptType { AUTO, MOUSE_AND_KEYBOARD, NES, SNES, PLAYSTATION, XBOX }
+## STATIC is a simple shadow under each character and object. DYNAMIC adds the shadows lights cast,
+## so with Ambient Light off it looks the same as STATIC.
+enum Shadows { OFF, STATIC, DYNAMIC }
+enum ButtonPrompts { ICONS, TEXT }
 #endregion
 
 #region Constants
@@ -59,29 +59,30 @@ const PICTURE_CONTROLS: Array[StringName] = [CONTRAST, BRIGHTNESS, SATURATION, H
 	COLOR_TEMP]
 ## How the TV sounds, remembered by each CRT preset like the picture controls.
 ## TvSound applies them.
-## Whether both speakers play the same: 0 is stereo, and 1 is mono.
+## Which CrtPreset.SoundMode the speakers are in. Each preset lists the ones it has.
 const SOUND_MODE: StringName = &"sound_mode"
 const BASS: StringName = &"bass"
 const TREBLE: StringName = &"treble"
 const BALANCE: StringName = &"balance"
-## 0 is off, and 1 is on. It needs stereo.
-const SURROUND: StringName = &"surround"
-const SOUND_CONTROLS: Array[StringName] = [SOUND_MODE, SURROUND, BASS, TREBLE, BALANCE]
+const SOUND_CONTROLS: Array[StringName] = [SOUND_MODE, BASS, TREBLE, BALANCE]
 
 ## Whether any number of sprites can share a row of the screen without flickering.
 const REMOVE_SPRITE_LIMIT: StringName = &"remove_sprite_limit"
 ## Whether outlines count towards the sprite limit.
 const OUTLINES_ADD_FLICKER: StringName = &"outlines_add_flicker"
 const AMBIENT_LIGHT: StringName = &"ambient_light"
-const DYNAMIC_SHADOWS: StringName = &"dynamic_shadows"
+const SHADOWS: StringName = &"shadows"
 const WEATHER: StringName = &"weather"
 const SMOOTH_DAY_NIGHT: StringName = &"smooth_day_night"
 const SPRITE_ENHANCEMENTS: StringName = &"sprite_enhancements"
+## Whether the scrolling artifacts at the edge of the screen are hidden.
 const EDGE_SCROLLING_FIX: StringName = &"edge_scrolling_fix"
 
 const MASTER_VOLUME: StringName = &"master_volume"
 const MUSIC_VOLUME: StringName = &"music_volume"
 const SOUND_EFFECTS_VOLUME: StringName = &"sound_effects_volume"
+## Everything heard when characters talk.
+const SPEECH_VOLUME: StringName = &"speech_volume"
 const AMBIENT_VOLUME: StringName = &"ambient_volume"
 ## Whether the game is silent while another window has focus.
 const MUTE_IN_BACKGROUND: StringName = &"mute_in_background"
@@ -92,9 +93,12 @@ const AMBIENT_SOUNDS: StringName = &"ambient_sounds"
 const MUMBLE_SPEECH: StringName = &"mumble_speech"
 const FOOTSTEPS: StringName = &"footsteps"
 
-## Whether to show buttons, such as "Enter", or name the action, such as "Confirm".
+## Whether prompts show a picture of the button, or its name. See InputIcons.
 const BUTTON_PROMPTS: StringName = &"button_prompts"
-const PROMPT_TYPE: StringName = &"prompt_type"
+## What the player is playing with: a ControllerProfile's ID, Controllers.AUTO or
+## Controllers.MOUSE_AND_KEYBOARD. It decides the buttons they have, what prompts call them, and
+## which bindings the settings show.
+const CONTROLLER: StringName = &"controller"
 
 const BIND_KEY_UP: StringName = &"key_up"
 const BIND_KEY_DOWN: StringName = &"key_down"
@@ -105,6 +109,8 @@ const BIND_KEY_CANCEL: StringName = &"key_cancel"
 const BIND_KEY_MENU: StringName = &"key_menu"
 const BIND_KEY_PREVIOUS_TAB: StringName = &"key_previous_tab"
 const BIND_KEY_NEXT_TAB: StringName = &"key_next_tab"
+## Every controller remembers its own buttons, so each of these holds only the ones the player has
+## changed, by the controller's ID. Use InputBindings to read and change them.
 const BIND_BUTTON_CONFIRM: StringName = &"button_confirm"
 const BIND_BUTTON_CANCEL: StringName = &"button_cancel"
 const BIND_BUTTON_MENU: StringName = &"button_menu"
@@ -127,7 +133,7 @@ const TRANSPARENCY: StringName = &"transparency"
 ## Repeat delay is how long a direction is held in a menu before it starts
 ## repeating; repeat interval is the time between repeats. Both in seconds.
 ## Keys are physical keycodes: where the key is, whatever letter is printed on it.
-## Controller buttons go by position too: JOY_BUTTON_A is the bottom one.
+## Controller buttons start with nothing changed: each ControllerProfile says where they start.
 ## TV controls start with nothing changed: TV_CONTROL_DEFAULTS and each CrtPreset say where
 ## they start.
 ## Volumes go from 0 to 50. Message and combat speed go from 0, the fastest, to 10.
@@ -157,20 +163,20 @@ const DEFAULTS: Dictionary = {
 	BASS: {},
 	TREBLE: {},
 	BALANCE: {},
-	SURROUND: {},
 
 	REMOVE_SPRITE_LIMIT: true,
 	OUTLINES_ADD_FLICKER: false,
 	AMBIENT_LIGHT: true,
-	DYNAMIC_SHADOWS: true,
+	SHADOWS: Shadows.DYNAMIC,
 	WEATHER: true,
 	SMOOTH_DAY_NIGHT: true,
 	SPRITE_ENHANCEMENTS: true,
-	EDGE_SCROLLING_FIX: EdgeScrollingFix.FIX_OVERSCAN,
+	EDGE_SCROLLING_FIX: true,
 
 	MASTER_VOLUME: MAX_VOLUME,
 	MUSIC_VOLUME: MAX_VOLUME,
 	SOUND_EFFECTS_VOLUME: MAX_VOLUME,
+	SPEECH_VOLUME: MAX_VOLUME,
 	AMBIENT_VOLUME: MAX_VOLUME,
 	MUTE_IN_BACKGROUND: false,
 
@@ -180,8 +186,8 @@ const DEFAULTS: Dictionary = {
 	MUMBLE_SPEECH: true,
 	FOOTSTEPS: true,
 
-	BUTTON_PROMPTS: true,
-	PROMPT_TYPE: PromptType.AUTO,
+	BUTTON_PROMPTS: ButtonPrompts.ICONS,
+	CONTROLLER: Controllers.AUTO,
 
 	BIND_KEY_UP: KEY_W,
 	BIND_KEY_DOWN: KEY_S,
@@ -192,11 +198,11 @@ const DEFAULTS: Dictionary = {
 	BIND_KEY_MENU: KEY_ESCAPE,
 	BIND_KEY_PREVIOUS_TAB: KEY_Q,
 	BIND_KEY_NEXT_TAB: KEY_E,
-	BIND_BUTTON_CONFIRM: JOY_BUTTON_A,
-	BIND_BUTTON_CANCEL: JOY_BUTTON_B,
-	BIND_BUTTON_MENU: JOY_BUTTON_BACK,
-	BIND_BUTTON_PREVIOUS_TAB: JOY_BUTTON_LEFT_SHOULDER,
-	BIND_BUTTON_NEXT_TAB: JOY_BUTTON_RIGHT_SHOULDER,
+	BIND_BUTTON_CONFIRM: {},
+	BIND_BUTTON_CANCEL: {},
+	BIND_BUTTON_MENU: {},
+	BIND_BUTTON_PREVIOUS_TAB: {},
+	BIND_BUTTON_NEXT_TAB: {},
 
 	MESSAGE_SPEED: 5,
 	COMBAT_SPEED: 5,
@@ -215,7 +221,7 @@ const MAX_TV_CONTROL: int = 50
 const UNLIMITED: int = 0
 ## Every TV control, and where it starts unless the CRT preset says otherwise in its
 ## control_defaults. They go from 0 to MAX_TV_CONTROL, and the middle leaves the picture or
-## sound as it is. Color Temp, Sound Mode and Surround pick from a short list instead.
+## sound as it is. Color Temp and Sound Mode pick from a short list instead.
 const TV_CONTROL_DEFAULTS: Dictionary[StringName, int] = {
 	CONTRAST: 25,
 	BRIGHTNESS: 25,
@@ -223,11 +229,10 @@ const TV_CONTROL_DEFAULTS: Dictionary[StringName, int] = {
 	HUE: 25,
 	SHARPNESS: 25,
 	COLOR_TEMP: 0,
-	SOUND_MODE: 0,
+	SOUND_MODE: CrtPreset.SoundMode.STEREO,
 	BASS: 25,
 	TREBLE: 25,
 	BALANCE: 25,
-	SURROUND: 0,
 }
 ## The slowest message or combat speed. 0 is the fastest.
 const MAX_SPEED: int = 10
@@ -240,8 +245,8 @@ const ENUM_SETTINGS: Dictionary = {
 	WINDOW_MODE: WindowMode,
 	ASPECT_RATIO: AspectRatio,
 	TV_ASPECT_RATIO: AspectRatio,
-	EDGE_SCROLLING_FIX: EdgeScrollingFix,
-	PROMPT_TYPE: PromptType,
+	SHADOWS: Shadows,
+	BUTTON_PROMPTS: ButtonPrompts,
 }
 ## The settings that must be one of a list of numbers, and the list, in the order the
 ## settings screen shows them.
@@ -261,6 +266,7 @@ const RANGES: Dictionary = {
 	MASTER_VOLUME: Vector2(0, MAX_VOLUME),
 	MUSIC_VOLUME: Vector2(0, MAX_VOLUME),
 	SOUND_EFFECTS_VOLUME: Vector2(0, MAX_VOLUME),
+	SPEECH_VOLUME: Vector2(0, MAX_VOLUME),
 	AMBIENT_VOLUME: Vector2(0, MAX_VOLUME),
 	MESSAGE_SPEED: Vector2(0, MAX_SPEED),
 	COMBAT_SPEED: Vector2(0, MAX_SPEED),
@@ -310,7 +316,14 @@ func is_valid(setting: StringName, value: Variant) -> bool:
 			if preset == null:
 				return id is StringName  # From a preset that's gone. It does no harm.
 			var level: Variant = value[id]
+			if setting == SOUND_MODE:
+				return level in preset.sound_modes
 			return level is int and level >= 0 and level <= tv_control_max(setting, preset))
+	if InputBindings.is_button_setting(setting):
+		return value.keys().all(func(controller: Variant) -> bool:
+			return InputBindings.is_valid_button(setting, controller, value[controller]))
+	if setting == CONTROLLER:
+		return value in [Controllers.AUTO, Controllers.MOUSE_AND_KEYBOARD] or Controllers.find(value) != null
 	if setting == CRT_PRESET:
 		return CrtPresets.find(value) != null
 	if ENUM_SETTINGS.has(setting):
@@ -397,7 +410,7 @@ func set_tv_control(control: StringName, value: int) -> void:
 
 ## True if the sound is in mono, because the player chose it or the TV has one speaker.
 func is_mono() -> bool:
-	return get_tv_control(SOUND_MODE) == 1
+	return get_tv_control(SOUND_MODE) == CrtPreset.SoundMode.MONO
 
 
 ## True if the CRT preset in use has this TV control, and the player can change it.
@@ -405,8 +418,8 @@ func has_tv_control(control: StringName) -> bool:
 	var preset: CrtPreset = current_crt_preset()
 	if control == COLOR_TEMP:
 		return not preset.color_temps.is_empty()
-	if control == SURROUND and is_mono():
-		return false
+	if control == SOUND_MODE:
+		return preset.sound_modes.size() > 1
 	return control not in preset.missing_controls
 
 
@@ -419,8 +432,8 @@ func tv_control_default(control: StringName, preset: CrtPreset) -> int:
 func tv_control_max(control: StringName, preset: CrtPreset) -> int:
 	if control == COLOR_TEMP:
 		return maxi(preset.color_temps.size() - 1, 0)
-	if control in [SOUND_MODE, SURROUND]:
-		return 1
+	if control == SOUND_MODE:
+		return CrtPreset.SoundMode.size() - 1
 	return MAX_TV_CONTROL
 
 
@@ -463,6 +476,8 @@ func _check_crt_presets() -> void:
 		for control: StringName in preset.missing_controls + preset.control_defaults.keys():
 			if not is_tv_control(control):
 				push_error("Settings: the CRT preset %s names '%s', which isn't a TV control." % [preset.resource_path, control])
+		if tv_control_default(SOUND_MODE, preset) not in preset.sound_modes:
+			push_error("Settings: the CRT preset %s starts in a sound mode that isn't in its Sound Modes." % preset.resource_path)
 	if CrtPresets.DEFAULT not in ids:
 		push_error("Settings: no CRT preset has the default ID, '%s'." % CrtPresets.DEFAULT)
 

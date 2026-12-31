@@ -122,10 +122,12 @@ names = Dictionary[StringName, String]({
 &"bass": "Bass",
 &"treble": "Treble",
 &"balance": "Balance",
-&"surround": "Effect"
+&"sound_mode": "Effect"
 })
-off_name = "Off"
-on_name = "Surround"
+sound_mode_names = Dictionary[int, String]({
+0: "Off",
+2: "Surround"
+})
 reset_name = "Reset"
 text_color = Color(0.1, 1, 0.2, 1)
 metadata/_custom_type_script = "uid://cnnemrmeikg2e"

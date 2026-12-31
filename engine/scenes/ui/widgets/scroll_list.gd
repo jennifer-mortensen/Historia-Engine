@@ -641,6 +641,21 @@ func _collect_options() -> Array[MenuOption]:
 	return found
 
 
+## An option, or if the selection can't stop there, the next one down that it can. Failing that,
+## the next one up. Null if there's none.
+func _nearest_to(option: MenuOption) -> MenuOption:
+	if option == null:
+		return null
+	var children: Array[Node] = get_children()
+	var place: int = children.find(option)
+	var above: Array[Node] = children.slice(0, maxi(place, 0))
+	above.reverse()
+	for child in children.slice(maxi(place, 0)) + above:
+		if can_select(_options.find(child as MenuOption)):
+			return child as MenuOption
+	return null
+
+
 ## Where the selection starts: on Start On, or else the first option it can stop on.
 func _starting_index() -> int:
 	var chosen: int = _options.find(start_on)
@@ -709,10 +724,10 @@ func _on_child_order_changed() -> void:
 ## to the option the selection starts on, so the preview shows how the menu opens.
 func _on_option_changed() -> void:
 	if _collect_options() != _options:
-		# One was hidden or shown. Keep the selection, if it's still there.
+		# One was hidden or shown. Keep the selection, or stay close if it's the one that went.
 		var selected: MenuOption = selected_option()
 		rebuild()
-		select_at_once(selected)
+		select_at_once(_nearest_to(selected))
 		return
 	_measure()
 	if Engine.is_editor_hint() or not can_select(current_index):

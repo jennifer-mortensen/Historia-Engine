@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="ControllerProfile" format=3 uid="uid://bg8iakhdtalt"]
+
+[ext_resource type="Script" uid="uid://b2egvp3dsnkh" path="res://engine/resources/data_containers/controller_profile.gd" id="profile"]
+[ext_resource type="Script" uid="uid://bbj8cfy8m8jn" path="res://engine/resources/data_containers/controller_button.gd" id="button"]
+[ext_resource type="Texture2D" uid="uid://ffkr06fryqg1" path="res://assets/textures/ui/buttons/snes_a.png" id="a"]
+[ext_resource type="Texture2D" uid="uid://5wvsh37dwj4q" path="res://assets/textures/ui/buttons/snes_b.png" id="b"]
+[ext_resource type="Texture2D" uid="uid://bg3gbi3u00mgw" path="res://assets/textures/ui/buttons/snes_x.png" id="x"]
+[ext_resource type="Texture2D" uid="uid://bglmm5bg468oy" path="res://assets/textures/ui/buttons/snes_y.png" id="y"]
+[ext_resource type="Texture2D" uid="uid://dd2um1mpvwe4a" path="res://assets/textures/ui/buttons/snes_l.png" id="l"]
+[ext_resource type="Texture2D" uid="uid://ckpcxainnlfxl" path="res://assets/textures/ui/buttons/snes_r.png" id="r"]
+[ext_resource type="Texture2D" uid="uid://drcscqe0qrd2l" path="res://assets/textures/ui/buttons/snes_select.png" id="select"]
+[ext_resource type="Texture2D" uid="uid://54qrbourqmv8" path="res://assets/textures/ui/buttons/snes_start.png" id="start"]
+
+[sub_resource type="Resource" id="button_a"]
+resource_name = "A"
+script = ExtResource("button")
+position = 1
+label = "A"
+icon = ExtResource("a")
+starting_action = &"confirm"
+
+[sub_resource type="Resource" id="button_b"]
+resource_name = "B"
+script = ExtResource("button")
+label = "B"
+icon = ExtResource("b")
+starting_action = &"cancel"
+
+[sub_resource type="Resource" id="button_x"]
+resource_name = "X"
+script = ExtResource("button")
+position = 3
+label = "X"
+icon = ExtResource("x")
+
+[sub_resource type="Resource" id="button_y"]
+resource_name = "Y"
+script = ExtResource("button")
+position = 2
+label = "Y"
+icon = ExtResource("y")
+
+[sub_resource type="Resource" id="button_l"]
+resource_name = "L"
+script = ExtResource("button")
+position = 9
+label = "L"
+icon = ExtResource("l")
+starting_action = &"previous_tab"
+
+[sub_resource type="Resource" id="button_r"]
+resource_name = "R"
+script = ExtResource("button")
+position = 10
+label = "R"
+icon = ExtResource("r")
+starting_action = &"next_tab"
+
+[sub_resource type="Resource" id="button_select"]
+resource_name = "Select"
+script = ExtResource("button")
+position = 4
+label = "Select"
+icon = ExtResource("select")
+starting_action = &"menu"
+
+[sub_resource type="Resource" id="button_start"]
+resource_name = "Start"
+script = ExtResource("button")
+position = 6
+label = "Start"
+icon = ExtResource("start")
+
+[resource]
+script = ExtResource("profile")
+id = &"snes"
+display_name = "SNES"
+help_text = &"snes_help_text_m8wy"
+buttons = Array[ExtResource("button")]([SubResource("button_a"), SubResource("button_b"), SubResource("button_x"), SubResource("button_y"), SubResource("button_l"), SubResource("button_r"), SubResource("button_select"), SubResource("button_start")])

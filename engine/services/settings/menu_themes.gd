@@ -12,6 +12,8 @@ const FALLBACK: MenuTheme = preload("res://data/ui/menu_themes/classic.tres")
 ## The ID that means the player's own colors. It's always last, and has no MenuTheme file,
 ## so find returns null for it.
 const CUSTOM: StringName = &"custom"
+## What the help box says while Custom is picked. A campaign can override it.
+const CUSTOM_DESCRIPTION: StringName = &"menu_theme_custom_description"
 #endregion
 
 #region Variables

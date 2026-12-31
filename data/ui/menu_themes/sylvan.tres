@@ -6,6 +6,7 @@
 script = ExtResource("1_script")
 id = &"sylvan"
 display_name = &"sylvan_display_name_2jso"
+description = &"sylvan_description_y4ga"
 menu_color = &"olive_1"
 highlight_color = &"leaf_2"
 border_color = &"leaf_4"

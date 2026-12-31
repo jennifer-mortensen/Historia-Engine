@@ -113,7 +113,7 @@ func _draw_choice(baseline: int) -> void:
 	var value_offset: int = _text_width(title, FONT) + CHOICE_GAP
 	var left: int = int(area.get_center().x - (value_offset + widest) / 2.0)
 	_draw_text(title, left, baseline, FONT, _name_color(selected))
-	_draw_text(_choice_names(selected)[_value_of(selected)], left + value_offset, baseline, FONT, text_color)
+	_draw_text(_choice_name(selected), left + value_offset, baseline, FONT, text_color)
 
 
 func _row_width(count: int) -> int:

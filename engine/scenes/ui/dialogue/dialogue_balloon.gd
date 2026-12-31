@@ -3,9 +3,9 @@ class_name DialogueBalloon extends CanvasLayer
 ## balloon (addons/dialogue_manager/example_balloon), kept outside the addon so
 ## updating the addon never overwrites it.
 ## It's a menu for MenuStack: it pushes itself when dialogue starts and pops when it
-## ends. A advances, and B skips the typing. While there are responses to pick from,
+## ends. A advances, and speeds up the typing while held. While there are responses to pick from,
 ## their list goes on MenuStack above the balloon, and pops once one is chosen. The
-## mouse can click too.
+## mouse can click, or hold, too.
 ## It looks like the menus: the same frame, text and selection bar. A line too
 ## long for the window is split into pages, and A turns the page. The responses sit just
 ## above the window, on the right.
@@ -52,6 +52,9 @@ var will_hide_balloon: bool = false
 
 ## A dictionary to store any ephemeral variables
 var locals: Dictionary = {}
+
+## Speeds the typing up while A or the mouse is held.
+var _fast_forward: FastForward = FastForward.new()
 
 var _locale: String = TranslationServer.get_locale()
 
@@ -118,6 +121,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	dialogue_label.typing_speed = _fast_forward.speed()
 	if is_instance_valid(dialogue_line):
 		var can_progress: bool = not dialogue_label.is_typing and dialogue_line.responses.size() == 0 and not dialogue_line.has_tag(TAG_VOICE)
 		# The last line has nothing to move on to, so no arrow.
@@ -206,18 +210,13 @@ func next(next_id: String) -> void:
 
 
 ## Called by MenuStack while the balloon has focus: A turns the page, or moves on to the
-## next line once this one has finished.
+## next line once this one has finished. Holding it speeds up the typing.
 func menu_confirm() -> void:
+	_fast_forward.press()
 	if dialogue_label.is_waiting_for_page:
 		dialogue_label.next_page()
 	elif is_waiting_for_input:
 		next(dialogue_line.next_id)
-
-
-## Called by MenuStack while the balloon has focus: B shows the rest of the page at once.
-func menu_cancel() -> void:
-	if dialogue_label.is_typing:
-		dialogue_label.skip_typing()
 #endregion
 
 
@@ -280,10 +279,7 @@ func _on_balloon_gui_input(event: InputEvent) -> void:
 	if not mouse_was_clicked or not MenuStack.has_focus(self):
 		return
 	get_viewport().set_input_as_handled()
-	if dialogue_label.is_typing:
-		menu_cancel()  # A click while typing shows the rest of the page at once.
-	else:
-		menu_confirm()
+	menu_confirm()
 
 
 func _on_response_chosen(response: DialogueResponse) -> void:

@@ -107,5 +107,6 @@ arrow_placement = 1
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1162558754]
 unique_name_in_owner = true
+bus = &"Speech"
 
 [connection signal="gui_input" from="Balloon" to="." method="_on_balloon_gui_input"]

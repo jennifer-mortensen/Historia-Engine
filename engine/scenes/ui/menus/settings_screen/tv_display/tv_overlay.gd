@@ -29,9 +29,8 @@ const OUTLINE: Color = Color.BLACK
 @export var names: Dictionary[StringName, String] = {}
 ## A name color for some controls, by setting. The rest use Text Color.
 @export var name_colors: Dictionary[StringName, Color] = {}
-## What this TV calls Surround being off, and on.
-@export var off_name: String = "OFF"
-@export var on_name: String = "ON"
+## What this TV calls each of its sound modes. Only needed if Names has Sound Mode.
+@export var sound_mode_names: Dictionary[CrtPreset.SoundMode, String] = {}
 ## What this TV calls resetting its picture.
 @export var reset_name: String = "RESET"
 @export var text_color: Color = Color.WHITE
@@ -90,14 +89,20 @@ func _choice_names(what: StringName) -> PackedStringArray:
 	match what:
 		Settings.COLOR_TEMP:
 			return Settings.current_crt_preset().color_temp_names()
-		Settings.SURROUND:
-			return PackedStringArray([off_name, on_name])
+		Settings.SOUND_MODE:
+			var modes: PackedStringArray = []
+			for mode in Settings.current_crt_preset().sound_modes:
+				modes.append(sound_mode_names.get(mode, ""))
+			return modes
 	return PackedStringArray()
 
 
-## The name of the color temperature in use, such as Warm.
-func _color_temp_name() -> String:
-	return _choice_names(Settings.COLOR_TEMP)[_value_of(Settings.COLOR_TEMP)]
+## What this TV calls the choice in use, for a control that picks from a list.
+func _choice_name(what: StringName) -> String:
+	var index: int = _value_of(what)
+	if what == Settings.SOUND_MODE:
+		index = Settings.current_crt_preset().sound_modes.find(index)
+	return _choice_names(what)[index]
 
 
 static func _size_of(font: Font) -> int:

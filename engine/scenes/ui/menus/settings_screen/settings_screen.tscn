@@ -8,10 +8,9 @@
 [ext_resource type="Script" uid="uid://bjophyjshqv6w" path="res://engine/scenes/ui/menus/settings_screen/aspect_ratio_option.gd" id="aspect"]
 [ext_resource type="Script" uid="uid://bhmvdq26bfho2" path="res://engine/scenes/ui/menus/settings_screen/settings_backdrop.gd" id="backdrop"]
 [ext_resource type="Script" uid="uid://0pyal0yqd1s6" path="res://engine/scenes/ui/widgets/bind_option.gd" id="bind"]
-[ext_resource type="Script" uid="uid://nigt0g1rmf3d" path="res://engine/scenes/ui/menus/settings_screen/controller_preset_option.gd" id="cpreset"]
+[ext_resource type="Script" uid="uid://bsbe3wit6cai" path="res://engine/scenes/ui/menus/settings_screen/controller_option.gd" id="controller"]
 [ext_resource type="PackedScene" uid="uid://24c0v7b2uagt" path="res://engine/scenes/ui/menus/settings_screen/shared_options/crt_preset_option.tscn" id="crtpreset"]
 [ext_resource type="Script" uid="uid://4tyx4dvyn3sb" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/uses_custom_colors.gd" id="custom"]
-[ext_resource type="Script" uid="uid://c2nrnelqwut6c" path="res://engine/scenes/ui/menus/settings_screen/keybind_device_option.gd" id="device"]
 [ext_resource type="Script" uid="uid://bu2olujwm8e2l" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/sprites_can_flicker.gd" id="flicker"]
 [ext_resource type="Script" uid="uid://8vcf0bhr426s" path="res://engine/scenes/ui/widgets/menu_heading.gd" id="heading"]
 [ext_resource type="Script" uid="uid://cxcrj3odc82iy" path="res://engine/scenes/ui/widgets/choice_list.gd" id="list"]
@@ -21,7 +20,6 @@
 [ext_resource type="Script" uid="uid://bvfsbkn5lvu1x" path="res://engine/scenes/ui/menus/settings_screen/number_option.gd" id="number"]
 [ext_resource type="Script" uid="uid://bmn26vg1sxnhu" path="res://engine/scenes/ui/widgets/menu_option.gd" id="option"]
 [ext_resource type="Script" uid="uid://bw2u0nkscg2bd" path="res://engine/scenes/ui/menus/settings_screen/enhancement_preset_option.gd" id="preset"]
-[ext_resource type="Script" uid="uid://b0ei5ttyj1gk8" path="res://engine/scenes/ui/menus/settings_screen/option_scripts/uses_button_prompts.gd" id="prompts"]
 [ext_resource type="Script" uid="uid://b8tt6lvfpyg8i" path="res://engine/scenes/ui/layout/safe_area.gd" id="safe"]
 [ext_resource type="Script" uid="uid://bmvt3unqvk12d" path="res://engine/scenes/ui/menus/settings_screen/window_scale_option.gd" id="scale"]
 [ext_resource type="Script" uid="uid://b1ksmpaomfnjg" path="res://engine/scenes/ui/menus/settings_screen/settings_screen.gd" id="screen"]
@@ -29,7 +27,6 @@
 [ext_resource type="Script" uid="uid://bn2cwyr7os3uv" path="res://engine/scenes/ui/widgets/slider_option.gd" id="slideroption"]
 [ext_resource type="PackedScene" uid="uid://bq7xk2mw4sd1f" path="res://engine/scenes/ui/menus/settings_screen/sound_display.tscn" id="sounddisplay"]
 [ext_resource type="Script" uid="uid://dr3sanwlxap7w" path="res://engine/scenes/ui/menus/settings_screen/sound_mode_option.gd" id="soundmode"]
-[ext_resource type="Script" uid="uid://blp3ty1skajsj" path="res://engine/scenes/ui/menus/settings_screen/surround_option.gd" id="surround"]
 [ext_resource type="Script" uid="uid://bdgch8025xj71" path="res://engine/scenes/ui/widgets/section_tabs.gd" id="tabs"]
 [ext_resource type="Script" uid="uid://bm45pv48wkav6" path="res://engine/scenes/ui/menus/settings_screen/tv_control_option.gd" id="tvcontrol"]
 [ext_resource type="PackedScene" uid="uid://b7hglv4es551p" path="res://engine/scenes/ui/menus/settings_screen/shared_options/use_tv_size_option.tscn" id="tvsize"]
@@ -150,7 +147,7 @@ metadata/_custom_type_script = "uid://bjophyjshqv6w"
 [node name="ReduceFlashing" parent="SafeArea/Lists/Video" unique_id=795425564 instance=ExtResource("8_xhfd3")]
 setting = &"reduce_flashing"
 text = &"reduce_flashing_text_6d5s"
-help_text = &"reduce_flashing_help_text_8m4r"
+choice_help = Array[StringName]([&"reduce_flashing_choice_help_p3wd", &"reduce_flashing_choice_help_k8zn"])
 
 [node name="PerformanceHeading" type="Node" parent="SafeArea/Lists/Video" unique_id=423946139]
 script = ExtResource("heading")
@@ -160,7 +157,7 @@ metadata/_custom_type_script = "uid://8vcf0bhr426s"
 [node name="VSync" parent="SafeArea/Lists/Video" unique_id=1439164172 instance=ExtResource("8_xhfd3")]
 setting = &"vsync"
 text = &"v_sync_text_d1nr"
-help_text = &"v_sync_help_text_mg4s"
+choice_help = Array[StringName]([&"v_sync_choice_help_n5ka", &"v_sync_choice_help_q2wt"])
 
 [node name="MaxFrameRate" type="Node" parent="SafeArea/Lists/Video" unique_id=947876999]
 script = ExtResource("number")
@@ -230,6 +227,11 @@ setting = &"sound_effects_volume"
 text = &"sound_effects_volume_text_2b6f"
 help_text = &"sound_effects_volume_help_text_s9h7"
 
+[node name="SpeechVolume" parent="SafeArea/Lists/Audio" unique_id=1406213378 instance=ExtResource("9_volume")]
+setting = &"speech_volume"
+text = &"speech_volume_text_h2vb"
+help_text = &"speech_volume_help_text_q6jc"
+
 [node name="AmbientVolume" parent="SafeArea/Lists/Audio" unique_id=1198474599 instance=ExtResource("9_volume")]
 setting = &"ambient_volume"
 text = &"ambient_volume_text_qckl"
@@ -240,7 +242,7 @@ enabled_when = ExtResource("ambient")
 [node name="MuteInBackground" parent="SafeArea/Lists/Audio" unique_id=203694312 instance=ExtResource("8_xhfd3")]
 setting = &"mute_in_background"
 text = &"mute_in_background_text_ejjc"
-help_text = &"mute_in_background_help_text_5nrh"
+choice_help = Array[StringName]([&"mute_in_background_choice_help_w5ta", &"mute_in_background_choice_help_e7nr"])
 
 [node name="SpeakersHeading" type="Node" parent="SafeArea/Lists/Audio" unique_id=1530227414]
 script = ExtResource("heading")
@@ -251,24 +253,15 @@ metadata/_custom_type_script = "uid://8vcf0bhr426s"
 script = ExtResource("soundmode")
 setting = &"sound_mode"
 text = &"sound_mode_text_l5aw"
-help_text = &"sound_mode_help_text_3dng"
 disabled_help = &"sound_mode_disabled_help_6aw9"
 metadata/_custom_type_script = "uid://dr3sanwlxap7w"
-
-[node name="Surround" type="Node" parent="SafeArea/Lists/Audio" unique_id=1530227418]
-script = ExtResource("surround")
-setting = &"surround"
-text = &"surround_text_crhq"
-help_text = &"surround_help_text_wsn8"
-disabled_help = &"surround_disabled_help_n4xo"
-metadata/_custom_type_script = "uid://blp3ty1skajsj"
 
 [node name="Bass" type="Node" parent="SafeArea/Lists/Audio" unique_id=1530227415]
 script = ExtResource("tvcontrol")
 setting = &"bass"
 text = &"bass_text_e82a"
 help_text = &"bass_help_text_q7e4"
-disabled_help = &"tv_speaker_disabled_help_0viv"
+disabled_help = &"bass_disabled_help_y3kf"
 metadata/_custom_type_script = "uid://bm45pv48wkav6"
 
 [node name="Treble" type="Node" parent="SafeArea/Lists/Audio" unique_id=1530227416]
@@ -276,7 +269,7 @@ script = ExtResource("tvcontrol")
 setting = &"treble"
 text = &"treble_text_0n7q"
 help_text = &"treble_help_text_lsw0"
-disabled_help = &"tv_speaker_disabled_help_0viv"
+disabled_help = &"treble_disabled_help_u8sd"
 metadata/_custom_type_script = "uid://bm45pv48wkav6"
 
 [node name="Balance" type="Node" parent="SafeArea/Lists/Audio" unique_id=1530227417]
@@ -284,7 +277,7 @@ script = ExtResource("tvcontrol")
 setting = &"balance"
 text = &"balance_text_pelw"
 help_text = &"balance_help_text_1cp0"
-disabled_help = &"tv_speaker_disabled_help_0viv"
+disabled_help = &"balance_disabled_help_c5hg"
 metadata/_custom_type_script = "uid://bm45pv48wkav6"
 
 [node name="Enhancements" type="Control" parent="SafeArea/Lists" unique_id=210020986]
@@ -334,67 +327,71 @@ enabled_when = ExtResource("flicker")
 [node name="AmbientLight" parent="SafeArea/Lists/Enhancements" unique_id=2046539708 instance=ExtResource("8_xhfd3")]
 setting = &"ambient_light"
 text = &"ambient_light_text_gt3d"
-help_text = &"ambient_light_help_text_cfdt"
+choice_help = Array[StringName]([&"ambient_light_choice_help_n4qe", &"ambient_light_choice_help_b7xo"])
 
-[node name="DynamicShadows" parent="SafeArea/Lists/Enhancements" unique_id=29645202 instance=ExtResource("8_xhfd3")]
-setting = &"dynamic_shadows"
-text = &"dynamic_shadows_text_pc2v"
-help_text = &"dynamic_shadows_help_text_0ea6"
+[node name="Shadows" type="Node" parent="SafeArea/Lists/Enhancements" unique_id=29645202]
+script = ExtResource("setting")
+setting = &"shadows"
+choices = Array[StringName]([&"choice_off", &"shadows_choices_m6pl", &"shadows_choices_z1dv"])
+choice_help = Array[StringName]([&"shadows_choice_help_a8ys", &"shadows_choice_help_g3tk", &"shadows_choice_help_x9ci"])
+text = &"shadows_text_r2wj"
+metadata/_custom_type_script = "uid://rm5bucjqo0p5"
 
 [node name="Weather" parent="SafeArea/Lists/Enhancements" unique_id=1890004684 instance=ExtResource("8_xhfd3")]
 setting = &"weather"
 text = &"weather_text_wh0r"
-help_text = &"weather_help_text_vfuk"
+choice_help = Array[StringName]([&"weather_choice_help_j5bn", &"weather_choice_help_o2fu"])
 
 [node name="SmoothDayNight" parent="SafeArea/Lists/Enhancements" unique_id=1959603540 instance=ExtResource("8_xhfd3")]
 setting = &"smooth_day_night"
 text = &"smooth_day_night_text_w0c7"
-help_text = &"smooth_day_night_help_text_z57g"
+choice_help = Array[StringName]([&"smooth_day_night_choice_help_s7le", &"smooth_day_night_choice_help_v4hq"])
 
 [node name="SpriteEnhancements" parent="SafeArea/Lists/Enhancements" unique_id=1616122775 instance=ExtResource("8_xhfd3")]
 setting = &"sprite_enhancements"
 text = &"sprite_enhancements_text_65m2"
-help_text = &"sprite_enhancements_help_text_9kae"
+choice_help = Array[StringName]([&"sprite_enhancements_choice_help_d6mz", &"sprite_enhancements_choice_help_i1kw"])
 
-[node name="EdgeScrollingFix" type="Node" parent="SafeArea/Lists/Enhancements" unique_id=1342515803]
-script = ExtResource("setting")
+[node name="EdgeScrollingFix" parent="SafeArea/Lists/Enhancements" unique_id=1342515803 instance=ExtResource("8_xhfd3")]
 setting = &"edge_scrolling_fix"
-choices = Array[StringName]([&"edge_scrolling_fix_choices_wzuy", &"edge_scrolling_fix_choices_raz6", &"edge_scrolling_fix_choices_orvm"])
-choice_help = Array[StringName]([&"edge_scrolling_fix_choice_help_d7xm", &"edge_scrolling_fix_choice_help_efjb", &"edge_scrolling_fix_choice_help_d1sh"])
+choice_help = Array[StringName]([&"edge_scrolling_fix_choice_help_d1sh", &"edge_scrolling_fix_choice_help_d7xm"])
 text = &"edge_scrolling_fix_text_9wuu"
-metadata/_custom_type_script = "uid://rm5bucjqo0p5"
 
 [node name="AudioHeading" type="Node" parent="SafeArea/Lists/Enhancements" unique_id=1880658798]
 script = ExtResource("heading")
 text = &"audio_heading_text_al8s"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
-[node name="ModernMusic" parent="SafeArea/Lists/Enhancements" unique_id=369497485 instance=ExtResource("8_xhfd3")]
+[node name="MusicStyle" type="Node" parent="SafeArea/Lists/Enhancements" unique_id=369497485]
+script = ExtResource("setting")
 setting = &"modern_music"
-confirm_choice = 0
+values = [true, false]
+confirm_choice = 1
 confirm_question = &"modern_music_confirm_question_44dw"
+choices = Array[StringName]([&"modern_music_choices_t3ga", &"modern_music_choices_e8oy"])
+choice_help = Array[StringName]([&"modern_music_choice_help_l5rx", &"modern_music_choice_help_c9vp"])
 text = &"modern_music_text_wrmj"
-help_text = &"modern_music_help_text_ilyb"
+metadata/_custom_type_script = "uid://rm5bucjqo0p5"
 
 [node name="AudioProcessing" parent="SafeArea/Lists/Enhancements" unique_id=26840425 instance=ExtResource("8_xhfd3")]
 setting = &"audio_processing"
 text = &"audio_processing_text_dlfs"
-help_text = &"audio_processing_help_text_a8s2"
+choice_help = Array[StringName]([&"audio_processing_choice_help_f2js", &"audio_processing_choice_help_w6bd"])
 
 [node name="AmbientSounds" parent="SafeArea/Lists/Enhancements" unique_id=2009528590 instance=ExtResource("8_xhfd3")]
 setting = &"ambient_sounds"
 text = &"ambient_sounds_text_t5v6"
-help_text = &"ambient_sounds_help_text_9mdy"
+choice_help = Array[StringName]([&"ambient_sounds_choice_help_h8nt", &"ambient_sounds_choice_help_u3ze"])
 
 [node name="MumbleSpeech" parent="SafeArea/Lists/Enhancements" unique_id=235658017 instance=ExtResource("8_xhfd3")]
 setting = &"mumble_speech"
 text = &"mumble_speech_text_zyxa"
-help_text = &"mumble_speech_help_text_xuph"
+choice_help = Array[StringName]([&"mumble_speech_choice_help_k1qi", &"mumble_speech_choice_help_y7lc"])
 
 [node name="Footsteps" parent="SafeArea/Lists/Enhancements" unique_id=1894140392 instance=ExtResource("8_xhfd3")]
 setting = &"footsteps"
 text = &"footsteps_text_xns5"
-help_text = &"footsteps_help_text_as42"
+choice_help = Array[StringName]([&"footsteps_choice_help_r5xg", &"footsteps_choice_help_a2om"])
 
 [node name="Gameplay" type="Control" parent="SafeArea/Lists" unique_id=1949105947]
 visible = false
@@ -460,46 +457,32 @@ visible_rows = 8
 box_row = 3
 arrow_placement = 1
 
-[node name="PromptsHeading" type="Node" parent="SafeArea/Lists/Controls" unique_id=302142728]
+[node name="InputHeading" type="Node" parent="SafeArea/Lists/Controls" unique_id=302142728]
 script = ExtResource("heading")
-text = &"prompts_heading_text_4yah"
+text = &"input_heading_text_4yah"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
 
-[node name="ButtonPrompts" parent="SafeArea/Lists/Controls" unique_id=284770320 instance=ExtResource("8_xhfd3")]
-setting = &"button_prompts"
-choice_help = Array[StringName]([&"button_prompts_choice_help_pjqi", &"button_prompts_choice_help_maan"])
-text = &"button_prompts_text_gklu"
-
-[node name="PromptType" type="Node" parent="SafeArea/Lists/Controls" unique_id=749882257]
+[node name="ButtonPrompts" type="Node" parent="SafeArea/Lists/Controls" unique_id=284770320]
 script = ExtResource("setting")
-setting = &"prompt_type"
-choices = Array[StringName]([&"prompt_type_choices_jcd1", &"prompt_type_choices_c3p5", &"prompt_type_choices_e8ap", &"prompt_type_choices_5kuw", &"prompt_type_choices_yxcn", &"prompt_type_choices_0trk"])
-choice_help = Array[StringName]([&"prompt_type_choice_help_ym8m"])
-text = &"prompt_type_text_71x9"
-help_text = &"prompt_type_help_text_b8e3"
-disabled_help = &"prompt_type_disabled_help_fk7u"
-enabled_when = ExtResource("prompts")
+setting = &"button_prompts"
+choices = Array[StringName]([&"button_prompts_choices_r3vk", &"button_prompts_choices_m8ta"])
+choice_help = Array[StringName]([&"button_prompts_choice_help_maan", &"button_prompts_choice_help_pjqi"])
+text = &"button_prompts_text_gklu"
 metadata/_custom_type_script = "uid://rm5bucjqo0p5"
+
+[node name="Controller" type="Node" parent="SafeArea/Lists/Controls" unique_id=749882257]
+script = ExtResource("controller")
+setting = &"controller"
+choices = Array[StringName]([&"controller_choices_jcd1", &"controller_choices_c3p5"])
+choice_help = Array[StringName]([&"controller_choice_help_ym8m", &"controller_choice_help_v9du"])
+text = &"controller_text_71x9"
+help_text = &"controller_help_text_b8e3"
+metadata/_custom_type_script = "uid://bsbe3wit6cai"
 
 [node name="BindingsHeading" type="Node" parent="SafeArea/Lists/Controls" unique_id=1909890049]
 script = ExtResource("heading")
 text = &"bindings_heading_text_ky6w"
 metadata/_custom_type_script = "uid://8vcf0bhr426s"
-
-[node name="Device" type="Node" parent="SafeArea/Lists/Controls" unique_id=13100207]
-unique_name_in_owner = true
-script = ExtResource("device")
-choices = Array[StringName]([&"device_choices_vk9q", &"device_choices_51sv"])
-text = &"device_text_vvtt"
-help_text = &"device_help_text_g2q4"
-metadata/_custom_type_script = "uid://c2nrnelqwut6c"
-
-[node name="ControllerPreset" type="Node" parent="SafeArea/Lists/Controls" unique_id=186349038]
-script = ExtResource("cpreset")
-choice_help = Array[StringName]([&"controller_preset_choice_help_rkq5", &"controller_preset_choice_help_5yh0", &"controller_preset_choice_help_hkm2"])
-text = &"controller_preset_text_m42v"
-skip_when_disabled = true
-metadata/_custom_type_script = "uid://nigt0g1rmf3d"
 
 [node name="Up" type="Node" parent="SafeArea/Lists/Controls" unique_id=1831256721]
 script = ExtResource("bind")

@@ -1,0 +1,112 @@
+[gd_resource type="Resource" script_class="ControllerProfile" format=3 uid="uid://bda8rawtemay"]
+
+[ext_resource type="Script" uid="uid://b2egvp3dsnkh" path="res://engine/resources/data_containers/controller_profile.gd" id="profile"]
+[ext_resource type="Script" uid="uid://bbj8cfy8m8jn" path="res://engine/resources/data_containers/controller_button.gd" id="button"]
+[ext_resource type="Texture2D" uid="uid://cfdxd840wt7rb" path="res://assets/textures/ui/buttons/switch_a.png" id="a"]
+[ext_resource type="Texture2D" uid="uid://cjg3sxkfbqhh3" path="res://assets/textures/ui/buttons/switch_b.png" id="b"]
+[ext_resource type="Texture2D" uid="uid://f0lwqkot5gni" path="res://assets/textures/ui/buttons/switch_x.png" id="x"]
+[ext_resource type="Texture2D" uid="uid://cgemqfdrwttkl" path="res://assets/textures/ui/buttons/switch_y.png" id="y"]
+[ext_resource type="Texture2D" uid="uid://cnqeodx5rgp1x" path="res://assets/textures/ui/buttons/switch_l.png" id="l"]
+[ext_resource type="Texture2D" uid="uid://87oi2nlol7ie" path="res://assets/textures/ui/buttons/switch_r.png" id="r"]
+[ext_resource type="Texture2D" uid="uid://crkbr2qnyxvpa" path="res://assets/textures/ui/buttons/switch_zl.png" id="zl"]
+[ext_resource type="Texture2D" uid="uid://clxlei64qsby4" path="res://assets/textures/ui/buttons/switch_zr.png" id="zr"]
+[ext_resource type="Texture2D" uid="uid://81qgd381fjcg" path="res://assets/textures/ui/buttons/switch_l_stick.png" id="l_stick"]
+[ext_resource type="Texture2D" uid="uid://b8sw2vokw052k" path="res://assets/textures/ui/buttons/switch_r_stick.png" id="r_stick"]
+[ext_resource type="Texture2D" uid="uid://dak65vjonpddv" path="res://assets/textures/ui/buttons/switch_minus.png" id="minus"]
+[ext_resource type="Texture2D" uid="uid://bwj6iimjlkwag" path="res://assets/textures/ui/buttons/switch_plus.png" id="plus"]
+
+[sub_resource type="Resource" id="button_a"]
+resource_name = "A"
+script = ExtResource("button")
+position = 1
+label = "A"
+icon = ExtResource("a")
+starting_action = &"confirm"
+
+[sub_resource type="Resource" id="button_b"]
+resource_name = "B"
+script = ExtResource("button")
+label = "B"
+icon = ExtResource("b")
+starting_action = &"cancel"
+
+[sub_resource type="Resource" id="button_x"]
+resource_name = "X"
+script = ExtResource("button")
+position = 3
+label = "X"
+icon = ExtResource("x")
+
+[sub_resource type="Resource" id="button_y"]
+resource_name = "Y"
+script = ExtResource("button")
+position = 2
+label = "Y"
+icon = ExtResource("y")
+
+[sub_resource type="Resource" id="button_l"]
+resource_name = "L"
+script = ExtResource("button")
+position = 9
+label = "L"
+icon = ExtResource("l")
+starting_action = &"previous_tab"
+
+[sub_resource type="Resource" id="button_r"]
+resource_name = "R"
+script = ExtResource("button")
+position = 10
+label = "R"
+icon = ExtResource("r")
+starting_action = &"next_tab"
+
+[sub_resource type="Resource" id="button_zl"]
+resource_name = "ZL"
+script = ExtResource("button")
+position = 100
+label = "ZL"
+icon = ExtResource("zl")
+
+[sub_resource type="Resource" id="button_zr"]
+resource_name = "ZR"
+script = ExtResource("button")
+position = 101
+label = "ZR"
+icon = ExtResource("zr")
+
+[sub_resource type="Resource" id="button_l_stick"]
+resource_name = "L Stick"
+script = ExtResource("button")
+position = 7
+label = "L Stick"
+icon = ExtResource("l_stick")
+
+[sub_resource type="Resource" id="button_r_stick"]
+resource_name = "R Stick"
+script = ExtResource("button")
+position = 8
+label = "R Stick"
+icon = ExtResource("r_stick")
+
+[sub_resource type="Resource" id="button_minus"]
+resource_name = "Minus"
+script = ExtResource("button")
+position = 4
+label = "Minus"
+icon = ExtResource("minus")
+starting_action = &"menu"
+
+[sub_resource type="Resource" id="button_plus"]
+resource_name = "Plus"
+script = ExtResource("button")
+position = 6
+label = "Plus"
+icon = ExtResource("plus")
+
+[resource]
+script = ExtResource("profile")
+id = &"switch"
+display_name = "Switch"
+help_text = &"switch_help_text_p1hf"
+recognized_by = PackedStringArray("nintendo", "switch", "joy-con")
+buttons = Array[ExtResource("button")]([SubResource("button_a"), SubResource("button_b"), SubResource("button_x"), SubResource("button_y"), SubResource("button_l"), SubResource("button_r"), SubResource("button_zl"), SubResource("button_zr"), SubResource("button_l_stick"), SubResource("button_r_stick"), SubResource("button_minus"), SubResource("button_plus")])

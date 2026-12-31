@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ControllerProfile" format=3 uid="uid://bgwkyu70x0qe"]
+
+[ext_resource type="Script" uid="uid://b2egvp3dsnkh" path="res://engine/resources/data_containers/controller_profile.gd" id="profile"]
+[ext_resource type="Script" uid="uid://bbj8cfy8m8jn" path="res://engine/resources/data_containers/controller_button.gd" id="button"]
+[ext_resource type="Texture2D" uid="uid://ddalfrj0b7gon" path="res://assets/textures/ui/buttons/nes_a.png" id="a"]
+[ext_resource type="Texture2D" uid="uid://c6lna3c73ytka" path="res://assets/textures/ui/buttons/nes_b.png" id="b"]
+[ext_resource type="Texture2D" uid="uid://boode7vuyvje7" path="res://assets/textures/ui/buttons/nes_select.png" id="select"]
+[ext_resource type="Texture2D" uid="uid://bfyq7mi20g7o1" path="res://assets/textures/ui/buttons/nes_start.png" id="start"]
+
+[sub_resource type="Resource" id="button_a"]
+resource_name = "A"
+script = ExtResource("button")
+position = 1
+label = "A"
+icon = ExtResource("a")
+starting_action = &"confirm"
+
+[sub_resource type="Resource" id="button_b"]
+resource_name = "B"
+script = ExtResource("button")
+label = "B"
+icon = ExtResource("b")
+starting_action = &"cancel"
+
+[sub_resource type="Resource" id="button_select"]
+resource_name = "Select"
+script = ExtResource("button")
+position = 4
+label = "Select"
+icon = ExtResource("select")
+starting_action = &"menu"
+
+[sub_resource type="Resource" id="button_start"]
+resource_name = "Start"
+script = ExtResource("button")
+position = 6
+label = "Start"
+icon = ExtResource("start")
+
+[resource]
+script = ExtResource("profile")
+id = &"nes"
+display_name = "NES"
+help_text = &"nes_help_text_b4sk"
+buttons = Array[ExtResource("button")]([SubResource("button_a"), SubResource("button_b"), SubResource("button_select"), SubResource("button_start")])
