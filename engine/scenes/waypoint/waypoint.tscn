@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://c06qdt5grs3on"]
+
+[ext_resource type="Script" uid="uid://cv4wff5jhta2k" path="res://engine/scenes/waypoint/waypoint.gd" id="1_4qjxw"]
+
+[node name="Waypoint" type="Marker2D" unique_id=878692454]
+script = ExtResource("1_4qjxw")

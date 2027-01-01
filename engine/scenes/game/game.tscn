@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://cke1vtjvka50d"]
+
+[ext_resource type="Script" uid="uid://cxm6xlcbsunjd" path="res://engine/scenes/game/game.gd" id="1_888ts"]
+[ext_resource type="PackedScene" uid="uid://dc0wf328f0afo" path="res://engine/systems/game_controller/game_controller.tscn" id="2_888ts"]
+
+[node name="Game" type="Node" unique_id=1264008704]
+script = ExtResource("1_888ts")
+
+[node name="World" type="Node" parent="." unique_id=234876585]
+unique_name_in_owner = true
+
+[node name="GameController" parent="." unique_id=301205548 instance=ExtResource("2_888ts")]

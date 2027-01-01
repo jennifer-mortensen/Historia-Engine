@@ -7,6 +7,9 @@ extends Control
 #region Constants
 const SETTINGS_SCREEN: PackedScene = preload("res://engine/scenes/ui/menus/settings_screen/settings_screen.tscn")
 const CREDITS_SCREEN: PackedScene = preload("res://engine/scenes/ui/menus/credits_screen/credits_screen.tscn")
+## A path, not a preload: Game leads back here through the Game menu, and scenes that preload
+## each other in a loop give errors.
+const GAME: String = "res://engine/scenes/game/game.tscn"
 #endregion
 
 #region Variables
@@ -66,7 +69,7 @@ func _on_new_adventure_chosen() -> void:
 	# Out of the way while the campaign's script runs, so it can't be chosen twice.
 	MenuStack.pop(%Carousel)
 	await Scripting.execute(self, _campaign.on_new_adventure)
-	GameView.change_scene_to_file(_campaign.starting_area)
+	GameView.change_scene_to_file(GAME)
 
 
 func _on_settings_chosen() -> void:
